@@ -61,6 +61,8 @@ Key rules:
 | `public/js/anatomy-layers.js` | Layer toggle binding and accessible active-state sync. |
 | `public/js/camera-views.js` | Front / side / back / top / reset preset binding. |
 | `public/js/zoom-pan.js` | Pointer, pinch, wheel, drag-pan, and tap gesture handling. |
+| `public/js/eye/eye-root.js` through `eye-orbit.js` | Eye nested-atlas node builders, loaded after the viewer inline script. |
+| `public/js/eye/eye-lab.js` | Optional `?lab=eye` test entrypoint. |
 | `public/vendor/three.min.js` | three.js r128 (keep) |
 | `public/404.html` | GitHub Pages SPA fallback (keep) |
 | `public/favicon.svg` | favicon (currently the **generic Figma-Make placeholder icon**: dark rounded square + white sparkle — replace with an anatomy icon) |
@@ -177,6 +179,17 @@ The viewer HTML loads the stylesheet and focused controls from `public/styles/` 
 ### 5.2 Detail overlay IIFE (cutaways + micro scenes)
 Overlay DOM: `#dv` (container), `#dc` (canvas), `#dh` header `#dtt`, `#dn` info panel, `#dl` bottom chip bar, `.tg` floating labels.
 
+#### Eye module
+Eye nested-atlas nodes live in `public/js/eye/eye-root.js` (root), `eye-anterior.js` (cornea, stroma, iris, PLR, lens, aqueous), `eye-retina.js` (retina, phototransduction, ON/OFF, fundus, visual pathway), and `eye-orbit.js` (muscles and orbit). The shared EYX core remains in the viewer IIFE; `window.AtlasDetail` exposes only the module dependencies (`T`, `V3`, `EYX`, `RN`, `fx`, `part`). The classic scripts load after the main inline script in root, anterior, retina, orbit order; `eye-lab.js` loads last.
+
+For local eye testing, use `http://localhost:8443/Human-Anatomy-Education-Platform/human-atlas-3d.html?lab=eye&node=cornea`. The lab helper does nothing unless `lab=eye` is present; it opens the eye after page load and optionally selects the requested `EYX.N` node.
+
+Eye-specific gotchas:
+- `EYX.side`, `EYX.br`, and `EYX.on` are shared state names used by non-eye screens (for example, scrotum uses `EYX.side`). Namespace any future eye state under `EYX.eye={}`.
+- Node IDs share the global `EYX.N` map. Eye IDs such as `root`, `nerve`, `orbit`, `muscles`, `lens`, and `retina` are generic; do not reuse them for non-eye screens.
+- Do not touch the legacy `const eye=()=>` builder, `NXB.ey`, or the gross `Eye` mesh; mesh names are an API. The v7 wrapper already intercepts `name==='Eye'`.
+- Script load order matters: the main inline script creates `window.AtlasDetail`, so the eye scripts must run after it.
+
 **Builder toolkit (inside the IIFE):**
 | Function | Meaning |
 |---|---|
@@ -229,9 +242,10 @@ Overlay DOM: `#dv` (container), `#dc` (canvas), `#dh` header `#dtt`, `#dn` info 
 
 | I want to… | Go to (search text) in `public/human-atlas-3d.html` |
 |---|---|
-| Fix/modify **eye external model** | `on(sp(.085),0xffffff,s*.18,8.5,.5,'Eye'` |
-| Fix/modify **eye cutaway** (sclera, retina, lens…) | `const eye=()=>` (uses `cap()` helper; globe axis is along **x**; cornea at x≈−0.35, retina radius .93, fovea/optic disc at +x) |
-| Add **eye microscopic detail** (light → cells, retina layers, rods/cones, photoreceptor discs, RPE) | New `window.openEM=()=>{…}` + tag a part (e.g. Retina/Cornea/Lens) with `.v='em'` + new branch in `$('#dn').onclick` (recipe §7.1). Eye is routed by `n=='Eye'`→`NXB.ey` in `openDV` |
+| Fix/modify **eye external model** | `public/human-atlas-3d.html`: `on(sp(.085),0xffffff,s*.18,8.5,.5,'Eye'` |
+| Fix/modify **eye nested-atlas screens** | `public/js/eye/eye-root.js`, `eye-anterior.js`, `eye-retina.js`, `eye-orbit.js` |
+| Fix/modify **legacy eye cutaway** | `public/human-atlas-3d.html`: `const eye=()=>` (uses `cap()` helper; globe axis is along **x**; cornea at x≈−0.35, retina radius .93, fovea/optic disc at +x). Do not edit for eye-module tasks. |
+| Add **eye microscopic detail** | `public/js/eye/*.js`; keep the shared EYX core and existing `part(...)`/`EYX.N` routing intact. |
 | Fix **male reproductive gross** | lines `sexm(G.male,` (prostate, seminal vesicles, testis, tunicae, scrotal layers, ductus, epididymis, penis, glands) |
 | Fix **male cutaway** | `const maleRepDV=()=>` |
 | Fix **scrotal layers** | `EYX.N.scrotum` and the male reproductive routing block (`/scrotal/i`) |
@@ -358,6 +372,7 @@ Checklist:
 
 ## 11. Conventions for contributors / AI assistants
 - **Edit only `public/human-atlas-3d.html` and `src/*`.** Never hand-edit `dist/` or root build copies.
+- **Eye module exception:** eye nested-atlas work belongs in `public/js/eye/*.js`; keep the shared EYX core and other builders in the viewer unchanged.
 - When asked to change something, locate it with §6, change the **smallest scope**, and keep the exact `name` strings stable (routing depends on them).
 - After editing, check: (a) no syntax error (the whole viewer breaks on one), (b) tap → cutaway → micro → ✕ return path, (c) mobile layout (the app is mostly used on phones; camera distances have separate desktop/mobile values).
 - Use three.js r128 APIs only. Avoid `localStorage` assumptions beyond the existing `a206` key (wrapped in try/catch).

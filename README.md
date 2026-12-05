@@ -190,6 +190,17 @@ Eye-specific gotchas:
 - Do not touch the legacy `const eye=()=>` builder, `NXB.ey`, or the gross `Eye` mesh; mesh names are an API. The v7 wrapper already intercepts `name==='Eye'`.
 - Script load order matters: the main inline script creates `window.AtlasDetail`, so the eye scripts must run after it.
 
+#### Brain module
+Brain cross-section nodes and their helpers live in `public/js/brain/brain-sections.js`. The main inline script keeps the routing wrapper that opens this view for matching `Cerebrum`, `Cerebellum`, or `Brainstem` structures; gross brain meshes stay in the main HTML. The brain scripts load after the eye scripts, with `brain-lab.js` last, because the main inline script creates `window.AtlasDetail`.
+
+For local brain testing, use `http://localhost:8443/Human-Anatomy-Education-Platform/human-atlas-3d.html?lab=brain&plane=1&mri=1`. The lab helper does nothing unless `lab=brain` is present. `plane` selects `0` axial, `1` midsagittal, or `2` coronal; `level` selects `0` ventricles or `1` basal ganglia (axial only); `mri=1` enables the MRI view, while `mri=0` shows colour.
+
+The old `const brain=()=>` builder and the `NXB.br` wrapper for hippocampus, basal ganglia, and ventricles are legacy/shadowed by the brain routing wrapper. Leave them in the main HTML unless a separate task addresses that legacy path.
+
+Brain-specific gotchas:
+- `EYX.bp`, `EYX.bl`, and `EYX.mri` are shared-looking state names on `EYX`; future brain state should be namespaced under `EYX.brain={}`.
+- Node IDs share the global `EYX.N` map; do not reuse existing IDs for the brain nodes.
+
 **Builder toolkit (inside the IIFE):**
 | Function | Meaning |
 |---|---|
@@ -211,7 +222,7 @@ Eye-specific gotchas:
 | `shell`, `shellM` | "outer layer" + material for the Outer layer / Cutaway toggle chips |
 
 **Scene builders (name → what it draws):**
-`heart()`, `openMV(name,'a'|'v')` (vessel wall micro), `lungs()`, `openAV()` (alveolus), `kidney()`+`nephX()`, `openNP()` (nephron), `liver()`, `openLB()` (hepatic lobule), `stomach()`, `sint()`, `colon()`, `brain()` (+ hippocampus/BG/ventricles added by wrapper), `eye()`, `panc()`, `spleen()`, `bladder()`, `thyroid()`, `thymus()`, `tongue()`, `ear()`, `upair()`, `cord()`, `nerve()`, `adrenal()`, `gall()`, `knee()`, `breastDV()`, `femaleRepDV()`, `maleRepDV()`, `pregnancyDV()`, the nested reproductive nodes in `EYX.N` (including the side-aware `scrotum` view), `skullDV()`, `jointDV(name)` driven by data table `JD`, `boneDV2(m)`, `generic(m)` fallback.
+`heart()`, `openMV(name,'a'|'v')` (vessel wall micro), `lungs()`, `openAV()` (alveolus), `kidney()`+`nephX()`, `openNP()` (nephron), `liver()`, `openLB()` (hepatic lobule), `stomach()`, `sint()`, `colon()`, legacy/shadowed `brain()` (+ hippocampus/BG/ventricles added by its `NXB.br` wrapper), `eye()`, `panc()`, `spleen()`, `bladder()`, `thyroid()`, `thymus()`, `tongue()`, `ear()`, `upair()`, `cord()`, `nerve()`, `adrenal()`, `gall()`, `knee()`, `breastDV()`, `femaleRepDV()`, `maleRepDV()`, `pregnancyDV()`, the nested reproductive nodes in `EYX.N` (including the side-aware `scrotum` view), `skullDV()`, `jointDV(name)` driven by data table `JD`, `boneDV2(m)`, `generic(m)` fallback.
 `NXB = {s,si,li,br,ey,pa,sp,bl,th,ty,to,ea,ua,sc,nv,ad,gb}` maps short key → builder.
 
 **Micro-scene builders (window.*):** `openSK` (skin), `openReproMicro(code)` (rb re ro rt rp rpl), `openBM` (bone microarchitecture), `openJC` (articular cartilage), `openLG` (ligament/enthesis), `openSN` (GABA synapse), `openIC` (ion channels), `openGM` (GABA molecule + receptor), `openCa` (Ca²⁺ channel), `openNM` (neuromuscular junction), `openTT` (dental chart), `openTC` (tooth cross-section), `openTM` (tooth micro).
@@ -259,7 +270,9 @@ Eye-specific gotchas:
 | Lungs / alveolus | gross lung loop (`'Right lung'`); `const lungs=()=>`; `window.openAV` |
 | Kidney / nephron | `const kidney=()=>`, `const nephX=()=>`, `window.openNP` |
 | Liver / lobule / gallbladder | `const liver=()=>`, `window.openLB`, `const gall=()=>` |
-| Brain | `brainLobe(`, `const brain=()=>`, wrapper `NXB.br=()=>{_br();` (hippocampus, basal ganglia, ventricles) |
+| Gross brain meshes | `public/human-atlas-3d.html`: `brainLobe(`, `Cerebrum (right/left hemisphere)`, `Brainstem`, `Circle of Willis` |
+| Brain cross-sections | `public/js/brain/brain-sections.js`; route and gross structures remain in `public/human-atlas-3d.html` |
+| Legacy brain cutaway / deep details | `public/human-atlas-3d.html`: legacy/shadowed `const brain=()=>` and `NXB.br=()=>{_br();` wrapper |
 | Neuron / synapse / channels | `const nerve=()=>`, `window.openSN`, `openIC`, `openGM`, `openCa`, `openNM` |
 | Joints (non-knee) | hotspot array `jointHotspot`, data table `const JD={`, builder `const jointDV=` |
 | Knee | `const knee=()=>`, `window.openJC`, `window.openLG`; gross menisci/ligaments in muscles section (`' medial meniscus'`) |
@@ -373,6 +386,7 @@ Checklist:
 ## 11. Conventions for contributors / AI assistants
 - **Edit only `public/human-atlas-3d.html` and `src/*`.** Never hand-edit `dist/` or root build copies.
 - **Eye module exception:** eye nested-atlas work belongs in `public/js/eye/*.js`; keep the shared EYX core and other builders in the viewer unchanged.
+- **Brain module exception:** brain cross-section work belongs in `public/js/brain/*.js`; keep gross meshes and the routing wrapper in the viewer unchanged.
 - When asked to change something, locate it with §6, change the **smallest scope**, and keep the exact `name` strings stable (routing depends on them).
 - After editing, check: (a) no syntax error (the whole viewer breaks on one), (b) tap → cutaway → micro → ✕ return path, (c) mobile layout (the app is mostly used on phones; camera distances have separate desktop/mobile values).
 - Use three.js r128 APIs only. Avoid `localStorage` assumptions beyond the existing `a206` key (wrapped in try/catch).

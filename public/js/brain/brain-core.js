@@ -28,17 +28,38 @@ const counts=()=>{
  });
  return {total:records.length,planned,info,modelled,perCategory};
 };
+const definitions=new Map();
+const definitionKeys=['info','parent','tags','synonymOf','status','node'];
+const normalizeDefinition=detail=>{
+ const normalized={};
+ definitionKeys.forEach(key=>{
+  if(!Object.prototype.hasOwnProperty.call(detail,key))return;
+  const value=detail[key];
+  if(key==='info'&&typeof value==='string')normalized.info=value;
+  else if((key==='parent'||key==='synonymOf'||key==='node')&&typeof value==='string')normalized[key]=value;
+  else if(key==='tags'&&Array.isArray(value))normalized.tags=value.slice();
+  else if(key==='status'&&['p','i','m'].includes(value))normalized.status=value;
+ });
+ return normalized;
+};
+const sameDefinition=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const define=arr=>{
  if(!Array.isArray(arr))return;
  arr.forEach(detail=>{
   if(!detail||typeof detail.id!=='string')return;
   const item=byId.get(detail.id);
   if(!item){console.warn('BrainReg.define ignored unknown id:',detail.id);return}
-  if(typeof detail.info==='string')item.info=detail.info;
-  if(typeof detail.parent==='string')item.parent=detail.parent;
-  if(Array.isArray(detail.tags))item.tags=detail.tags.slice();
-  if(detail.status==='i'||detail.status==='m')item.status=detail.status;
-  if(typeof detail.node==='string')item.node=detail.node;
+  const normalized=normalizeDefinition(detail),previous=definitions.get(detail.id);
+  if(previous){
+   if(sameDefinition(previous,normalized))return;
+   console.warn('BrainReg.define replacing existing definition:',detail.id);
+  }
+  if(typeof normalized.parent==='string'&&!byId.has(normalized.parent))console.warn('BrainReg.define unknown parent id:',detail.id,normalized.parent);
+  definitions.set(detail.id,normalized);
+  definitionKeys.forEach(key=>{
+   if(!Object.prototype.hasOwnProperty.call(normalized,key))return;
+   item[key]=key==='tags'?normalized.tags.slice():normalized[key];
+  });
  });
 };
 const instances=structure=>{

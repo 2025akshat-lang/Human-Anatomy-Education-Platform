@@ -33,8 +33,14 @@ categoryList.forEach(category=>{
    const col=index%2,row=Math.floor(index/2),x=col?1.05:-1.05,y=(2.5-row)*.72,
     status=structure.status,color=COLORS[status]||COLORS.p,
     description=structure.info||'Description pending (validation pending, educational schematic)',
+    parent=typeof structure.parent==='string'?reg.get(structure.parent):null,
+    synonym=typeof structure.synonymOf==='string'?reg.get(structure.synonymOf):null,
+    tags=Array.isArray(structure.tags)?structure.tags.join(', '):'',
     node=typeof structure.node==='string'?(structure.node.indexOf('E:')===0?structure.node:'E:'+structure.node):'',
-    info='Category: '+category.name+'<br>'+(structure.paired?'Paired: left + right':'Unpaired')+'<br>Status: '+(statusName[status]||'planned')+'<br>'+description;
+    info='Category: '+category.name+'<br>'+(structure.paired?'Paired: left + right':'Unpaired')+'<br>Status: '+(statusName[status]||'planned')+'<br>'+description+
+     (parent?'<br>Parent: '+parent.name:'')+
+     (synonym?'<br>Same as: '+synonym.name:'')+
+     (tags?'<br>Tags: '+tags:'');
    const P=part(structure.name,info,0,node||undefined);
    bx(x,y,0,2,.48,.06,color,P,.96);
    labels.push([structure.name,[x,y+.03,.1]]);

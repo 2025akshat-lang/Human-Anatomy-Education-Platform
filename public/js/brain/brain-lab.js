@@ -1,0 +1,2 @@
+/* Human Atlas - BRAIN module: brain-lab.js */
+(()=>{const q=new URLSearchParams(location.search);if(q.get('lab')!=='brain')return;addEventListener('load',()=>setTimeout(()=>{const {EYX}=window.AtlasDetail,plane=Number(q.get('plane')),level=Number(q.get('level'));if([0,1,2].includes(plane))EYX.bp=plane;if([0,1].includes(level))EYX.bl=level;EYX.mri=q.get('mri')==='1';window.openDV({userData:{name:'Cerebrum (left hemisphere)',info:'lab'}},false)},50))})();

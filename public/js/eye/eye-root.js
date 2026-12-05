@@ -29,6 +29,8 @@ EYX.N.root=['Eye',c=>{
  if(view=='micro')ex+=B('eymc','Cornea layers')+B('eymr','Retina layers')+B('eyml','Lens fibres')+B('eymi','Iris muscles');
  const PM=P('Extraocular muscles (6)','Four recti + two obliques rotate the globe (LR6 SO4 AO3: lateral rectus CN VI, superior oblique CN IV, all others CN III). Tap to open muscles, nerves and orbit.','E:muscles');
  if(!on){
+  const PLd=P('Eyelids + conjunctiva','Lids, lashes, brow, canthi, conjunctiva. Tap to open.','E:lids'),PTh=P('Theory, tests + treatment','Physics, refractive errors, clinical tests, embryology, biochemistry, pharmacology, surgery. Tap to open.','E:theory');
+  bx(0,1.15,.1,1.6,.12,.2,0xe3b393,PLd,.9);bx(0,-1.15,.1,1.6,.12,.2,0xe3b393,PLd,.9);sp(1.8,1.3,0,.12,.12,.12,0xffd24a,PTh,1);
   const PS=P('Sclera','White fibrous coat (collagen): keeps the shape, anchors the six extraocular muscles; continuous with the cornea at the limbus.');
   const sc=sp(0,0,0,1,1,1,0xf2eee6,PS,.98);
   if(EYX.tr&&sc&&sc.material){sc.material.transparent=true;sc.material.opacity=.16;sc.material.depthWrite=false;
@@ -45,7 +47,7 @@ EYX.N.root=['Eye',c=>{
   const PN=P('Optic nerve (CN II)','Bundle of ~1.2 million ganglion-cell axons leaving the back of the eye; carries vision to the brain. Tap to follow the visual pathway.','E:nerve');
   tb([[0,0,-.98],[0,-.05,-1.6],[0,-.1,-2.3]],.1,0xf2e08a,PN,.95);
   [0,1.5708,3.1416,4.7124].forEach(m=>{const p=[];for(let a=2.3;a>=.95;a-=.2)p.push([1.06*Math.sin(a)*Math.cos(m),1.06*Math.sin(a)*Math.sin(m),1.06*Math.cos(a)]);tb(p,.07,0xc0504a,PM,.92)});
-  LB([['Sclera',[.95,.55,.3]],['Cornea',[-.55,.62,1.1]],['Iris + pupil',[0,-.58,.9]],['Optic nerve',[.15,.4,-1.8]],['Rectus muscle',[.9,-.2,-.6]]]);
+  LB([['Sclera',[.95,.55,.3]],['Cornea',[-.55,.62,1.1]],['Iris + pupil',[0,-.58,.9]],['Optic nerve',[.15,.4,-1.8]],['Rectus muscle',[.9,-.2,-.6]],['Eyelids',[0,1.5,.1]],['Theory + tests',[1.8,1.55,0]]]);
   txt('Bahar se aankh. Views: Cross-section, Exploded, Microscopic, Functional. Transparent = andar ki layers');
   return {t:'Eye: external view',s:'View buttons se cross-section, exploded, microscopic | part par tap karein',rd:3.4,rm:5.2,cam:[0,.1],tg:[0,0,.2],ex}}
  /* ---- cross-section family: axis along x (rotated to vertical on phones) ---- */
@@ -103,3 +105,4 @@ EYX.N.root=['Eye',c=>{
  return {t:'Eye: '+VW.filter(v=>v[0]==view)[0][1],s:fn?'Roshni cornea + lens se bend hoke retina par ulti image banati hai | Eye button: normal/myopia/hypermetropia':'Tunics, ora serrata, exploded aur microscopic views',rd:xp?8:6.6,rm:xp?(EYX.vert?9.5:16):EYX.vert?7.6:14,cam:[0,.1],tg:EYX.vert?[0,.5,0]:[xp?.2:-.5,0,0],ex}}];
 
 })();
+

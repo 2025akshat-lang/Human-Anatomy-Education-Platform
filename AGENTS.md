@@ -39,3 +39,4 @@ This project uses **Tailwind CSS v4** through the `@tailwindcss/vite` plugin con
 - Ensure JSX tags are closed and braces are balanced.
 - Export components as default exports.
 - Eye work goes only in `public/js/eye/*.js`. Do not edit the EYX core or other builders for eye tasks.
+- Brain cross-section work goes only in `public/js/brain/*.js`.

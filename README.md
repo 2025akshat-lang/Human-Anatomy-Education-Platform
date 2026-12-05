@@ -193,6 +193,10 @@ Eye-specific gotchas:
 #### Brain module
 Brain cross-section nodes and their helpers live in `public/js/brain/brain-sections.js`. The main inline script keeps the routing wrapper that opens this view for matching `Cerebrum`, `Cerebellum`, or `Brainstem` structures; gross brain meshes stay in the main HTML. The brain scripts load after the eye scripts, with `brain-lab.js` last, because the main inline script creates `window.AtlasDetail`.
 
+Per-category detail files live in `public/js/brain/categories/`. The page loads `categories/index.js` after `brain-hub.js`; add future category filenames only to its `BRAIN_CATEGORY_FILES` array. Each detail file calls `BrainReg.define([...])` with entries shaped as `{id, status, info, tags, parent, synonymOf, node}`; optional fields may be omitted. Info text must be short and factual, covering location, relations, and the main function. Do not write questions or add scoring or assessments; mark all content validation pending.
+
+Run `pnpm audit:brain` to execute the catalogue and every file listed by the category loader, and regenerate `docs/brain-catalogue-progress.md`.
+
 For local brain testing, use `http://localhost:8443/Human-Anatomy-Education-Platform/human-atlas-3d.html?lab=brain&plane=1&mri=1`. The lab helper does nothing unless `lab=brain` is present. `plane` selects `0` axial, `1` midsagittal, or `2` coronal; `level` selects `0` ventricles or `1` basal ganglia (axial only); `mri=1` enables the MRI view, while `mri=0` shows colour.
 
 The old `const brain=()=>` builder and the `NXB.br` wrapper for hippocampus, basal ganglia, and ventricles are legacy/shadowed by the brain routing wrapper. Leave them in the main HTML unless a separate task addresses that legacy path.

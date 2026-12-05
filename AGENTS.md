@@ -40,4 +40,5 @@ This project uses **Tailwind CSS v4** through the `@tailwindcss/vite` plugin con
 - Export components as default exports.
 - Eye work goes only in `public/js/eye/*.js`. Do not edit the EYX core or other builders for eye tasks.
 - Brain cross-section work goes only in `public/js/brain/*.js`.
+- Add brain content only through `public/js/brain/categories/cNN-*.js` + the `BRAIN_CATEGORY_FILES` list.
 - Scope: this platform is ONLY for visualising human-body components (3D/cross-section views, labels, descriptions). Never add quizzes, tests, scoring, flashcards, assessments or progress-grading features.

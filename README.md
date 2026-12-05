@@ -257,9 +257,6 @@ Brain-specific gotchas:
 | Fix/modify **eye nested-atlas screens** | `public/js/eye/eye-root.js`, `eye-anterior.js`, `eye-retina.js`, `eye-orbit.js` |
 | Fix/modify **legacy eye cutaway** | `public/human-atlas-3d.html`: `const eye=()=>` (uses `cap()` helper; globe axis is along **x**; cornea at x≈−0.35, retina radius .93, fovea/optic disc at +x). Do not edit for eye-module tasks. |
 | Add **eye microscopic detail** | `public/js/eye/*.js`; keep the shared EYX core and existing `part(...)`/`EYX.N` routing intact. |
-| Fix/modify **gross brain meshes** | `public/human-atlas-3d.html`: `brainLobe(`, `Cerebrum (right/left hemisphere)`, `Brainstem`, `Circle of Willis` |
-| Fix/modify **brain cross-sections** | `public/js/brain/brain-sections.js`; routing stays in `public/human-atlas-3d.html` under `routing: any brain structure opens the cross-section` |
-| Fix/modify **legacy brain cutaway / deep details** | `public/human-atlas-3d.html`: legacy/shadowed `const brain=()=>` and `NXB.br=()=>{_br();` wrapper |
 | Fix **male reproductive gross** | lines `sexm(G.male,` (prostate, seminal vesicles, testis, tunicae, scrotal layers, ductus, epididymis, penis, glands) |
 | Fix **male cutaway** | `const maleRepDV=()=>` |
 | Fix **scrotal layers** | `EYX.N.scrotum` and the male reproductive routing block (`/scrotal/i`) |
@@ -273,6 +270,7 @@ Brain-specific gotchas:
 | Lungs / alveolus | gross lung loop (`'Right lung'`); `const lungs=()=>`; `window.openAV` |
 | Kidney / nephron | `const kidney=()=>`, `const nephX=()=>`, `window.openNP` |
 | Liver / lobule / gallbladder | `const liver=()=>`, `window.openLB`, `const gall=()=>` |
+| Gross brain meshes | `public/human-atlas-3d.html`: `brainLobe(`, `Cerebrum (right/left hemisphere)`, `Brainstem`, `Circle of Willis` |
 | Brain cross-sections | `public/js/brain/brain-sections.js`; route and gross structures remain in `public/human-atlas-3d.html` |
 | Legacy brain cutaway / deep details | `public/human-atlas-3d.html`: legacy/shadowed `const brain=()=>` and `NXB.br=()=>{_br();` wrapper |
 | Neuron / synapse / channels | `const nerve=()=>`, `window.openSN`, `openIC`, `openGM`, `openCa`, `openNM` |

@@ -41,15 +41,17 @@ for (const src of categoryFiles) {
 }
 
 const result = window.BrainReg.counts()
-const categories = window.BrainReg.categories().map(({ code, name }) => {
-  const counts = result.perCategory[code]
-  return {
-    code,
-    name,
-    ...counts,
-    total: counts.p + counts.i + counts.m,
-  }
-})
+const categories = window.BrainReg.categories()
+  .map(({ code, name }) => {
+    const counts = result.perCategory[code]
+    return {
+      code,
+      name,
+      ...counts,
+      total: counts.p + counts.i + counts.m,
+    }
+  })
+  .sort((a, b) => a.code.localeCompare(b.code))
 
 const warningLines = warnings.length
   ? warnings.map((warning) => `- ${warning}`).join("\n")

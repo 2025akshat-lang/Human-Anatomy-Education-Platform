@@ -201,6 +201,8 @@ Brain-specific gotchas:
 - `EYX.bp`, `EYX.bl`, and `EYX.mri` are shared-looking state names on `EYX`; future brain state should be namespaced under `EYX.brain={}`.
 - Node IDs share the global `EYX.N` map; do not reuse existing IDs for the brain nodes.
 
+Brain v2.2 content = structure name, description, location/relations, visibility in views. No questions or assessments.
+
 **Builder toolkit (inside the IIFE):**
 | Function | Meaning |
 |---|---|
@@ -384,6 +386,7 @@ Checklist:
 ---
 
 ## 11. Conventions for contributors / AI assistants
+- Scope: this platform is ONLY for visualising human-body components (3D/cross-section views, labels, descriptions). Never add quizzes, tests, scoring, flashcards, assessments or progress-grading features.
 - **Edit only `public/human-atlas-3d.html` and `src/*`.** Never hand-edit `dist/` or root build copies.
 - **Eye module exception:** eye nested-atlas work belongs in `public/js/eye/*.js`; keep the shared EYX core and other builders in the viewer unchanged.
 - **Brain module exception:** brain cross-section work belongs in `public/js/brain/*.js`; keep gross meshes and the routing wrapper in the viewer unchanged.

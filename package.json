@@ -6,6 +6,7 @@
   "scripts": {
     "audit:features": "node scripts/audit-feature-coverage.mjs",
     "audit:reproductive": "node scripts/audit-reproductive-anatomy.mjs",
+    "audit:brain": "node scripts/audit-brain-catalogue.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

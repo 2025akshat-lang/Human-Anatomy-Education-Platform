@@ -1,16 +1,16 @@
-name: Deploy to GitHub Pages
+name: Validate and deploy to GitHub Pages
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
-  deploy:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -27,7 +27,24 @@ jobs:
           version: 10.34.3
 
       - name: Install Dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate feature catalogue source
+        run: python3 scripts/generate-feature-catalogue.py --check
+
+      - name: Audit anatomy data
+        run: |
+          pnpm audit:brain
+          pnpm audit:eye
+          pnpm audit:viewer
+          pnpm audit:features
+          pnpm audit:reproductive
+
+      - name: Typecheck
+        run: pnpm exec tsc --noEmit
+
+      - name: Check JavaScript syntax
+        run: find public/js scripts -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
 
       - name: Build
         run: pnpm build
@@ -37,5 +54,17 @@ jobs:
         with:
           path: ./dist
 
+  deploy:
+    if: github.event_name == 'push'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4

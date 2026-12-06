@@ -49,10 +49,13 @@ const define=arr=>{
   if(!detail||typeof detail.id!=='string')return;
   const item=byId.get(detail.id);
   if(!item){console.warn('BrainReg.define ignored unknown id:',detail.id);return}
-  const normalized=normalizeDefinition(detail),previous=definitions.get(detail.id);
+  const incoming=normalizeDefinition(detail),previous=definitions.get(detail.id);
+  const normalized=previous?Object.assign({},previous,incoming):incoming;
   if(previous){
+   const promotion=previous.status==='p'&&['i','m'].includes(incoming.status)||previous.status==='i'&&incoming.status==='m';
+   const conflicts=definitionKeys.filter(key=>Object.prototype.hasOwnProperty.call(previous,key)&&Object.prototype.hasOwnProperty.call(incoming,key)&&JSON.stringify(previous[key])!==JSON.stringify(incoming[key])&&!(key==='status'&&promotion));
+   if(conflicts.length)console.warn('BrainReg.define replacing existing definition:',detail.id,conflicts.join(', '));
    if(sameDefinition(previous,normalized))return;
-   console.warn('BrainReg.define replacing existing definition:',detail.id);
   }
   if(typeof normalized.parent==='string'&&!byId.has(normalized.parent))console.warn('BrainReg.define unknown parent id:',detail.id,normalized.parent);
   definitions.set(detail.id,normalized);

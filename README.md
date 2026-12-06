@@ -43,8 +43,8 @@ public/human-atlas-3d.html   (THE VIEWER, ~all logic)  ◄───────�
 
 Key rules:
 - **Two completely separate three.js scenes.** Gross scene = whole body (`S`). Detail overlay = one organ/structure at a time (`S2`), rebuilt from scratch every time it opens (`reset()` then a builder function).
-- **Iframe message security:** viewer only accepts messages where `e.origin === location.origin` and `e.data.type === 'human-atlas:set-sex'`, `sex ∈ general|female|male|pregnancy`.
-- **three.js is r128.** Do NOT use APIs newer than r128 (e.g. `CapsuleGeometry` is r142+, `THREE.OrbitControls` is not bundled). The npm `three` dependency in `package.json` (pinned `0.128.0`) is **unused** (viewer uses `vendor/three.min.js`).
+- **Iframe message security:** parent and viewer validate same-origin messages. The parent waits for a successful first render before hiding the loading overlay.
+- **three.js is r128.** Do NOT use APIs newer than r128 (e.g. `CapsuleGeometry` is r142+, `THREE.OrbitControls` is not bundled); the viewer uses `vendor/three.min.js`.
 - Coordinate system (gross scene): units ≈ body height 9.4 (feet y≈0, head top y≈9.35). `y` up, `+z` toward the viewer (front), midline `x=0`. In the code `s=-1` is **anatomical right**, `s=+1` is **left** (names built as `s<0?'Right':'Left'`).
 - The head and cranial geometry remains centered on `x=0` and uses the same base scale in General, Female, Male, and Pregnancy states; sex-mode transforms are limited to shoulder and pelvic proportions.
 - Gross-scene camera and gesture behavior is split into `public/js/camera-views.js`, `public/js/zoom-pan.js`, and `public/js/anatomy-layers.js`; shared UI styling is in `public/styles/anatomy-viewer.css`.
@@ -66,7 +66,7 @@ Key rules:
 | `public/vendor/three.min.js` | three.js r128 (keep) |
 | `public/404.html` | GitHub Pages SPA fallback (keep) |
 | `public/favicon.svg` | favicon (currently the **generic Figma-Make placeholder icon**: dark rounded square + white sparkle — replace with an anatomy icon) |
-| `public/data/feature-catalogue.json` | 2.51 MB curriculum catalogue (≈5,158 feature rows). **Only read by the audit scripts**, not by the viewer or the React app. Consider moving out of `public/`. |
+| `scripts/data/feature-catalogue.json` | Workbook-derived 5,158-row curriculum catalogue used only by audit scripts; kept outside `public/` so it is not shipped with the app. |
 | `public/data/MBBS_MD_Anatomy_Audit_*` | source audit workbook (Excel) behind the catalogue |
 | `index.html` (repo root) | **Vite HTML source** (loads `./src/main.tsx`, `#root`, title/description/robots meta, `./favicon.svg`). Required. NOT build output. |
 | `src/main.tsx` | React entry |
@@ -75,38 +75,32 @@ Key rules:
 | `src/components/ui.tsx` | `Button` (used), `IconButton`, `SearchInput`, `StatusBadge` (**last three unused**) |
 | `src/components/icons.tsx` | `Icon` component (names used: `chevron`, `focus`, `menu`) |
 | `_legacy_unused/` | Archived patch fragments and unreferenced registry/assets retained for reference; never loaded by the app. |
-| `vite.config.ts` | Vite config, base path, plus Figma-Make plugins (see §9) |
-| `package.json` | scripts + deps (see §8). `name` is still `figma-make-app` |
+| `vite.config.ts` | Vite config, GitHub Pages base path, React and Tailwind CSS plugins |
+| `package.json` | scripts + dependencies (see §8); pnpm is the only tracked lockfile |
 | `tsconfig.json` | `include: ["src","vite.config.ts"]`, strict, `@/*` → `src/*`, `types:["node"]`. The viewer HTML is not type-checked |
 | `.mise.toml` | toolchain: **Node 22, pnpm 10.34.3** (so pnpm is the intended package manager) |
 | `.gitignore` | ignores `node_modules/`, `dist/`, `build/`, `.env*`, logs, `.figma/design-context/`, `.plugins/`, `.opencode-skills/` (see §3.2 about `dist/`) |
 | `scripts/audit-feature-coverage.mjs` | regex-based coverage audit → `docs/excel-feature-coverage*.{json,md}` |
 | `scripts/audit-reproductive-anatomy.mjs` | **hand-written evidence table** for reproductive structures → `docs/reproductive-anatomy-audit.{json,md}` |
+| `scripts/generate-feature-catalogue.py` | workbook-to-JSON input for anatomy audits; `--check` verifies the generated data |
+| `scripts/audit-eye-modules.mjs` | checks eye script load order and clinical node registration |
+| `scripts/audit-viewer-handshake.mjs` | exercises viewer readiness, origin checks, and error forwarding |
 | `docs/anatomy-geometry-audit.md` | honest list of what is generic/simplified/missing + P0/P1/P2 backlog |
 | `docs/reproductive-anatomy-audit.*`, `docs/excel-feature-coverage*.*`, `docs/excel-joint-implementation-*` | generated audit outputs |
-| `AGENTS.md`, `CLAUDE.md` | agent instruction files — **stale, see §3.4** |
+| `AGENTS.md`, `CLAUDE.md` | agent instruction files — see §3.5 |
 
-### 3.2 Build output / duplicates (do not edit)
-Repo root also contains `assets/`, `data/`, `vendor/`, `human-atlas-3d.html`, `robots.txt`, `favicon.svg` and `dist/`. These look like **deployed build output / copies committed to git**. Editing them changes nothing in `npm run dev` / `pnpm dev` and they get overwritten on rebuild.
-**Always edit `public/human-atlas-3d.html` and `src/*`, then rebuild.**
+### 3.2 Build output / copies (do not edit)
+`dist/` is generated by Vite and ignored by Git. GitHub Actions builds it from source, then uploads that build artifact to GitHub Pages. The previously tracked `dist/` copies are not used by deployment and should remain untracked.
+**Always edit `public/human-atlas-3d.html`, `public/js/`, and `src/*`, then rebuild.**
 
-Facts found in the files:
-- `.gitignore` already lists `dist/`, yet `dist/` is visible on GitHub → it was committed before being ignored. Fix: `git rm -r --cached dist` and commit.
-- Root `index.html` is the **source** (references `./src/main.tsx`), so do not delete it. A deployed/built `index.html` would reference `assets/index-*.js` instead. If GitHub Pages serves from the repo root of `main`, the site would try to load `./src/main.tsx` and break; so check Settings → Pages and `.github/workflows` (not reviewed yet) to see what is actually deployed.
-- **`robots.txt` contains `User-agent: *` / `Disallow: /`** → blocks all search engines, while `index.html` says `index, follow`. Origin: Figma site config (`robots.index=false`). Decide which you want. If the site should be discoverable, put a permissive `public/robots.txt` and remove the root/dist copies.
-- Recommended end state: GitHub Actions builds with pnpm and deploys `dist/` to Pages; root copies (`assets/`, `data/`, `vendor/`, `human-atlas-3d.html`, `robots.txt`, root `favicon.svg` if duplicate of `public/`) and `dist/` are removed from git and ignored.
+Root `index.html` is the Vite source (references `./src/main.tsx`); the deployed `dist/index.html` references generated assets instead. `public/robots.txt` allows crawling and points to the sitemap shipped from `public/sitemap.xml`.
 
 ### 3.3 Archived and inactive files
 - `_legacy_unused/public/parts/`, `_legacy_unused/public/apply_*.py`, `_legacy_unused/public/svg/`, and `_legacy_unused/public/README.txt` preserve the old patch workflow and static fragments. None are loaded by the active viewer.
 - `_legacy_unused/src/data/registry.ts` is an unimported, partial registry.
 
 ### 3.4 Safe-to-delete candidates (verify first, one commit each)
-- `dist/` → `git rm -r --cached dist` (already in `.gitignore`).
-- Root build copies (`assets/`, `data/`, `vendor/`, `human-atlas-3d.html`, `robots.txt`) → only after Pages deploy is confirmed to build in CI.
 - unused exports in `ui.tsx` → dead code.
-- `three` in `package.json` dependencies → unused.
-- **`package-lock.json`** → `.mise.toml` pins pnpm, so keep `pnpm-lock.yaml` and delete `package-lock.json`. Use `pnpm install` / `pnpm dev` / `pnpm build`.
-- `.figma/` (if present) + Figma plugins in `vite.config.ts` → see §9.
 - Unused CSS in `src/index.css`: `.feature-registry*`, `.registry-*`, `.domain-filter*`, `.feature-row*`, `.feature-expanded*`, `.load-more`, `.model-disclosure`, `.interaction-hint`, `.registry-button` (leftovers of a removed feature-registry panel; `App.tsx` no longer renders them).
 - `scripts/`, `docs/` → only audit tooling; keep while fixing errors, remove later.
 
@@ -114,28 +108,13 @@ Facts found in the files:
 
 ### 3.5 AGENTS.md / CLAUDE.md (reviewed)
 - `CLAUDE.md` contains only one line: `@AGENTS.md` (an import). So **`AGENTS.md` is the only real agent file.**
-- `AGENTS.md` is the untouched **Figma Make scaffold text**: title `figma-make-app`, "running inside Figma Make", "dev server already running on `$PORT` (default 8443)", a project structure listing only `src/main.tsx`, `src/App.tsx`, `src/index.css`, `index.html`, `package.json`, `vite.config.ts`, `.mise.toml`.
-- Problems: (1) it never mentions `public/human-atlas-3d.html`, which is 95% of the product, so an AI will edit the React shell and miss the real code; (2) it says the server is already running, false outside Figma; (3) it mentions Figma plugins; (4) it has no rules about three.js r128, mesh-name routing, or "procedural, validation pending".
-- Fix: replace `AGENTS.md` with the short version below (keep `CLAUDE.md` as `@AGENTS.md`).
-
-```md
-# Human Atlas — agent instructions
-Read README.md first (architecture, Task → Location table, recipes).
-- The product is `public/human-atlas-3d.html` (plain JS, three.js r128). `src/` is only an iframe shell.
-- Edit only `public/human-atlas-3d.html` and `src/*`. Never edit `dist/` or root build copies.
-- Use three.js r128 APIs only. Keep mesh `name` strings stable (they route cutaways, quiz, JD lookup).
-- New micro-view codes must NOT start with `r`.
-- Content is procedural educational geometry, validation pending. Never claim scan accuracy.
-- Package manager: pnpm (Node 22, see .mise.toml). Commands: pnpm dev / build / preview.
-- Viewer UI language: English anatomy terms + Hinglish helper text.
-- If you add a builder/section, update README §5 and §6 in the same commit.
-```
+- `AGENTS.md` gives basic React/Vite project guidance and anatomy-specific constraints, but does not map the viewer's detailed architecture. Use this README and the source files for viewer changes.
 
 ---
 
 ## 4. React shell details (`src/App.tsx`)
-- State: `loaded` (hide loading overlay on iframe `onLoad`), `cleanView` (hides header; shows "Dashboard" restore button), `modelSex`.
-- `updateModelSex(sex)` → `iframe.contentWindow.postMessage({type:"human-atlas:set-sex", sex}, window.location.origin)`; also re-sent on iframe load.
+- State: `loaded` (hide loading overlay after the iframe reports a successful first render), `viewerError`, `cleanView` (hides header; shows "Dashboard" restore button), and `modelSex`.
+- Parent and viewer validate same-origin messages. The iframe requests a readiness check on load; `set-sex` is sent after the viewer becomes ready.
 - Iframe URL: `` `${import.meta.env.BASE_URL}human-atlas-3d.html` `` → depends on `base` in `vite.config.ts`. If you rename the repo, change `base`.
 - Styling classes: `.webgl-shell`, `.lab-header`, `.model-set`, `.viewer-frame`, `.viewer-loading` in `src/index.css`.
 - Code-quality rules from the old scaffold that still matter: use double quotes for strings with apostrophes, close JSX tags, default-export components.
@@ -294,7 +273,7 @@ Brain v2.2 content = structure name, description, location/relations, visibility
 | Colours/transparency of selection | `paint()` |
 | Header buttons, Clean view, loading screen | `src/App.tsx`, `src/index.css` |
 | Rename project / base path | `vite.config.ts` → `base`, `package.json` → `name`, `<title>` in `index.html` and the viewer HTML |
-| Search-engine visibility | `robots.txt` (currently `Disallow: /`) and `<meta name="robots">` in `index.html` |
+| Search-engine visibility | `public/robots.txt`, `public/sitemap.xml`, and `<meta name="robots">` in `index.html` |
 
 ---
 
@@ -333,59 +312,38 @@ pnpm install
 pnpm dev               # Vite dev server (config currently forces port 8443, host 0.0.0.0 — Figma leftover)
 pnpm build             # outputs dist/
 pnpm preview
-pnpm audit:features    # reads public/data/feature-catalogue.json → docs/excel-feature-coverage*.{json,md}
+pnpm generate:feature-catalogue  # rebuild the audit input from the source workbook
+pnpm audit:features    # reads scripts/data/feature-catalogue.json → docs/excel-feature-coverage*.{json,md}
 pnpm audit:reproductive  # reads catalogue → docs/reproductive-anatomy-audit.{json,md}
+pnpm audit:brain       # loads and validates the brain catalogue and registered scenes
+pnpm audit:eye         # checks eye module loading and clinical node registration
+pnpm audit:viewer      # tests the iframe readiness and error handshake
 pnpm format            # oxfmt
 ```
-(`npm run …` works too, but then you create/maintain a second lockfile.) There is no `typecheck` script; `npx tsc --noEmit` checks `src/` only, never the viewer HTML.
+TypeScript checks run in CI with `pnpm exec tsc --noEmit`; this checks `src/` and `vite.config.ts`, never the viewer HTML.
 
-Audit notes: `audit-reproductive-anatomy.mjs` contains a **manually maintained** `evidence` object. After changing male/female anatomy in the viewer, update that table or the generated audit becomes false. Do not delete `public/data/feature-catalogue.json` until these scripts are removed or the file is relocated and the path updated.
+Audit notes: `audit-reproductive-anatomy.mjs` contains a **manually maintained** `evidence` object. After changing male/female anatomy in the viewer, update that table or the generated audit becomes false. Regenerate the audit catalogue from the workbook with `pnpm generate:feature-catalogue`.
 
 Stack: Vite 8, React 19, TypeScript 5.7, Tailwind CSS v4 (`@tailwindcss/vite`, no tailwind/postcss config file needed), `@vitejs/plugin-react` 6. Viewer: plain JS + three.js r128 (no bundler).
 
 ---
 
-## 9. Removing the Figma dependency
-`vite.config.ts` currently imports `./.figma/make/site.json` and defines 4 Figma plugins (`figmaSiteConfiguration`, `figmaErrorOverlayReplay`, `figmaReactRefreshBoundaryFallback`, `figmaMakeKitPlugin`) plus Figma-specific env vars. None are needed for production. Replace the whole file with:
-```ts
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-import path from 'node:path'
-
-export default defineConfig({
-  base: '/Human-Anatomy-Education-Platform/',
-  plugins: [react(), tailwindcss()],
-  resolve: { alias: { '@': path.resolve(__dirname, './src') } },
-})
-```
-Checklist:
-1. Replace `vite.config.ts` as above; delete `.figma/` (the `.gitignore` line `/.figma/design-context/` can stay or go).
-2. `package.json`: `"name": "figma-make-app"` → `"human-atlas"`; remove `three`; then `pnpm install` to refresh `pnpm-lock.yaml`; delete `package-lock.json`.
-3. Rewrite `AGENTS.md` (§3.4); `CLAUDE.md` stays `@AGENTS.md`.
-4. `index.html` already has title/description/robots meta, so nothing was lost; the Figma plugin used to inject them.
-5. Replace `favicon.svg` (Figma-Make placeholder) with your own icon.
-6. Fix `robots.txt` (currently blocks all crawlers) to match what you want.
-7. Dev port becomes Vite default (5173) unless you add `server.port`.
-8. The `.gitignore` comment/entries about `.plugins/` and `.opencode-skills/` are platform-managed; harmless.
+## 9. Build and deployment
+`vite.config.ts` uses the React and Tailwind CSS plugins and sets the GitHub Pages base path. GitHub Actions runs the catalogue audits, TypeScript check, JavaScript syntax check, and production build for pull requests; pushes to `main` deploy the generated `dist/` artifact.
 
 ---
 
 ## 10. Known problems / things to verify (found by reading the code and config)
 1. **Reproductive anatomy is incomplete/misleading** (user-reported). Per audit: no gross model for ejaculatory ducts, spermatic cord, rete testis, endometrium/myometrium as gross; tunicae/scrotal layers are coincident spheres; many micro scenes missing (epididymis, tube, cervix, vagina, erectile tissue, accessory glands).
-2. **Possible regex bug in `openDV`:** the pregnancy test contains `Fetus \\(conceptual context\\)` inside a regex literal. Double backslashes make it match a literal backslash, so tapping the fetus may not route to `pregnancyDV`. Verify in the real file (may be an artefact of copy/paste escaping); the correct literal is `/Fetus \(conceptual context\)/`.
-3. **Duplicate mesh names:** many bones share the same name (several meshes named `Femur`, `Humerus`, `Ulna`…), so 5D quiz and `XB` tagging treat them as one name; also all carpals/tarsals/ribs are generic.
-4. **Generic cutaway reuse:** every recognised bone opens the same long-bone cutaway (`boneDV2`), wrong for flat/irregular/sesamoid bones.
-5. **Single 3,000+ line file:** all content is mixed with logic (see `docs/anatomy-geometry-audit.md` "Architecture finding"). Planned split: structure registry, asset registry, gross renderer, detail renderer, relationship graph, selection/camera controller, animation registry, content/references, QA records.
-6. **Dead/unused:** `src/data/registry.ts`, `StatusBadge/IconButton/SearchInput`, npm `three`, feature-registry CSS, 2.5 MB catalogue shipped inside `public/`.
-7. **Eye needs micro-level detail** (planned): light passing through cornea → lens → vitreous → retina; retinal layers, rods/cones, RPE, optic disc. Currently `eye()` is a gross horizontal section only.
-8. Everything is `validation: pending`. Keep the disclaimer wording: procedural educational geometry, not scan-derived.
-9. **`dist/` is tracked despite being in `.gitignore`** → needs `git rm -r --cached dist`.
-10. **Two lockfiles** (`package-lock.json` and `pnpm-lock.yaml`) while `.mise.toml` pins pnpm.
-11. **`robots.txt` is `Disallow: /`** while `index.html` says `index, follow` → site is hidden from Google.
-12. **`AGENTS.md` is a stale Figma-Make scaffold** that does not mention the viewer (§3.4).
-13. **`favicon.svg` and `package.json` name are still Figma-Make defaults.**
-14. `.github/workflows` and `src/components/icons.tsx` have not been reviewed yet; deploy method is unconfirmed.
+2. **Duplicate mesh names:** many bones share the same name (several meshes named `Femur`, `Humerus`, `Ulna`…), so name-based selection and tracking may treat them as one name; also all carpals/tarsals/ribs are generic.
+3. **Generic cutaway reuse:** every recognised bone opens the same long-bone cutaway (`boneDV2`), wrong for flat/irregular/sesamoid bones.
+4. **Single 3,000+ line file:** all content is mixed with logic (see `docs/anatomy-geometry-audit.md` "Architecture finding"). Planned split: structure registry, asset registry, gross renderer, detail renderer, relationship graph, selection/camera controller, animation registry, content/references, QA records.
+5. **Dead/unused:** `src/data/registry.ts`, `StatusBadge/IconButton/SearchInput`, feature-registry CSS.
+6. **Eye needs micro-level detail** (planned): light passing through cornea → lens → vitreous → retina; retinal layers, rods/cones, RPE, optic disc. Currently `eye()` is a gross horizontal section only.
+7. Everything is `validation: pending`. Keep the disclaimer wording: procedural educational geometry, not scan-derived.
+8. **`AGENTS.md` has stale project-structure details** and claims Figma plugins that are no longer in `vite.config.ts`.
+9. **`favicon.svg` is the generic scaffold icon.**
+10. **Fourteen brain structure IDs are registered with multiple scene-node values**; the catalogue audit reports these for deliberate review rather than choosing an unverified primary scene.
 
 ---
 
@@ -404,8 +362,8 @@ Checklist:
 ---
 
 ## 12. Suggested roadmap
-1. Cleanup (one commit each): `git rm -r --cached dist`; delete `package-lock.json`; confirm deploy method (`.github/workflows`, Settings → Pages) → remove root build copies; remove Figma (§9); rewrite `AGENTS.md`; fix `robots.txt`; new favicon; drop dead code; relocate catalogue.
+1. Cleanup: replace the generic favicon and remove verified dead code.
 2. Male reproductive fixes (§10.1) + audit table update.
 3. Eye microscopic detailing (§7.1).
-4. Fix the possible fetus regex bug; unique names for bones; per-class bone cutaways.
+4. Unique names for bones; per-class bone cutaways.
 5. Split the viewer into modules (registry / renderers / content) once features stabilise.

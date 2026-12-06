@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Icon } from "./components/icons"
 import { Button } from "./components/ui"
 
@@ -6,9 +6,54 @@ type ModelSex = "general" | "female" | "male" | "pregnancy"
 
 export default function App() {
   const [loaded, setLoaded] = useState(false)
+  const [viewerError, setViewerError] = useState("")
   const [cleanView, setCleanView] = useState(false)
   const [modelSex, setModelSex] = useState<ModelSex>("general")
   const viewerRef = useRef<HTMLIFrameElement>(null)
+  const readinessTimer = useRef<number | null>(null)
+  const modelSexRef = useRef(modelSex)
+  modelSexRef.current = modelSex
+
+  useEffect(() => {
+    const handleViewerStatus = (event: MessageEvent) => {
+      if (
+        event.origin !== window.location.origin ||
+        event.source !== viewerRef.current?.contentWindow
+      ) {
+        return
+      }
+
+      if (event.data?.type === "human-atlas:viewer-ready") {
+        if (readinessTimer.current !== null) {
+          window.clearTimeout(readinessTimer.current)
+          readinessTimer.current = null
+        }
+        setLoaded(true)
+        setViewerError("")
+        viewerRef.current?.contentWindow?.postMessage(
+          { type: "human-atlas:set-sex", sex: modelSexRef.current },
+          window.location.origin,
+        )
+      } else if (event.data?.type === "human-atlas:viewer-error") {
+        if (readinessTimer.current !== null) {
+          window.clearTimeout(readinessTimer.current)
+          readinessTimer.current = null
+        }
+        setLoaded(false)
+        setViewerError(
+          "The 3D viewer could not initialize. Reload the page to try again.",
+        )
+      }
+    }
+
+    window.addEventListener("message", handleViewerStatus)
+    return () => {
+      window.removeEventListener("message", handleViewerStatus)
+      if (readinessTimer.current !== null) {
+        window.clearTimeout(readinessTimer.current)
+      }
+    }
+  }, [])
 
   const updateModelSex = (sex: ModelSex) => {
     setModelSex(sex)
@@ -85,20 +130,41 @@ export default function App() {
 
       <section className="viewer-frame">
         {!loaded && (
-          <div className="viewer-loading">
-            <span className="loading-orbit">
-              <i />
-            </span>
-            <b>Building anatomical scene</b>
-            <small>Preparing selectable geometry and multiscale views</small>
+          <div
+            className="viewer-loading"
+            role={viewerError ? "alert" : "status"}
+          >
+            {!viewerError && (
+              <span className="loading-orbit">
+                <i />
+              </span>
+            )}
+            <b>
+              {viewerError ? "Viewer unavailable" : "Building anatomical scene"}
+            </b>
+            <small>
+              {viewerError ||
+                "Preparing selectable geometry and multiscale views"}
+            </small>
           </div>
         )}
         <iframe
           allow="fullscreen"
           ref={viewerRef}
           onLoad={() => {
-            setLoaded(true)
-            updateModelSex(modelSex)
+            setLoaded(false)
+            if (readinessTimer.current !== null) {
+              window.clearTimeout(readinessTimer.current)
+            }
+            readinessTimer.current = window.setTimeout(() => {
+              setViewerError(
+                "The 3D viewer did not become ready. Check WebGL support and reload the page.",
+              )
+            }, 30000)
+            viewerRef.current?.contentWindow?.postMessage(
+              { type: "human-atlas:ready-check" },
+              window.location.origin,
+            )
           }}
           src={`${import.meta.env.BASE_URL}human-atlas-3d.html`}
           title="Interactive three-dimensional human anatomy model"
@@ -112,10 +178,7 @@ export default function App() {
             <span>Dashboard</span>
           </Button>
         )}
-        {!cleanView && (
-          <>
-          </>
-        )}
+        {!cleanView && <></>}
       </section>
     </main>
   )

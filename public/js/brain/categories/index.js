@@ -28,6 +28,9 @@ var BRAIN_CATEGORY_FILES=[
   'c25-brain-development-congenital.js',
   'c26-cellular-histological-components.js',
   'c27-surface-landmarks-fissures.js',
+  's01-lobes-gyri-3d.js',
+  's02-brodmann-areas-3d.js',
+  's03-cortical-layers-3d.js',
   's04-thalamus-3d.js',
   's05-hypothalamus-3d.js',
   's06-basal-ganglia-3d.js',
@@ -40,7 +43,15 @@ var BRAIN_CATEGORY_FILES=[
   's16-dura-sinuses-3d.js',
   's17-ventricular-system-csf-3d.js',
   's18-circle-of-willis-3d.js',
-  's19-cerebral-veins-3d.js'
+  's19-cerebral-veins-3d.js',
+  's20-functional-cortex-3d.js',
+  's21-neuromodulatory-systems-3d.js',
+  's22-olfactory-gustatory-3d.js',
+  's23-epithalamus-3d.js',
+  's24-deep-white-matter-3d.js',
+  's25-brain-development-3d.js',
+  's26-neuron-glia-3d.js',
+  's27-medial-landmarks-3d.js'
 ];
 document.write(BRAIN_CATEGORY_FILES.map(function(file){
  return '<script src="./js/brain/categories/'+file+'"><\/script>';

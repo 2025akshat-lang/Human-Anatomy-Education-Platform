@@ -1,4 +1,4 @@
-/* Human Atlas - BRAIN v2.2 category detail loader */
+/* Human Atlas - BRAIN v2.2 category detail + 3D scene loader */
 (function(){
 var BRAIN_CATEGORY_FILES=[
   'c01-lobes-gyri-sulci.js',
@@ -28,7 +28,19 @@ var BRAIN_CATEGORY_FILES=[
   'c25-brain-development-congenital.js',
   'c26-cellular-histological-components.js',
   'c27-surface-landmarks-fissures.js',
-  's04-thalamus-3d.js'
+  's04-thalamus-3d.js',
+  's05-hypothalamus-3d.js',
+  's06-basal-ganglia-3d.js',
+  's07-hippocampus-amygdala-3d.js',
+  's08-commissures-association-3d.js',
+  's09-projection-tracts-capsule-3d.js',
+  's10-ascending-pathways-3d.js',
+  's11-cerebellum-3d.js',
+  's15-brainstem-nuclei-3d.js',
+  's16-dura-sinuses-3d.js',
+  's17-ventricular-system-csf-3d.js',
+  's18-circle-of-willis-3d.js',
+  's19-cerebral-veins-3d.js'
 ];
 document.write(BRAIN_CATEGORY_FILES.map(function(file){
  return '<script src="./js/brain/categories/'+file+'"><\/script>';

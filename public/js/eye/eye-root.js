@@ -1,6 +1,5 @@
-/* Human Atlas - EYE module: eye-root.js  (v2: 5 views, tunics, ora serrata, exploded, transparency, HI/EN, myopia/hypermetropia) */
+/* Human Atlas - EYE module: eye-root.js  (v2: 5 views, tunics, ora serrata, exploded, transparency, English labels, myopia/hypermetropia) */
 (()=>{const {T,V3,EYX,RN,fx,part}=window.AtlasDetail;
-const HI={'Sclera':'Shwetpatal (Sclera)','Cornea':'Kornia / Swachh mandal','Choroid (vascular layer)':'Rakt-patal (Choroid)','Retina':'Drishtipatal (Retina)','Iris + pupil':'Paritarika + Putli','Lens':'Netra lens','Ciliary body + zonules':'Romak kaay + Zonules','Aqueous humour':'Jalia dravya (Aqueous)','Vitreous humour':'Kaachabh dravya (Vitreous)','Fovea (macula)':'Garta / Peet bindu (Fovea)','Optic disc (blind spot)':'Andh bindu (Optic disc)','Optic nerve (CN II)':'Drik tantrika (CN II)','Extraocular muscles (6)':'Bahya netra pesiyan (6)','Ora serrata':'Ora serrata','Pupil':'Putli','Fovea':'Garta','Optic disc':'Andh bindu','Optic nerve':'Drik tantrika','Rectus muscle':'Rectus pesi','Inverted image':'Ulti image','Object':'Vastu'};
 const PRN={'Sclera':'SKLEE-ruh','Cornea':'KOR-nee-uh','Choroid (vascular layer)':'KOR-oyd','Retina':'RET-in-uh','Iris + pupil':'EYE-ris PYOO-pil','Aqueous humour':'AY-kwee-us HYOO-mer','Vitreous humour':'VIT-ree-us HYOO-mer','Fovea (macula)':'FOH-vee-uh','Ora serrata':'OH-ruh seh-RAH-tuh','Ciliary body + zonules':'SIL-ee-air-ee ZON-yools'};
 const TUN={'Sclera':'Fibrous','Cornea':'Fibrous','Choroid (vascular layer)':'Vascular','Ciliary body + zonules':'Vascular','Iris + pupil':'Vascular','Retina':'Nervous'},TC={Fibrous:0x5aa0ff,Vascular:0xd05050,Nervous:0xf2d65a};
 const VW=[['ext','External'],['cross','Cross-section'],['expl','Exploded'],['micro','Microscopic'],['func','Functional']];
@@ -8,8 +7,8 @@ EYX.N.root=['Eye',c=>{
  const {ad,tb,sp,bx,dc,lb,poly,txt,EG}=c;
  let view=EYX.view;if((view=='ext')===!!EYX.on)view=EYX.on?'func':'ext';
  EYX.view=view;const on=view!='ext',fn=view=='func',xp=view=='expl',cd=EYX.cd||0,dd=[0,-.28,.28][cd];EYX.on=on;
- const L=n=>EYX.hi&&HI[n]?HI[n]:n,
-  P=(n,d,l)=>part(L(n),d+(on&&EYX.tun&&TUN[n]?' | Tunic: '+TUN[n]+'.':'')+(EYX.hi&&PRN[n]?' | Uchcharan: '+PRN[n]:''),1,l),
+ const L=n=>n,
+  P=(n,d,l)=>part(L(n),d+(on&&EYX.tun&&TUN[n]?' | Tunic: '+TUN[n]+'.':'')+(PRN[n]?' | Pronunciation: '+PRN[n]:''),1,l),
   col=(n,b)=>on&&EYX.tun&&TUN[n]?TC[TUN[n]]:b,
   LB=a=>lb(a.map(r=>[L(r[0]),[r[1][0]+(xp?r[2]||0:0),r[1][1]+(xp?r[3]||0:0),r[1][2]]])),
   XP=[],X=(m,dx,dy)=>{if(xp&&m&&m.position)XP.push({m,b:m.position.clone(),dx,dy});return m},
@@ -17,11 +16,11 @@ EYX.N.root=['Eye',c=>{
  /* ---- buttons ---- */
  VW.forEach(v=>EYX.btn['eyv_'+v[0]]=()=>{EYX.view=v[0];EYX.on=v[0]!='ext';EYX.show('root')});
  EYX.btn.eylt=()=>{EYX.view=EYX.on?'ext':'func';EYX.on=!EYX.on;EYX.show('root')};
- EYX.btn.eyhi=()=>{EYX.hi=!EYX.hi;EYX.show('root')};EYX.btn.eytr=()=>{EYX.tr=!EYX.tr;EYX.show('root')};EYX.btn.eytn=()=>{EYX.tun=!EYX.tun;EYX.show('root')};
+ EYX.btn.eytr=()=>{EYX.tr=!EYX.tr;EYX.show('root')};EYX.btn.eytn=()=>{EYX.tun=!EYX.tun;EYX.show('root')};
  EYX.btn.eycd=()=>{EYX.cd=((EYX.cd||0)+1)%3;EYX.show('root')};
  EYX.btn.eybr=b=>{EYX.br=!EYX.br;b.textContent=EYX.br?'Bright':'Dim'};EYX.btn.eyvw=()=>{EYX.vert=!EYX.vert;EYX.show('root')};
  EYX.btn.eymc=()=>EYX.show('cornea');EYX.btn.eymr=()=>EYX.show('retina');EYX.btn.eyml=()=>EYX.show('lens');EYX.btn.eymi=()=>EYX.show('iris');
- let ex=VW.map(v=>B('eyv_'+v[0],v[1],view==v[0]?'on':'')).join('')+B('eyhi','Hindi/English',EYX.hi?'on':'');
+ let ex=VW.map(v=>B('eyv_'+v[0],v[1],view==v[0]?'on':'')).join('');
  if(!on)ex+=B('eytr','Transparent: '+(EYX.tr?'ON':'OFF'),EYX.tr?'on':'');
  if(on&&!fn)ex+=B('eytn','Tunics: '+(EYX.tun?'ON':'OFF'),EYX.tun?'on':'');
  if(on)ex+=B('eybr',EYX.br?'Bright':'Dim','on')+B('eyvw',EYX.vert?'Vertical':'Horizontal','on');
@@ -48,8 +47,8 @@ EYX.N.root=['Eye',c=>{
   tb([[0,0,-.98],[0,-.05,-1.6],[0,-.1,-2.3]],.1,0xf2e08a,PN,.95);
   [0,1.5708,3.1416,4.7124].forEach(m=>{const p=[];for(let a=2.3;a>=.95;a-=.2)p.push([1.06*Math.sin(a)*Math.cos(m),1.06*Math.sin(a)*Math.sin(m),1.06*Math.cos(a)]);tb(p,.07,0xc0504a,PM,.92)});
   LB([['Sclera',[.95,.55,.3]],['Cornea',[-.55,.62,1.1]],['Iris + pupil',[0,-.58,.9]],['Optic nerve',[.15,.4,-1.8]],['Rectus muscle',[.9,-.2,-.6]],['Eyelids',[0,1.5,.1]],['Theory + tests',[1.8,1.55,0]]]);
-  txt('Bahar se aankh. Views: Cross-section, Exploded, Microscopic, Functional. Transparent = andar ki layers');
-  return {t:'Eye: external view',s:'View buttons se cross-section, exploded, microscopic | part par tap karein',rd:3.4,rm:5.2,cam:[0,.1],tg:[0,0,.2],ex}}
+  txt('External eye anatomy. Views: cross-section, exploded, microscopic, and functional. Transparency reveals internal layers.');
+  return {t:'Eye: external view',s:'Use the view buttons to explore cross-section, exploded, and microscopic anatomy | Select a part to inspect it',rd:3.4,rm:5.2,cam:[0,.1],tg:[0,0,.2],ex}}
  /* ---- cross-section family: axis along x (rotated to vertical on phones) ---- */
  EG.rotation.z=EYX.vert?-1.5708:0;const SX=-2.4,TT=(-.93-SX)/(-.5-SX);
  const arc=(R,a0,a1,n)=>{const p=[];for(let i=0;i<=n;i++){const t=(a0+(a1-a0)*i/n)*Math.PI/180;p.push([R*Math.cos(t),R*Math.sin(t),0])}return p},
@@ -95,14 +94,13 @@ EYX.N.root=['Eye',c=>{
   rays.forEach(r=>{const ok=r.yIr<pr;r.full.visible=ok;r.cut.visible=!ok;const q=ok?r.fp:r.cp;r.dots.forEach((d,i)=>d.position.copy(q.getPointAt((s*.35+i/5)%1)))});
   gl.forEach((g,i)=>g.scale.setScalar(1+.35*Math.sin(s*5+i)));
   txt(fn?(EYX.br?'Bright light: pupil ~2 mm, thin beam, less light. ':'Dim light: pupil up to 8 mm, wide beam, more light. ')+CT[cd]
-   :xp?'Exploded view: sclera, choroid, retina, vitreous, lens, cornea, ciliary body, muscles alag. Part par tap karein'
-   :view=='micro'?'Microscopic: Cornea / Retina / Lens / Iris buttons se histology kholein'
-   :EYX.tun?'Tunics: FIBROUS (sclera + cornea) blue | VASCULAR/uvea (choroid + ciliary body + iris) red | NERVOUS (retina) yellow':'Cross-section: "Tunics" dabao ya part par tap karein')});
+   :xp?'Exploded view: sclera, choroid, retina, vitreous, lens, cornea, ciliary body, and muscles. Select a part to inspect it.'
+   :view=='micro'?'Microscopic: use the Cornea, Retina, Lens, and Iris buttons to explore histology.'
+   :EYX.tun?'Tunics: FIBROUS (sclera + cornea) blue | VASCULAR/uvea (choroid + ciliary body + iris) red | NERVOUS (retina) yellow':'Cross-section: select "Tunics" or select a part to inspect it.')});
  const lbl=[['Cornea',[-1.12,.5,0],-.9,0],['Pupil',[-.72,.18,0],-.5,0],['Lens',[-.35,-.4,0],-.45,0],['Retina',[.78,.66,0],.35,0],['Ora serrata',[-.55,.95,0],.35,0]];
  if(EYX.tun&&!fn)lbl.push(['Fibrous tunic',[.1,-1.25,0],.9,0],['Vascular tunic (uvea)',[.1,-1.05,0],.6,0],['Nervous tunic',[.1,-.85,0],.35,0]);
  if(fn)lbl.push(['Fovea',[1.02,.14,0]],['Optic disc',[.95,-.55,0]],['Object',[SX,.66,0]],['Inverted image',[1.25,.3,0]]);
  LB(lbl);
- return {t:'Eye: '+VW.filter(v=>v[0]==view)[0][1],s:fn?'Roshni cornea + lens se bend hoke retina par ulti image banati hai | Eye button: normal/myopia/hypermetropia':'Tunics, ora serrata, exploded aur microscopic views',rd:xp?8:6.6,rm:xp?(EYX.vert?9.5:16):EYX.vert?7.6:14,cam:[0,.1],tg:EYX.vert?[0,.5,0]:[xp?.2:-.5,0,0],ex}}];
+ return {t:'Eye: '+VW.filter(v=>v[0]==view)[0][1],s:fn?'Light is refracted by the cornea and lens to form an inverted retinal image | Eye button: normal/myopia/hypermetropia':'Tunics, ora serrata, exploded, and microscopic views',rd:xp?8:6.6,rm:xp?(EYX.vert?9.5:16):EYX.vert?7.6:14,cam:[0,.1],tg:EYX.vert?[0,.5,0]:[xp?.2:-.5,0,0],ex}}];
 
 })();
-

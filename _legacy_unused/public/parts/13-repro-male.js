@@ -44,7 +44,7 @@ EYX.N.mrepro=['Male reproductive',c=>{
   D.forEach((d,k)=>{d.visible=EYX.sp;const w=((s*.08+k/9)%1)*tot;let j=1;while(j<cum.length-1&&cum[j]<w)j++;const f=(w-cum[j-1])/Math.max(1e-6,cum[j]-cum[j-1]);d.position.set(lerp(path[j-1][0],path[j][0],f),lerp(path[j-1][1],path[j][1],f),.1)});
   txt(EYX.er?'ERECT: parasympathetic (S2-S4) > NO > cGMP > smooth muscle relaxes > corpora cavernosa fill with blood, veins squeezed shut':'Flaccid. Sperm path: testis > epididymis > vas deferens > behind bladder > ejaculatory duct > urethra > out')});
  lb([['Bladder',[-.7,1.15,0]],['Prostate',[-.15,-.45,0]],['Seminal vesicle',[.35,.55,0]],['Vas deferens',[-1.35,.45,0]],['Testis',[-1.3,-1.45,0]],['Epididymis',[.05,-1.6,0]],['Pubic symphysis',[-1.6,-.2,0]],['Rectum',[1.25,.5,0]],['Anus',[.95,-1.55,0]],['Penis',[-1.8,-.8,0]],['Urethra',[-.2,-.7,0]]],'#ffd29a');
- return {t:'Male reproductive: real body (side view)',s:'Flaccid/Erect + Sperm path + Book diagram | part par tap karein',rd:8.2,rm:12.5,cam:[0,.05],tg:[-.55,0,0],ex:'<button id="eyer">Penis: flaccid</button><button id="eysp" class="on">Sperm path: ON</button><button id="eybk">Book diagram</button>'}}];
+ return {t:'Male reproductive: anatomical model (side view)',s:'Flaccid/Erect + sperm pathway + textbook diagram | Select a part to inspect it',rd:8.2,rm:12.5,cam:[0,.05],tg:[-.55,0,0],ex:'<button id="eyer">Penis: flaccid</button><button id="eysp" class="on">Sperm path: ON</button><button id="eybk">Book diagram</button>'}}];
 
 /* ---------- TESTIS: cross-section ---------- */
 EYX.N.testis=['Testis: cross-section',c=>{
@@ -71,7 +71,7 @@ EYX.N.testis=['Testis: cross-section',c=>{
  for(let k=0;k<4;k++)tb([[-.15+k*.05,.9,0],[-.3+k*.1,1.3,0],[-.2+k*.06,1.6,0],[-.35+k*.08,1.95,0]],.02,0x2f6fe0,PP,.9);tb([[-.1,.9,0],[-.25,1.3,0],[-.3,1.95,0]],.02,0xd8232f,PP,.95);
  lb([['Tunica albuginea',[1.2,-.8,0]],['Septa',[1.15,.0,0]],['Lobules',[1.0,.5,0]],['Rete testis',[.55,.35,0]],['Efferent ductules',[.9,1.05,0]],['Epididymis head',[.5,1.3,0]],['Epididymis body',[-1.5,.5,0]],['Epididymis tail',[-1.5,-1.0,0]],['Vas deferens',[-1.5,1.3,0]],['Pampiniform plexus',[.6,1.8,0]]],'#ffd29a');
  txt('Testis cross-section: lobules + coiled seminiferous tubules > rete testis > efferent ductules > epididymis > vas');
- return {t:'Testis + epididymis',s:'Lobules par tap = sperm formation | like your reference',rd:6,rm:10,cam:[0,.05],tg:[-.1,.45,0]}}];
+ return {t:'Testis + epididymis',s:'Select a lobule to view sperm formation | based on the provided reference',rd:6,rm:10,cam:[0,.05],tg:[-.1,.45,0]}}];
 
 /* ---------- SPERMATOGENESIS: seminiferous tubule cross-section ---------- */
 EYX.N.sgenesis=['Spermatogenesis',c=>{
@@ -142,7 +142,7 @@ EYX.N.penis=['Penis: cross-section',c=>{
  fx.push(s=>{u+=((EYX.er?1:0)-u)*.04;lobes.forEach(g=>g.scale.set(1+.1*u,1+.1*u,1));SPC.forEach(q=>{q.m.scale.set(q.s0*(1+1.2*u),q.s0*(1+1.2*u),1);q.m.material.color.setRGB(lerp(.69,.85,u),lerp(.42,.14,u),lerp(.44,.18,u))});dv.scale.set(.1*(1-.55*u),.1*(1-.7*u),1);
   txt(EYX.er?'ERECT: cavernous spaces swell with blood, trabeculae stretch, the deep dorsal vein is squeezed (veno-occlusion)':'FLACCID: contracted smooth muscle, small spaces, veins open: blood flows through')});
  lb([['Deep dorsal vein',[-1.1,1.55,0]],['Dorsal arteries',[1.15,1.5,0]],['Dorsal nerve',[1.5,1.15,0]],['Corpus cavernosum',[-1.45,.2,0]],['Tunica albuginea',[1.5,.1,0]],['Septum',[0,1.25,0]],['Corpus spongiosum',[-1.1,-.75,0]],['Urethra',[.85,-.7,0]]],'#ffd29a');
- return {t:'Penis: cross-section + erection',s:'Flaccid/Erect button | image jaisa | part par tap karein',rd:5.8,rm:8.5,cam:[0,.05],tg:[0,.5,0],ex:'<button id="eyer">Penis: flaccid</button>'}}];
+ return {t:'Penis: cross-section + erection',s:'Flaccid/Erect button | schematic anatomy | Select a part to inspect it',rd:5.8,rm:8.5,cam:[0,.05],tg:[0,.5,0],ex:'<button id="eyer">Penis: flaccid</button>'}}];
 
 /* ---------- PROSTATE: zones, BPH, TURP ---------- */
 EYX.N.prostate=['Prostate',c=>{
@@ -165,5 +165,5 @@ EYX.N.prostate=['Prostate',c=>{
  if(ST==2){tb([[-.45,-2.0,0],[-.35,-1.7,0],[-.2,-1.25,0],[-.1,-.7,0],[-.06,-.3,0]],.06,0xbfc8d8,PL,.95);ad(new T.TorusGeometry(.09,.012,6,16),0xff8a3a,-.04,-.12,0,{r:[0,1.5708,0],op:1},PL)}
  let t=0;fx.push(s=>{txt(ST==0?'Normal prostate: urethra open, strong stream':ST==1?'BPH: transition zone swells and squeezes the urethra: weak stream, nocturia, residual urine':'TURP: resectoscope shaves away the transition zone; the channel is wide again (retrograde ejaculation is a common side effect)')});
  lb([['Bladder',[-.9,1.5,0]],['Transition zone',[-.8,.15,0]],['Peripheral zone',[.85,-.7,0]],['Urethra',[-.75,-.8,0]],['Seminal vesicle',[1.0,.7,0]],['Rectum',[1.45,.5,0]]].concat(ST==2?[['Resectoscope',[-.9,-1.9,0]]]:[]),'#ffd29a');
- return {t:'Prostate: zones, BPH, TURP',s:'State button: Normal > BPH > TURP | part par tap karein',rd:6.5,rm:9,cam:[0,.05],tg:[.1,0,0],ex:'<button id="eyps" class="on">State: '+['Normal','BPH','After TURP'][ST]+'</button>'}}];
+ return {t:'Prostate: zones, BPH, TURP',s:'State button: Normal > BPH > TURP | Select a part to inspect it',rd:6.5,rm:9,cam:[0,.05],tg:[.1,0,0],ex:'<button id="eyps" class="on">State: '+['Normal','BPH','After TURP'][ST]+'</button>'}}];
 }

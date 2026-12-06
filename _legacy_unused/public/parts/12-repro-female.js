@@ -54,7 +54,7 @@ EYX.N.frepro=['Female reproductive',c=>{
  tth=tgt?1.45:0;
  const L0=tgt?[['Uterus',[0,.15,.9]],['Cervix',[.0,-.55,.3]],['Vagina',[0,-1.2,-.2]],['Bladder',[0,-.4,1.2]],['Rectum',[0,-.2,-1.15]],['Symphysis',[0,-1.0,1.55]],['Ovary + tube',[.8,.1,-.2]],['Pouch of Douglas',[0,-.35,-.6]],['Urethra',[0,-1.3,1.05]],['Sacrum',[0,.8,-1.6]]]:[['Uterus',[0,.5,.3]],['Cervix',[.45,-.25,.1]],['Vagina',[.45,-.9,.1]],['Fallopian tube',[.6,1.05,.1]],['Ovary',[1.1,.0,.1]],['Fimbriae',[1.3,.55,.1]]];
  lb(L0,'#ffb0c0');
- return {t:'Female reproductive: book vs body',s:'View button: textbook diagram <-> real pelvis | part par tap karein',rd:6.5,rm:9.5,cam:[tgt?1.45:0,.12],tg:[0,-.1,0],ex:'<button id="eyfb" class="on">View: '+(tgt?'Real body':'Book')+'</button>'}}];
+ return {t:'Female reproductive: book vs body',s:'View button: textbook diagram <-> anatomical model | Select a part to inspect it',rd:6.5,rm:9.5,cam:[tgt?1.45:0,.12],tg:[0,-.1,0],ex:'<button id="eyfb" class="on">View: '+(tgt?'Anatomical model':'Book')+'</button>'}}];
 
 /* ---------- UTERUS: coronal cross-section, 3 layers, cycle phase ---------- */
 EYX.N.uterus=['Uterus: cross-section',c=>{
@@ -78,7 +78,7 @@ EYX.N.uterus=['Uterus: cross-section',c=>{
  [-1,1].forEach(s=>{sp(s*.5,.82,0,.03,.03,.02,0x1a0508,PO,1);tb([[s*.55,.86,0],[s*.8,.95,0],[s*1.0,.98,0]],.035,0xf0a0b0,PO,.95)});
  lb([['Perimetrium',[-.85,.5,0]],['Myometrium',[.85,.45,0]],['Endometrium',[.6,.7,0]],['Cavity',[-.6,.2,0]],['Tubal opening',[.75,1.15,0]],['Internal os',[.5,-.15,0]],['Cervical canal',[-.55,-.6,0]],['Fornix',[.8,-.7,0]]],'#ffb0c0');
  txt(['Menstrual phase (days 1-5): functional layer shed with blood','Proliferative phase: oestrogen rebuilds a thick lining (days 6-14)','Secretory phase: progesterone makes it rich, coiled glands: ready for implantation (days 15-28)'][PH]);
- return {t:'Uterus: layers + cycle',s:'Cycle button: lining thickness | part par tap karein',rd:5.5,rm:8,cam:[0,.05],tg:[0,.1,0],ex:'<button id="eyph" class="on">Phase: '+['Menstrual','Proliferative','Secretory'][PH]+'</button>'}}];
+ return {t:'Uterus: layers + cycle',s:'Cycle button: lining thickness | Select a part to inspect it',rd:5.5,rm:8,cam:[0,.05],tg:[0,.1,0],ex:'<button id="eyph" class="on">Phase: '+['Menstrual','Proliferative','Secretory'][PH]+'</button>'}}];
 
 /* ---------- OVARY: follicle stages + ovulation ---------- */
 EYX.N.ovary=['Ovary: follicles',c=>{
@@ -104,7 +104,7 @@ EYX.N.ovary=['Ovary: follicles',c=>{
  const egg=sp(.5,-.12,0,.06,.06,.03,0xfff6e0,P6,1),corona=sp(.5,-.12,0,.1,.1,.02,0xffe0c0,P6,.7);let u=0;
  fx.push(s=>{u+=((EYX.ov?1:0)-u)*.03;G.scale.set(.32*(1+.08*u),.32*(1+.08*u),.02);const px=lerp(.58,1.25,u),py=lerp(-.2,.5,u);egg.visible=u>.15;corona.visible=u>.15;egg.position.set(px,py,0);corona.position.set(px,py,0);GA.scale.setScalar(.2*(1-.5*u));txt(EYX.ov?'LH surge > follicle ruptures > oocyte + corona radiata released toward the fimbriae (egg lives ~12-24 h)':'Follicle stages around the ovary: primordial > primary > secondary > antral > Graafian > ovulation > corpus luteum > corpus albicans')});
  lb([['Primordial',[-.78,.6,0]],['Primary',[-.5,-.2,0]],['Secondary',[-.35,-.5,0]],['Antral',[.0,-.58,0]],['Graafian',[.62,-.55,0]],['Corpus luteum',[.3,.55,0]],['Corpus albicans',[-.2,.55,0]],['Hilum',[-1.15,0,0]]],'#ffb0c0');
- return {t:'Ovary: follicle stages',s:'Ovulation button | har stage par tap karein',rd:5.2,rm:7.5,cam:[0,.05],tg:[0,0,0],ex:'<button id="eyov">Ovulation: OFF</button>'}}];
+ return {t:'Ovary: follicle stages',s:'Ovulation button | Select a stage to inspect it',rd:5.2,rm:7.5,cam:[0,.05],tg:[0,0,0],ex:'<button id="eyov">Ovulation: OFF</button>'}}];
 
 /* ---------- TUBE: egg + sperm journey, fertilisation, implantation ---------- */
 EYX.N.tube=['Fallopian tube',c=>{

@@ -2,7 +2,7 @@
    spZ(y)   = z of vertebral-body centre (cervical lordosis, thoracic kyphosis, lumbar lordosis)
    spTilt   = body/endplate tilt following the curve (x2.2 so it is visible)
    canalZ   = z of the vertebral canal centre (spinal cord + arch rings follow it)
-   Every piece of one vertebra shares the SAME name, so quiz / routing / detail view still work. */
+   Every piece of one vertebra shares the SAME name, so routing and detail views continue to work. */
 const spZ=y=>-.12+.08*Math.exp(-Math.pow((y-7.4)/.55,2))-.06*Math.exp(-Math.pow((y-5.9)/.9,2))+.09*Math.exp(-Math.pow((y-4.6)/.5,2));
 const spTilt=y=>Math.atan((spZ(y+.05)-spZ(y-.05))/.1)*2.2;
 const spR=y=>{const c=t=>Math.max(0,Math.min(1,t));return .1+.03*c((7.0-y)/.4)+.04*c((5.1-y)/.4)};

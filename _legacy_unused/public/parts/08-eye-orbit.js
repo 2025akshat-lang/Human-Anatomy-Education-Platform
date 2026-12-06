@@ -28,9 +28,9 @@ EYX.N.muscles=['Extraocular muscles',c=>{
  bx(0,1.6,-1.2,2.4,.06,3.8,0xe9dfa8,PB,.13);bx(0,-1.6,-1.2,2.4,.06,3.8,0xd8c3a0,PB,.13);bx(1.5,0,-1.2,.06,3.2,3.8,0xe0d0c0,PB,.13);bx(-1.5,0,-1.2,.06,3.2,3.8,0xd0e0d0,PB,.13);
  EYX.gz=0;const GZ=[['Look RIGHT: right LR + left MR (yoked pair)',['lr']],['Look LEFT: right MR + left LR',['mr']],['Look UP: SR + IO (both eyes elevate)',['sr','io']],['Look DOWN: IR + SO (both eyes depress)',['ir','so']]];
  EYX.btn.eygz=b=>{EYX.gz=(EYX.gz+1)%4;b.textContent=GZ[EYX.gz][0].split(':')[0]};
- fx.push(s=>{const a=GZ[EYX.gz][1],w=.5+.5*Math.sin(s*5);Object.keys(M).forEach(k=>M[k].m.material.color.setHex(a.includes(k)?(w>.5?0xff9a8a:0xff5a4a):M[k].col));txt(GZ[EYX.gz][0]+' (button se badlein)')});
+ fx.push(s=>{const a=GZ[EYX.gz][1],w=.5+.5*Math.sin(s*5);Object.keys(M).forEach(k=>M[k].m.material.color.setHex(a.includes(k)?(w>.5?0xff9a8a:0xff5a4a):M[k].col));txt(GZ[EYX.gz][0]+' (use the button to change gaze direction)')});
  lb([['SR',[0,1.05,-1.3]],['IR',[0,-1.05,-1.3]],['LR',[1.0,0,-1.8]],['MR',[-1.0,0,-1.8]],['SO',[-.35,1.25,.0]],['IO',[-.2,-1.3,.2]],['Trochlea',[-.9,1.2,.8]],['Optic nerve',[.4,.3,-3.4]],['Annulus of Zinn',[.7,.5,-2.8]],['Levator',[.5,1.5,.7]]]);
- return {t:'Extraocular muscles + nerves',s:'Gaze button: kaun si muscle kaam karti hai | LR6 SO4 AO3',rd:8,rm:12.5,cam:[.6,.25],tg:[0,0,-1],ex:'<button id="eygz" class="on">Look RIGHT</button>'}}];
+ return {t:'Extraocular muscles + nerves',s:'Gaze button: 8 directions show the active muscles | LR6 SO4 AO3',rd:8,rm:12.5,cam:[.6,.25],tg:[0,0,-1],ex:'<button id="eygz" class="on">Look RIGHT</button>'}}];
 
 /* ---------- ORBIT: bones + foramina ---------- */
 EYX.N.orbit=['Orbit bones',c=>{
@@ -53,5 +53,5 @@ EYX.N.orbit=['Orbit bones',c=>{
  tb([[-.75,-.35,1.0],[-.75,-.8,.9],[-.7,-1.5,.5]],.04,0x6fe0e8,PL,.95);
  lb([['Frontal',[0,1.2,.0]],['Zygomatic',[1.35,0,.2]],['Maxilla (floor)',[0,-1.2,.2]],['Ethmoid + lacrimal',[-1.5,.35,.3]],['Sphenoid',[0,.8,-2.9]],['Optic canal',[-.6,.5,-2.9]],['SOF',[.7,-.35,-2.9]],['IOF',[.8,-.65,-1.8]],['Infraorbital foramen',[0,-1.3,1.3]],['Nasolacrimal canal',[-1.1,-1.0,.9]]]);
  txt('Orbit = 7 bones: frontal, zygomatic, maxilla, sphenoid, ethmoid, lacrimal, palatine');
- return {t:'Orbit: 7 bones + openings',s:'Bony pyramid + foramina | part par tap karein',rd:8,rm:12.5,cam:[.5,.3],tg:[0,0,-.8]}}];
+ return {t:'Orbit: 7 bones + openings',s:'Bony pyramid + foramina | Select a part to inspect it',rd:8,rm:12.5,cam:[.5,.3],tg:[0,0,-.8]}}];
 }

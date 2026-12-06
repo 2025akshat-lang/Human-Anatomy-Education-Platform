@@ -8,7 +8,7 @@ const MY=t=>'<span style="color:#ff8a7a;font-weight:700">MYTH</span> ',FA=t=>'<b
 EYX.N.sexed=['Myths + facts',c=>{
  const {lb,txt}=c,H=[['I-pill (emergency contraception)',.9,'E:ipill',0xff8a9a,'How it works, when it works + when it does NOT. Not an abortion pill.'],['HIV / AIDS',.45,'E:hiv',0xe8453a,'How it spreads, how it does NOT, prevention, U=U.'],['Masturbation: myths + hormones',0,'E:mmyth',0xb890ff,'No hair loss or weakness: the "relaxed" feeling is hormones.'],['Sperm formation',-.45,'E:sgenesis',0x6fa8e8,'Spermatogenesis in the seminiferous tubule.'],['Menstrual cycle + ovulation',-.9,'E:cycle',0xffb060,'Hormones, endometrium, fertile window.']];
  H.forEach(h=>{const P=part(h[0],h[4],1,h[2]);c.bx(0,h[1]*1.2,0,1.7,.7,.08,h[3],P,.95)});
- lb(H.map(h=>[h[0],[0,h[1]*1.2,.1]]),'#ffffff');txt('Sex education: sahi jankari, bina sharm ke. Card par tap > "Open inside"');
+ lb(H.map(h=>[h[0],[0,h[1]*1.2,.1]]),'#ffffff');txt('Sexual health: evidence-based information. Select a card, then choose "Open inside".');
  return {t:'Sex education: myths + facts',s:'Cards: I-pill, HIV, masturbation, sperm formation, cycle',rd:6,rm:9,cam:[0,.05],tg:[0,.0,0]}}];
 
 /* ---------- shared hormone-cycle chart ---------- */
@@ -33,7 +33,7 @@ EYX.N.cycle=['Menstrual cycle',c=>{
  return {t:'Menstrual cycle: hormones',s:'28-din cycle | fertile window green | Play/Pause',rd:6.5,rm:9.5,cam:[0,.05],tg:[-.1,.6,0],ex:'<button id="eycp" class="on">Playing</button>'}}];
 
 /* ---------- I-PILL simulator ---------- */
-EYX.N.ipill=['I-pill: kab kaam karti hai',c=>{
+EYX.N.ipill=['Emergency contraception: how it works',c=>{
  const {tb,sp,bx,dc,lb,txt}=c,Ps=CPARTS();Ps.AX=part('Axes','Cycle day vs hormone level.',0);
  const PI=EYX.pd||0,DAYS=[9,12,15,21],D=DAYS[PI];
  const ST=[{ok:1,t:'Pill on day 9 (BEFORE the LH surge): works. Levonorgestrel blocks/delays the LH surge, so ovulation is postponed (the sperm die within ~5 days).'},{ok:0,t:'Pill on day 12 (LH surge already starting): usually TOO LATE: ovulation is no longer stopped. Reliability falls sharply.'},{ok:0,t:'Pill on day 15 (AFTER ovulation): the egg is already out: the pill does NOT prevent fertilisation or implantation.'},{ok:0,t:'Pill on day 21 (after implantation): it does NOT end an existing pregnancy. It is not an abortion pill.'}][PI];
@@ -44,7 +44,7 @@ EYX.N.ipill=['I-pill: kab kaam karti hai',c=>{
  const pill=sp(XD(D),1.75,0,.07,.04,.04,0xffffff,part('Pill taken here','The cursor marks the day the pill is swallowed.',0),1),eff=dc(new T.CircleGeometry(.16,24),ST.ok?0x2fd06a:0xe8453a,XD(D),1.45,.05,{op:.95});
  ch.set(D);let t0=0;fx.push(s=>{const w=.5+.5*Math.sin(s*4);eff.scale.setScalar(.9+.2*w);ghost.visible=PI==0;txt(ST.t+(ST.ok?'  [WORKS]':'  [DOES NOT WORK]'))});
  lb([['LH surge',[XD(13),1.55,0]],['Ovulation',[XD(14.5),.35,0]],['Pill',[XD(D),1.95,0]],[ST.ok?'Works':'No effect',[XD(D)+.0,1.2,0]]].concat(PI==0?[['LH surge delayed',[XD(19),.6,0]]]:[]),'#ffffff');
- return {t:'I-pill: kab kaam, kab nahi',s:'Day button: pill kis din li | cards par tap karein',rd:6.5,rm:9.5,cam:[0,.05],tg:[-.05,.1,0],ex:'<button id="eypd" class="on">Pill on day '+D+'</button>'}}];
+ return {t:'Emergency contraception: timing and effectiveness',s:'Day button: select when the pill is taken | Select a card to inspect it',rd:6.5,rm:9.5,cam:[0,.05],tg:[-.05,.1,0],ex:'<button id="eypd" class="on">Pill on day '+D+'</button>'}}];
 
 /* ---------- HIV: mucosal cross-section ---------- */
 EYX.N.hiv=['HIV / AIDS',c=>{
@@ -78,7 +78,7 @@ EYX.N.hiv=['HIV / AIDS',c=>{
   CD.forEach((m,j)=>{m.material.color.setHex(inf[j]?0xe8453a:0x6fa8e8);SH[j].visible=PR==2});
   txt(['No protection: virions reach CD4 cells through the thin/torn epithelium and dendritic cells: infection starts','CONDOM: a physical barrier stops semen/fluids reaching the mucosa: prevents HIV + most STIs + pregnancy','PrEP: the drug in the CD4 cells (blue shield) stops the virus from establishing infection','ART / U=U: with treatment the viral load becomes undetectable: very few virions, cannot be transmitted sexually'][PR])});
  lb([['Infected fluid',[-1.0,1.95,0]],['Epithelium',[1.1,.65,0]],['Tear / abrasion',[-.5,1.0,0]],['Dendritic cell',[.9,.3,0]],['CD4 T cell',[-.9,.1,0]],['Lymph vessel',[1.0,-1.2,0]]].concat(PR==1?[['Condom',[0,1.2,0]]]:[]),'#ffffff');
- return {t:'HIV: how it enters, how it does not',s:'Protection button: none / condom / PrEP / ART | cell par tap = virus life cycle',rd:6.5,rm:9.5,cam:[0,.05],tg:[0,.4,0],ex:'<button id="eyhp" class="on">'+['No protection','Condom','PrEP','ART (U=U)'][PR]+'</button>'}}];
+ return {t:'HIV: transmission and prevention',s:'Protection button: none / condom / PrEP / ART | Select a cell to view the viral life cycle',rd:6.5,rm:9.5,cam:[0,.05],tg:[0,.4,0],ex:'<button id="eyhp" class="on">'+['No protection','Condom','PrEP','ART (U=U)'][PR]+'</button>'}}];
 
 /* ---------- HIV life cycle inside the CD4 T cell ---------- */
 EYX.N.hivlife=['HIV life cycle',c=>{
@@ -100,7 +100,7 @@ EYX.N.hivlife=['HIV life cycle',c=>{
   dna.visible=p>=12&&p<19;dna.position.set(p<15?lerp(-.3,.1,k01((p-12)/3)):.1,p<15?.15:.1,0);nv.forEach((m,i)=>{m.visible=p>=15;const u=k01((p-15-i*1.2)/5);m.position.set(lerp(.5,1.9,u),lerp(-.3,-.1+i*.4,u),0);m.material.opacity=p>=15?1:0});
   txt(ST[st]+' ('+(st+1)+'/6)')});
  lb([['HIV virion',[-2.2,.9,0]],['CD4 + CCR5',[-1.0,-.9,0]],['Nucleus',[.1,.85,0]],['Host DNA',[.1,-.7,0]],['New virions',[1.8,.75,0]]],'#ffffff');
- return {t:'HIV life cycle in a CD4 T cell',s:'7 steps + drug classes | Play/Pause | steps par tap karein',rd:6.5,rm:9.5,cam:[0,.05],tg:[-.2,0,0],ex:'<button id="eyhl" class="on">Playing</button>'}}];
+ return {t:'HIV life cycle in a CD4 T cell',s:'7 steps + drug classes | Play/Pause | Select a step to inspect it',rd:6.5,rm:9.5,cam:[0,.05],tg:[-.2,0,0],ex:'<button id="eyhl" class="on">Playing</button>'}}];
 
 /* ---------- MASTURBATION: myths + hormones ---------- */
 EYX.N.mmyth=['Masturbation: myths + hormones',c=>{
@@ -121,7 +121,7 @@ EYX.N.mmyth=['Masturbation: myths + hormones',c=>{
  M.forEach((q,i)=>{const P=part(q[0],q[1],1,i==2?'E:sgenesis':undefined);bx(-1.25+(i%4)*.83,-.65-Math.floor(i/4)*.5,0,.78,.4,.05,q[2],P,.95)});
  const cur=dc(new T.BoxGeometry(.012,1.5,.02),0xffffff,0,.6,.03,{op:.9});let t0=0;fx.push(s=>{const u=(s*.25)%1,x=-1.3+u*2.6;cur.position.x=x;const i=Math.min(4,Math.floor(u*5));txt('Phase: '+PH[i]+': dopamine, endorphin, oxytocin peak at orgasm, PROLACTIN rises after: relaxation, not weakness. Testosterone stays flat.')});
  lb(PH.map((p,i)=>[p,[XP(i),-.15,0]]).concat([['Prolactin',[1.55,1.0,0]],['Testosterone',[1.6,.6,0]]]),'#ffffff');
- return {t:'Masturbation: myths vs facts + hormones',s:'Chart + 7 myth cards | card par tap = fact',rd:6.5,rm:9.5,cam:[0,.05],tg:[0,.7,0]}}];
+ return {t:'Masturbation: myths vs facts + hormones',s:'Chart + 7 myth cards | Select a card to view the facts',rd:6.5,rm:9.5,cam:[0,.05],tg:[0,.7,0]}}];
 
 /* ---------- routing: male + female reproductive structures open the new nested atlas ---------- */
 {const _o5=window.openDV;EYX.old=_o5;

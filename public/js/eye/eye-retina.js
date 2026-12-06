@@ -38,9 +38,9 @@ EYX.N.retina=['Retina',c=>{
  const HB=[['Fovea + macula (FAZ)','fovea',0xffd24a],['Retinal + choroidal blood supply','retcirc',0xff6a5a],['Retinal diseases','retdis',0xd05050],['Visual cycle','vcycle',0xffa040],['Adaptation + Purkinje','adapt',0x7fb2ff],['Colour vision','colour',0x9fe08a],['Acuity, contrast + field','acuity',0xc8a0ff]];
  HB.forEach((h,i)=>sp(1.85,-1.4+i*.6,0,.1,.1,.1,h[2],part(h[0],'Tap to open: '+h[0]+'.',1,'E:'+h[1]),1));
  const D=[];for(let k=0;k<14;k++)D.push(dc(new T.SphereGeometry(.04,8,6),0xffe36a,-1.2+(k%7)*.4,0,0,{op:1}));
- fx.push(s=>{D.forEach((d,k)=>{const u=((s*.25+k/14)%1);d.position.y=3.5-u*4.3;d.position.x=-1.2+(k%7)*.4+Math.sin(s*2+k)*.04});txt('Light neeche se nahi, UPAR se aata hai: sab layers cross karke rods/cones tak (inverted retina)')});
+ fx.push(s=>{D.forEach((d,k)=>{const u=((s*.25+k/14)%1);d.position.y=3.5-u*4.3;d.position.x=-1.2+(k%7)*.4+Math.sin(s*2+k)*.04});txt('Light enters from above and passes through all retinal layers to reach the rods and cones (inverted retina).')});
  lb([...L.filter((a,i)=>i!=1&&i!=8).map(a=>[a[0],[-1.55,a[1],.05]]),['ILM',[-2.3,2.95,.05]],['ELM',[-2.3,.1,.05]],...HB.map((h,i)=>[h[0],[3.6,-1.4+i*.6,0]])]);
- return {t:'Retina: 10 layers',s:'Rod/Cone > Bipolar > Ganglion | side ke dots: fovea, supply, diseases, cycle',rd:6.5,rm:10.5,cam:[0,.03],tg:[.5,.9,0]}}];
+ return {t:'Retina: 10 layers',s:'Rod/Cone > Bipolar > Ganglion | Points on the side: fovea, circulation, diseases, cycle',rd:6.5,rm:10.5,cam:[0,.03],tg:[.5,.9,0]}}];
 
 /* ---------- FOVEA + MACULA: pit (section) and FAZ (en face) ---------- */
 EYX.N.fovea=['Fovea + macula',c=>{
@@ -70,7 +70,7 @@ EYX.N.fovea=['Fovea + macula',c=>{
  for(let k=0;k<12;k++){const a=k/12*6.2832,ca=Math.cos(a),sa=Math.sin(a);e(tb([[.7*ca,.7*sa,.04],[1.1*ca-.1*sa,1.1*sa+.1*ca,.04],[1.6*ca,1.6*sa,.04]],.014,0xd01020,PCp,.9))}
  fx.push(s2=>{S.forEach(m=>m.visible=!EYX.fz);E.forEach(m=>m.visible=!!EYX.fz);txt(EYX.fz?'En face: macula ~5.5 mm, fovea 1.5 mm, FAZ ~0.5 mm = capillary-free (OCT angiography)':'Foveal pit: inner layers pushed aside, only slender cones, Henle fibres fan outward')});
  lb([['Foveola (pit)',[0,3.0,0]],['Parafovea',[-1.7,2.95,0]],['Henle fibres',[2.7,.95,0]],['Cones',[2.7,-.3,0]],['RPE',[2.7,-1.05,0]],['Choroid',[2.7,-1.5,0]],['FAZ (en face)',[0,-2.4,0]]]);
- return {t:'Fovea, macula + FAZ',s:'Button: cross-section vs en face (FAZ) | part par tap karein',rd:8,rm:13,cam:[0,.03],tg:[0,.7,0],ex:'<button id="eyfz">View: section</button>'}}];
+ return {t:'Fovea, macula + FAZ',s:'Button: cross-section vs en face (FAZ) | Select a part to inspect it',rd:8,rm:13,cam:[0,.03],tg:[0,.7,0],ex:'<button id="eyfz">View: section</button>'}}];
 
 /* ---------- RETINAL + CHOROIDAL CIRCULATION ---------- */
 EYX.N.retcirc=['Retinal + choroidal supply',c=>{
@@ -99,7 +99,7 @@ EYX.N.retcirc=['Retinal + choroidal supply',c=>{
   Do.forEach((d,k)=>{d.visible=m!=2;const u=((s*.3+k/12)%1);d.position.set(-1.9+(k%6)*.75,-1.45+u*1.3,0)});Di.forEach((d,k)=>{d.visible=m!=1;const u=((s*.3+k/12)%1);d.position.set(-1.7+(k%6)*.7,1.15-u*.7,0)});
   txt(['Normal: inner retina from the central retinal artery, outer retina (photoreceptors) from the choriocapillaris by diffusion','CRAO: inner retina infarcted (pale, swollen), photoreceptors survive on choroidal supply: cherry-red spot, painless blindness','Choroidal ischaemia: outer retina starves first; photoreceptors die even though retinal vessels look normal'][m])});
  lb([['Retinal arteriole',[-2.9,2.2,0]],['Retinal venule',[-2.9,1.6,0]],['Deep plexus',[-2.9,1.15,0]],['Avascular outer retina',[-3.2,-.2,0]],['RPE (outer barrier)',[-3.0,-1.2,0]],['Choriocapillaris',[-3.0,-1.55,0]],['Choroidal vessels',[-3.0,-2.2,0]],['Cilioretinal artery',[2.8,.4,0]],['Inner barrier',[-2.0,1.0,0]]]);
- return {t:'Retinal + choroidal circulation',s:'Button: normal / CRAO / choroidal ischaemia | part par tap karein',rd:8,rm:13,cam:[0,.03],tg:[0,.1,0],ex:'<button id="eyrc" class="on">Normal</button>'}}];
+ return {t:'Retinal + choroidal circulation',s:'Button: normal / CRAO / choroidal ischaemia | Select a part to inspect it',rd:8,rm:13,cam:[0,.03],tg:[0,.1,0],ex:'<button id="eyrc" class="on">Normal</button>'}}];
 
 /* ---------- VISUAL CYCLE (retinoid cycle), night blindness ---------- */
 EYX.N.vcycle=['Visual cycle',c=>{
@@ -260,7 +260,7 @@ EYX.N.retdis=['Retina + optic nerve diseases',c=>{
  EYX.rd=EYX.rd||0;const nm=()=>C[EYX.rd].name+' >';
  EYX.btn.eyrx=b=>{EYX.rd=(EYX.rd+1)%C.length;b.textContent=nm()};EYX.btn.eyrp=()=>{EYX.rd=(EYX.rd+C.length-1)%C.length;const e=document.getElementById('eyrx');if(e)e.textContent=nm()};
  fx.push(s=>{C.forEach((g,i)=>g.ms.forEach(m=>m.visible=i==EYX.rd));txt(C[EYX.rd].sum)});
- return {t:'Retina + optic nerve diseases',s:'Next/Prev: 17 conditions | fundus par abnormal part tap karein',rd:5.8,rm:10,cam:[0,.03],tg:[0,0,0],ex:'<button id="eyrp">&lt; Prev</button><button id="eyrx" class="on">'+nm()+'</button>'}}];
+ return {t:'Retina + optic nerve diseases',s:'Next/Prev: 17 conditions | Select the abnormal area in the fundus',rd:5.8,rm:10,cam:[0,.03],tg:[0,0,0],ex:'<button id="eyrp">&lt; Prev</button><button id="eyrx" class="on">'+nm()+'</button>'}}];
 
 /* ---------- PHOTO: rod cell, dark vs light ---------- */
 EYX.N.photo=['Rod cell',c=>{
@@ -290,7 +290,7 @@ EYX.N.photo=['Rod cell',c=>{
   const h=.5+.95*v;gauge.scale.y=h;gauge.position.y=-.3+h/2;gauge.material.color.setHex(v>.5?0x4a9fe8:0xffb060);
   txt(EYX.pl?'LIGHT: rhodopsin > transducin > PDE6, cGMP falls, channels close, Vm -65 mV, glutamate DOWN':'DARK: cGMP high, CNG open, Na+/Ca2+ IN (dark current), Vm -40 mV, glutamate released continuously')});
  lb([['Synaptic spherule',[1.0,3.1,0]],['Nucleus',[.9,2.0,0]],['Inner segment',[.95,.8,0]],['Connecting cilium',[1.2,.1,0]],['Outer segment',[-1.05,-1.2,0]],['Dark current',[-1.15,-.5,0]],['Vm',[1.5,-1.0,0]]]);
- return {t:'Rod photoreceptor',s:'Dark / Light button: dark current + glutamate | part par tap karein',rd:8.5,rm:13,cam:[0,.03],tg:[.2,.55,0],ex:'<button id="eypl">Dark state</button>'}}];
+ return {t:'Rod photoreceptor',s:'Dark / Light button: dark current + glutamate | Select a part to inspect it',rd:8.5,rm:13,cam:[0,.03],tg:[.2,.55,0],ex:'<button id="eypl">Dark state</button>'}}];
 
 /* ---------- CASCADE: rhodopsin > transducin > PDE6 ---------- */
 EYX.N.cascade=['Phototransduction',c=>{
@@ -356,7 +356,7 @@ EYX.N.onoff=['ON/OFF circuit',c=>{
   sk.forEach(k=>{const u=((s*.7+k.o)%1);k.a.visible=v>.5;k.b.visible=v<.5;k.a.position.copy(ax.getPointAt(u));k.b.position.copy(ax2.getPointAt(u))});
   txt(EYX.ls?'LIGHT: cone hyperpolarised, less glutamate > ON bipolar DEPOLARISES > ON ganglion FIRES; OFF bipolar hyperpolarises, OFF ganglion quiet':'DARK: cone releases glutamate > ON bipolar hyperpolarised (mGluR6), OFF bipolar depolarised (AMPA) > OFF ganglion fires')});
  lb([['Cone terminal',[-1.2,-1.8,0]],['Horizontal cell',[1.0,-1.0,0]],['ON bipolar (mGluR6)',[-1.1,.1,0]],['OFF bipolar (AMPA)',[1.1,.1,0]],['Sublamina a (OFF)',[1.3,1.4,0]],['Sublamina b (ON)',[-1.3,1.95,0]],['ON ganglion',[-1.15,2.65,0]],['OFF ganglion',[1.15,2.65,0]]]);
- return {t:'ON / OFF signal processing',s:'Light button: ON pathway vs OFF pathway | part par tap karein',rd:9,rm:14,cam:[0,.03],tg:[0,.7,0],ex:'<button id="eyls">Light: OFF</button>'}}];
+ return {t:'ON / OFF signal processing',s:'Light button: ON pathway vs OFF pathway | Select a part to inspect it',rd:9,rm:14,cam:[0,.03],tg:[0,.7,0],ex:'<button id="eyls">Light: OFF</button>'}}];
 
 /* ---------- FUNDUS: optic disc, macula, blind spot ---------- */
 EYX.N.fundus=['Fundus + optic disc',c=>{
@@ -378,7 +378,7 @@ EYX.N.fundus=['Fundus + optic disc',c=>{
  bx(0,-2.6,0,2.8,.55,.02,0xf8f8f8,P7,.98);bx(-1.05,-2.6,.02,.3,.04,.01,0x111111,P7,1);bx(-1.05,-2.6,.02,.04,.3,.01,0x111111,P7,1);ad(new T.CircleGeometry(.12,24),0x111111,.9,-2.6,.02,{op:1},P7);
  fx.push(s=>{const u=EYX.cup?.24:.14;cup.scale.x+=(u-cup.scale.x)*.08;cup.scale.y=cup.scale.x;txt(EYX.cup?'Glaucomatous cupping: cup:disc ~0.8, rim thinned, vessels bayonet over the edge':'Normal disc: cup:disc ~0.3. No photoreceptors on the disc = blind spot')});
  lb([['Optic disc',[1.2,.45,0]],['Cup',[.75,-.55,0]],['Macula / fovea',[-.5,-.55,0]],['Artery',[-.4,1.2,0]],['Vein',[.1,-1.2,0]],['Blind-spot test',[0,-3.0,0]]]);
- return {t:'Fundus: disc, macula, blind spot',s:'Left-eye fundus | cup button = glaucoma | disc par tap = visual pathway',rd:5.8,rm:10,cam:[0,.03],tg:[0,-.5,0],ex:'<button id="eycp">Cup:disc 0.3</button>'}}];
+ return {t:'Fundus: disc, macula, blind spot',s:'Left-eye fundus | cup button = glaucoma | select the disc to view the visual pathway',rd:5.8,rm:10,cam:[0,.03],tg:[0,-.5,0],ex:'<button id="eycp">Cup:disc 0.3</button>'}}];
 
 /* ---------- NERVE: visual pathway + lesion field defects ---------- */
 EYX.N.nerve=['Visual pathway',c=>{
@@ -426,7 +426,7 @@ EYX.N.nerve=['Visual pathway',c=>{
  const D=paths.map(p=>[0,1,2,3,4,5].map(()=>dc(new T.SphereGeometry(.035,8,6),p.c,0,0,0,{op:1})));
  fx.push(s=>{paths.forEach((p,i)=>D[i].forEach((d,j)=>d.position.copy(p.cp.getPointAt((s*.12+j/6)%1))));LG.forEach((a,i)=>a.forEach(m=>m.visible=i==EYX.ln));txt(EYX.ln?LS[EYX.ln][1]:'Left visual field > right brain, right field > left brain: nasal fibres cross at the chiasma. Lesion button: field defects')});
  lb([['Eye',[-1.8,-2.0,0]],['Optic nerve',[-1.7,-1.2,0]],['Chiasma',[0,-1.25,0]],['Pituitary',[.1,-.4,0]],['Optic tract',[-1.1,0,0]],['LGN',[-1.35,.6,0]],['Radiations',[-1.9,1.35,0]],['V1',[0,2.8,0]],['Sup. colliculus',[.95,1.15,0]],['Pretectal',[.95,.8,0]],['Edinger-Westphal',[.95,1.5,0]],['Assoc. cortex (V2-V5)',[1.7,3.1,0]],['Occipital lobe',[1.9,2.1,0]],['R eye field',[-1.3,-4.5,0]],['L eye field',[1.3,-4.5,0]]]);
- return {t:'Visual pathway + field defects',s:'Lesion button: site badlein, niche visual field dekhein | right side = page ke left',rd:9,rm:14,cam:[0,.03],tg:[0,-.3,0],ex:'<button id="eyln" class="on">No lesion</button>'}}];
+ return {t:'Visual pathway + field defects',s:'Lesion button: select a site; view the visual field below | right side = left side of the page',rd:9,rm:14,cam:[0,.03],tg:[0,-.3,0],ex:'<button id="eyln" class="on">No lesion</button>'}}];
 }
 
 })();

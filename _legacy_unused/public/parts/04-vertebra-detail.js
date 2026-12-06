@@ -38,6 +38,6 @@ add(new T.TorusGeometry(cr*.68,.05,12,44),0xe8353d,0,.0,0,{r:[Math.PI/2,0,0],op:
 if(ty=='l'&&num>2){const rn=RN(7);for(let k=0;k<9;k++){const a=k/9*6.28,rr=cr*.3*(.4+rn()*.6);add(new T.SphereGeometry(.05,10,8),0xf3e8c8,Math.cos(a)*rr,.0,Math.sin(a)*rr*.9,{op:.97},PC)}}
 else add(new T.CylinderGeometry(cr*.5,cr*.5,.12,36),0xf3e8c8,0,.0,0,{s:[ty=='c'?1.15:1,1,ty=='c'?.8:1],op:.97},PC);
 lab([['Body',[0,h/2+.15,bz+rz*.5]],['Spinal cord + dura',[0,.3,0]],['Pedicle',[-cr-.1,.2,cr*.5]],['Lamina',[-cr*.8,.2,-cr-.05]],['Spinous process',[0,.2,-cr-.1-sl]],['Transverse process',[jx+tp,.3,tz-.3]],['Facet',[cr*.78+.15,.35,-cr*.62]],['Nerve root',[-(cr+.55),-.45,.2]]].concat(ty=='c'?[['Transverse foramen',[-(jx+tp*.55),.35,tz]]]:ty=='t'?[['Costal facet',[rx+.2,.3,bz-rz*.4]]]:[]),'#e8d28a');
-fin(n+': zoomed vertebra','Superior view, tilted | golden bone, red dura ring, cord, nerve roots | part par tap karein',3.6,5.8);
+fin(n+': zoomed vertebra','Superior view, tilted | golden bone, red dura ring, cord, nerve roots | Select a part to inspect it',3.6,5.8);
 tg.set(0,-.1,.2);tth=th=.4;tel=el=.85};
 {const _o3=window.openDV;window.openDV=(m,lv)=>/^(Cervical C|Thoracic T|Lumbar L)\d+$/.test(m.userData.name)?openVT(m):_o3(m,lv)}

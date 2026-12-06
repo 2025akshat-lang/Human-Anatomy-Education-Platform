@@ -46,8 +46,8 @@ EYX.N.root=['Eye',c=>{
   tb([[0,0,-.98],[0,-.05,-1.6],[0,-.1,-2.3]],.1,0xf2e08a,PN,.95);
   [0,1.5708,3.1416,4.7124].forEach(m=>{const p=[];for(let a=2.3;a>=.95;a-=.2)p.push([1.06*Math.sin(a)*Math.cos(m),1.06*Math.sin(a)*Math.sin(m),1.06*Math.cos(a)]);tb(p,.07,0xc0504a,PM,.92)});
   lb([['Sclera',[.95,.55,.3]],['Cornea',[-.55,.62,1.1]],['Iris + pupil',[0,-.58,.9]],['Optic nerve',[.15,.4,-1.8]],['Rectus muscle',[.9,-.2,-.6]]]);
-  txt('Roshni OFF: bahar se aankh. "Light" dabao: cross-section + roshni ka raasta');
-  return {t:'Eye: external view',s:'Light button: cross-section + light | part par tap karein',rd:3.4,rm:5.2,cam:[0,.1],tg:[0,0,.2],ex}}
+  txt('External eye anatomy. Select "Light" to view the cross-section and light pathway.');
+  return {t:'Eye: external view',s:'Light button: cross-section + light | Select a part to inspect it',rd:3.4,rm:5.2,cam:[0,.1],tg:[0,0,.2],ex}}
  /* ---- light ON: horizontal cross-section, axis along x (rotated to vertical on phones) ---- */
  EG.rotation.z=EYX.vert?-1.5708:0;const SX=-2.4,TT=(-.93-SX)/(-.5-SX);
  const arc=(R,a0,a1,n)=>{const p=[];for(let i=0;i<=n;i++){const t=(a0+(a1-a0)*i/n)*Math.PI/180;p.push([R*Math.cos(t),R*Math.sin(t),0])}return p},
@@ -88,5 +88,5 @@ EYX.N.root=['Eye',c=>{
   gl.forEach((g,i)=>g.scale.setScalar(1+.35*Math.sin(s*5+i)));
   txt(EYX.br?'Bright light: pupil ~2 mm, thin beam, sharper image, less light':'Dim light: pupil up to 8 mm, wide beam, more light, blurrier edges')});
  lb([['Cornea',[-1.12,.5,0]],['Pupil',[-.72,.18,0]],['Lens',[-.35,-.4,0]],['Retina',[.78,.66,0]],['Fovea',[1.02,.14,0]],['Optic disc',[.95,-.55,0]],['Object',[SX,.66,0]],['Inverted image',[1.25,.3,0]]]);
- return {t:'Eye: light ON, cross-section',s:'Roshni cornea + lens se bend hoke retina par ulti image banati hai | Bright/Dim = pupil',rd:6.6,rm:EYX.vert?7.6:14,cam:[0,.1],tg:EYX.vert?[0,.5,0]:[-.5,0,0],ex}}];
+ return {t:'Eye: light ON, cross-section',s:'The cornea and lens refract light to form an inverted retinal image | Bright/Dim = pupil',rd:6.6,rm:EYX.vert?7.6:14,cam:[0,.1],tg:EYX.vert?[0,.5,0]:[-.5,0,0],ex}}];
 }

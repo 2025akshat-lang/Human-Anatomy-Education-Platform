@@ -7,7 +7,7 @@ const root = process.cwd()
 const viewer = readFileSync(resolve(root, "public/human-atlas-3d.html"), "utf8")
 const app = readFileSync(resolve(root, "src/App.tsx"), "utf8")
 const inlineScripts = [
-  ...viewer.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi),
+  ...viewer.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi),
 ]
   .filter(
     ([, attributes, source]) => !/\bsrc\s*=/.test(attributes) && source.trim(),

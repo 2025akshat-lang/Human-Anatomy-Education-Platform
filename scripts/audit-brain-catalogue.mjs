@@ -58,6 +58,7 @@ const sourceLocation = (id) => {
 const describeError = (item, type, correction) =>
   `- [ERROR] ${sourceLocation(item.id)} | ${item.id} | ${item.category ?? item.catCode} | ${type} | ${correction}`
 const declaredIds = new Set()
+const declaredNodes = []
 const registryDefine = context.BrainReg.define
 context.BrainReg.define = (definitions) => {
   if (!Array.isArray(definitions)) {
@@ -122,6 +123,19 @@ context.BrainReg.define = (definitions) => {
         )
       }
     }
+    if (Object.hasOwn(detail, "node")) {
+      if (typeof detail.node !== "string" || !detail.node.trim()) {
+        errors.push(
+          describeError(
+            item,
+            "malformed node metadata",
+            "Provide a non-empty registered scene node name or omit node.",
+          ),
+        )
+      } else {
+        declaredNodes.push({ item, node: detail.node })
+      }
+    }
   })
   registryDefine(definitions)
 }
@@ -141,6 +155,17 @@ window.AtlasDetail = context.AtlasDetail
 for (const src of categoryFiles.filter((file) => /\/s\d{2}-/.test(file))) {
   const relativePath = src.replace(/^\.\//, "")
   execute(resolve(root, "public", relativePath))
+}
+for (const { item, node } of declaredNodes) {
+  if (!context.AtlasDetail.EYX.N[node]) {
+    errors.push(
+      describeError(
+        item,
+        `unknown declared scene node ${node}`,
+        "Use a node registered by a Brain scene module or omit node.",
+      ),
+    )
+  }
 }
 
 const result = window.BrainReg.counts()

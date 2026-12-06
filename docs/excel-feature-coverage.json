@@ -1,12 +1,12 @@
 {
-  "generatedFrom": "public/data/feature-catalogue.json",
+  "generatedFrom": "scripts/data/feature-catalogue.json",
   "sourceFeatureRows": 5158,
   "uniqueStructures": 749,
   "method": "Conservative source audit. Dedicated family patterns identify routed procedural detail scenes; exact quoted names only count as token evidence and never prove geometry.",
   "counts": {
-    "no-code-evidence": 420,
+    "no-code-evidence": 394,
     "dedicated-3d-family": 194,
-    "code-token-evidence-manual-review": 135
+    "code-token-evidence-manual-review": 161
   },
   "structures": [
     {
@@ -348,8 +348,8 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "General anatomy & joints",
@@ -551,8 +551,8 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "General anatomy & joints",
@@ -2171,8 +2171,8 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Muscular system",
@@ -2369,8 +2369,8 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Muscular system",
@@ -2423,8 +2423,8 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Muscular system",
@@ -2603,8 +2603,8 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Muscular system",
@@ -2621,8 +2621,8 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Muscular system",
@@ -2819,8 +2819,8 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Muscular system",
@@ -2855,8 +2855,8 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Muscular system",
@@ -3485,8 +3485,8 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Head, neck, teeth & oral cavity",
@@ -4421,8 +4421,8 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Central & peripheral nervous system",
@@ -4439,8 +4439,8 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Central & peripheral nervous system",
@@ -8615,8 +8615,8 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Digestive system",
@@ -8885,8 +8885,8 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Urinary system",
@@ -8903,8 +8903,8 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Urinary system",
@@ -8939,8 +8939,8 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Urinary system",
@@ -8975,8 +8975,8 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Urinary system",
@@ -9083,8 +9083,8 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Urinary system",
@@ -9551,8 +9551,8 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Endocrine system",
@@ -9659,8 +9659,8 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Reproductive system",
@@ -9965,8 +9965,8 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Reproductive system",
@@ -10001,8 +10001,8 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Reproductive system",
@@ -10019,8 +10019,8 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Reproductive system",
@@ -10451,8 +10451,8 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Skin, special senses & breast",
@@ -11459,8 +11459,8 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Embryology, histology & cellular anatomy",
@@ -11747,8 +11747,8 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "evidenceStatus": "no-code-evidence",
-      "scientificStatus": "No implementation evidence found by conservative source audit"
+      "evidenceStatus": "code-token-evidence-manual-review",
+      "scientificStatus": "A name in source is not proof of independent geometry"
     },
     {
       "domain": "Embryology, histology & cellular anatomy",

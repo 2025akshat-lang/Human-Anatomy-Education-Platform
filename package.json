@@ -4,9 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "generate:feature-catalogue": "python3 scripts/generate-feature-catalogue.py",
     "audit:features": "node scripts/audit-feature-coverage.mjs",
     "audit:reproductive": "node scripts/audit-reproductive-anatomy.mjs",
     "audit:brain": "node scripts/audit-brain-catalogue.mjs",
+    "audit:eye": "node scripts/audit-eye-modules.mjs",
+    "audit:viewer": "node scripts/audit-viewer-handshake.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

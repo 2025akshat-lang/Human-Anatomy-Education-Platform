@@ -3,6 +3,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HUMAN ATLAS — Interactive 3D Anatomy</title>
 <link rel="stylesheet" href="./styles/anatomy-viewer.css">
+<script>
+(()=>{const reportFailure=()=>{if(window.parent!==window)window.parent.postMessage({type:'human-atlas:viewer-error'},location.origin)};
+window.addEventListener('error',reportFailure);window.addEventListener('unhandledrejection',reportFailure)})();
+</script>
 </head><body>
 <canvas id="c"></canvas>
 <div class="top"><b>HUMAN ATLAS</b>
@@ -42,6 +46,9 @@
 <script src="./js/zoom-pan.js"></script>
 <script>
 const T=THREE,$=s=>document.querySelector(s),el=$('#c');
+let viewerReadyRequested=false,viewerFirstFrameRendered=false;
+const reportViewerReady=()=>{if(window.parent!==window)window.parent.postMessage({type:'human-atlas:viewer-ready'},location.origin)};
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='human-atlas:ready-check')return;viewerReadyRequested=true;if(viewerFirstFrameRendered)reportViewerReady()});
 const R=new T.WebGLRenderer({canvas:el,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
 const S=new T.Scene(),C=new T.PerspectiveCamera(40,1,.1,100);
 S.add(new T.HemisphereLight(0xffffff,0x667788,.85));
@@ -1278,7 +1285,7 @@ const selp=P=>{selP=P;zf(P);pk.forEach(m=>{const o=!P||m.userData.p===P,opacity=
 window.openDV=(m,lv)=>{init();cur=m;live=!!lv;ret=null;reset();
  const n=m.userData.name,h=/^(Heart|Right (ventricle|atrium|auricle)|Left (ventricle|atrium|auricle)|Coronary|Cardiac vein|Myocardium)/.test(n);
  const sp=$('#scalePath');if(sp)sp.textContent='BODY / '+n+' / INTERNAL ANATOMY';
- const lg=/lung|Trachea|ronch/i.test(n),kd=/kidney|Renal pelvis|Ureter/i.test(n),lv2=/^(Liver|Gallbladder|Bile duct)/.test(n),kj=/^(Knee joint)$|Patella|meniscus|cruciate ligament|collateral ligament|tibial articular cartilage|Patellar ligament/i.test(n),jn=JD[n],sk=/Frontal bone|Parietal bone|Temporal bone|Occipital bone|Sphenoid|Ethmoid|Orbit|Zygomatic arch|Mastoid process|Supraorbital|Infraorbital|Foramen magnum|Occipital condyle/.test(n),brt=/mammary|Nipple and areola/i.test(n),prg=/Gravid uterus|Placenta|Umbilical cord|Fetus \\(conceptual context\\)/i.test(n),fr=!prg&&/Uterus|Cervix|Vagina|uterine tube|ovary|External female genitalia|Clitoris|pelvic fascia|ovarian ligament|round ligament|suspensory ligament|broad ligament|labium|vestibular|Vaginal vestibule/i.test(n),mr=/Prostate|seminal vesicle|testis|epididymis|ductus deferens|Penis|Glans penis|tunica|scrotal|Corpus cavern|Corpus spongiosum|bulbourethral|pampiniform|Ejaculatory|testicular artery/i.test(n);const nxk=/^(Stomach|Esoph)/.test(n)?'s':/^(Small intestine|Intestinal muscularis|Duodenum)/.test(n)?'si':/colon|Caecum|Rectum|appendix/i.test(n)?'li':/^(Cerebrum|Cerebellum|Brainstem)/.test(n)?'br':n=='Eye'?'ey':NX2(n);if(nxk)NXB[nxk]();else if(h)heart();else if(lg)lungs();else if(kd){kidney();nephX()}else if(lv2)liver();else if(kj)knee();else if(jn)jointDV(n);else if(sk)skullDV();else if(brt)breastDV();else if(prg)pregnancyDV();else if(fr)femaleRepDV();else if(mr)maleRepDV();else if(isB(m))boneDV2(m);else generic(m);
+ const lg=/lung|Trachea|ronch/i.test(n),kd=/kidney|Renal pelvis|Ureter/i.test(n),lv2=/^(Liver|Gallbladder|Bile duct)/.test(n),kj=/^(Knee joint)$|Patella|meniscus|cruciate ligament|collateral ligament|tibial articular cartilage|Patellar ligament/i.test(n),jn=JD[n],sk=/Frontal bone|Parietal bone|Temporal bone|Occipital bone|Sphenoid|Ethmoid|Orbit|Zygomatic arch|Mastoid process|Supraorbital|Infraorbital|Foramen magnum|Occipital condyle/.test(n),brt=/mammary|Nipple and areola/i.test(n),prg=/Gravid uterus|Placenta|Umbilical cord|Fetus \(conceptual context\)/i.test(n),fr=!prg&&/Uterus|Cervix|Vagina|uterine tube|ovary|External female genitalia|Clitoris|pelvic fascia|ovarian ligament|round ligament|suspensory ligament|broad ligament|labium|vestibular|Vaginal vestibule/i.test(n),mr=/Prostate|seminal vesicle|testis|epididymis|ductus deferens|Penis|Glans penis|tunica|scrotal|Corpus cavern|Corpus spongiosum|bulbourethral|pampiniform|Ejaculatory|testicular artery/i.test(n);const nxk=/^(Stomach|Esoph)/.test(n)?'s':/^(Small intestine|Intestinal muscularis|Duodenum)/.test(n)?'si':/colon|Caecum|Rectum|appendix/i.test(n)?'li':/^(Cerebrum|Cerebellum|Brainstem)/.test(n)?'br':n=='Eye'?'ey':NX2(n);if(nxk)NXB[nxk]();else if(h)heart();else if(lg)lungs();else if(kd){kidney();nephX()}else if(lv2)liver();else if(kj)knee();else if(jn)jointDV(n);else if(sk)skullDV();else if(brt)breastDV();else if(prg)pregnancyDV();else if(fr)femaleRepDV();else if(mr)maleRepDV();else if(isB(m))boneDV2(m);else generic(m);
  $('#dtt').innerHTML=h?(live?'Heart: live pumping<small id="ph"></small>':'Heart: andar ki detailing<small>Blue = O2-kam | Red = O2-zyada | part par tap karein</small>'):lg?(live?'Lungs: live breathing<small id="ph"></small>':'Lungs: andar ki detailing<small>Blue = O2-kam | Red = O2-zyada | part par tap karein</small>'):lv2?(live?'Liver: live function<small id="ph"></small>':'Liver: andar ki detailing<small>Cut section | part par tap karein</small>'):kd?(live?'Kidney: live filtration<small id="ph"></small>':'Kidney: andar ki detailing<small>Cut section | part par tap karein</small>'):kj?(live?'Knee joint: conceptual flexion<small id="ph">Independent structures · schematic kinematics</small>':'Knee joint<small>Bones · cartilage · menisci · ligaments · capsule · synovium · bursae · neurovascular relations</small>'):jn?n+'<small>Dedicated procedural cross-section · independently selectable components · validation pending</small>':sk?'Skull and cranial base<small>Color-coded procedural atlas geometry · sutures · vault · fossae · foramina</small>':brt?'Breast cross-section<small>Lobules · ducts · stroma · fascia · vessels · lymphatics</small>':prg?'Pregnancy anatomy<small>Placenta · villi · cord vessels · membranes · maternal/fetal circulation</small>':fr?'Female reproductive anatomy<small>Uterus · tubes · ovaries · vagina · vulva · supports · pelvic floor</small>':mr?'Male reproductive system — anterior educational plate<small>Bladder · ureters · accessory glands · testis · penis | procedural geometry, not diagnostic</small>':isB(m)?n+'<small>Bone cutaway: compact + spongy + marrow | part par tap karein</small>':n+'<small>Is organ ki detailed cutaway jald aayegi</small>';
  $('#dl').innerHTML=parts.filter(p=>p.chip).map(p=>'<button data-i="'+parts.indexOf(p)+'">'+p.n+'</button>').join('')+(flows.length?'<button id="fb" class="on">'+(kind=='l'?'Air flow':'Blood flow')+'</button>':'')+(shell?'<button id="ol" class="on">Outer layer</button><button id="cw" class="on">Cutaway</button>':'')+(tgs.length?'<button id="lb2" class="on">Labels</button>':'');
  $('#dn').hidden=true;tg.set(0,h?.2:0,0);tth=th=mr?0:sk?.2:.5;tel=el=mr?0:sk?.35:.1;r=tr=innerWidth/innerHeight<.8?(h?6.4:lg?9.5:kd?8:lv2?9:kj||jn||sk||brt||fr||mr||prg?8:5):(h?4.6:lg?6:kd?5.5:lv2?6:kj||jn||sk||brt||fr||mr||prg?5.4:3.6);
@@ -2819,7 +2826,7 @@ const clk=new T.Clock();
  heart.scale.copy(heart.userData.bs).multiplyScalar(1+.15*hb);
  lungs.forEach(l=>l.scale.set(l.userData.bs.x*(1+.07*br),l.userData.bs.y*(1+.1*br),l.userData.bs.z*(1+.07*br)));
  RG.scale.setScalar(1+.03*br);xanim(a,t,hb);
- R.render(S,C)})();
+ R.render(S,C);if(!viewerFirstFrameRendered){viewerFirstFrameRendered=true;if(viewerReadyRequested)reportViewerReady()}})();
 const sexBase=new Map();pick.forEach(m=>sexBase.set(m,{p:m.position.clone(),s:m.scale.clone()}));
 function setSexMorphology(sex){window.closeDetailView?.();currentSex=sex;if(sex!=='general')L.organs=true;G.female.visible=(sex==='female'||sex==='pregnancy')&&L.organs;G.male.visible=sex==='male'&&L.organs;G.pregnancy.visible=sex==='pregnancy'&&L.organs;pick.forEach(m=>{const b=sexBase.get(m);if(!b)return;m.position.copy(b.p);m.scale.copy(b.s);const n=m.userData.name;
  if(sex==='female'||sex==='pregnancy'){if(/Hip bone|Hip joint|Sacroiliac|Pubic symphysis/.test(n)){m.position.x*=1.1;m.scale.x*=1.08}if(/Clavicle|Scapula|Shoulder joint/.test(n))m.position.x*=.96}
@@ -2836,6 +2843,7 @@ applyL();
 <script src="./js/eye/eye-anterior.js"></script>
 <script src="./js/eye/eye-retina.js"></script>
 <script src="./js/eye/eye-orbit.js"></script>
+<script src="./js/eye/eye-clinical.js"></script>
 <script src="./js/eye/eye-lab.js"></script>
 <script src="./js/brain/brain-catalogue.js"></script>
 <script src="./js/brain/brain-core.js"></script>

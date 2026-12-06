@@ -1,6 +1,6 @@
 /* ---- MANDIBLE v8 (gross scene): body + alveolar process + angle + ramus + coronoid + condyle + mental protuberance ----
    Teeth arch is x=.21*sin(q), z=.49-.3*(1-cos q) at y=7.985, so the body runs just under it (y=7.925).
-   All pieces share the name 'Mandible' so quiz / routing keep working. */
+   All pieces share the name 'Mandible' so routing continues to work. */
 {const NM='Mandible',IM='Only movable skull bone: body (holds the 16 lower teeth), angle, ramus, coronoid process and condylar process (TMJ), mental protuberance (chin). Tap the TMJ hotspot for the joint cross-section.',
  tube3=(pts,r,n)=>new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(V3)),n,r,8);
  [-1,1].forEach(s=>{

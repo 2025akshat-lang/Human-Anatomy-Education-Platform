@@ -8,7 +8,7 @@ const k01=x=>Math.max(0,Math.min(1,x)),B=(id,t,cl)=>'<button id="'+id+'" class="
 EYX.N.theory=['Theory, tests + treatment',c=>{
  const {sp,lb,txt}=c,H=[['Physics of the eye','physics',0xffd24a],['Refractive errors','refract',0x7fb2ff],['Clinical tests','test',0x9fe08a],['Embryology','embryo',0xff9fbf],['Biochemistry','biochem',0xffa040],['Pharmacology','pharm',0xc8a0ff],['Ophthalmic surgery','surgery',0xe0a0a0]];
  H.forEach((h,i)=>{const a=i/7*6.2832;sp(Math.cos(a)*2,Math.sin(a)*2,0,.35,.35,.2,h[2],part(h[0],'Tap to open: '+h[0]+'.',1,'E:'+h[1]),1)});
- lb(H.map((h,i)=>{const a=i/7*6.2832;return [h[0],[Math.cos(a)*2,Math.sin(a)*2-.6,0]]}));txt('Topic chuniye: har dot ek node kholta hai');
+ lb(H.map((h,i)=>{const a=i/7*6.2832;return [h[0],[Math.cos(a)*2,Math.sin(a)*2-.6,0]]}));txt('Select a topic; each point opens a node.');
  return {t:'Theory, tests + treatment',s:'Physics | refractive errors | tests | embryology | biochemistry | drugs | surgery',rd:6,rm:10,cam:[0,.05],tg:[0,0,0]}}];
 
 /* ---------- PHYSICS OF THE EYE ---------- */
@@ -44,7 +44,7 @@ EYX.N.physics=['Physics of the eye',c=>{
  else{[-1,1].forEach(s=>{ad(new T.CircleGeometry(.45,24),0xf2eee6,s*1.3,0,0,{op:1},PBv);ad(new T.CircleGeometry(.14,16),0x111111,s*1.3,.4,.01,{op:1},PBv);tb([[s*1.3,.4,0],[0,4.5,0]],.02,0xffe36a,PDp,.9);tb([[s*1.3,.4,0],[0,2.6,0]],.02,0xff9f43,PDp,.9)});sp(0,4.5,0,.18,.18,.18,0xffe36a,PSt,1);sp(0,2.6,0,.18,.18,.18,0xff9f43,PSt,1);msg='Binocular vision: the near object (orange) makes a larger convergence angle than the far one (yellow); the difference in the two retinal images = disparity = depth (stereopsis)';lb([['Right eye',[-1.3,-.7,0]],['Left eye',[1.3,-.7,0]],['Fixation point',[.9,4.5,0]],['Nearer object',[.9,2.6,0]]])}
  txt(msg);const NM=['Image formation','Spherical aberration','Chromatic aberration','Binocular vision'];
  EYX.btn.eyph=()=>{EYX.pv=((EYX.pv||0)+1)%4;EYX.show('physics')};EYX.btn.eypu=()=>{EYX.pu=((EYX.pu||0)+1)%4;EYX.show('physics')};
- return {t:'Physics of the eye: '+NM[view],s:'Button: view badlein | Object button: u badlein (image formation)',rd:view==3?10:11,rm:17,cam:[0,.05],tg:[view==3?0:0,view==3?2:0,0],ex:B('eyph',NM[view],'on')+(view==0?B('eypu','Object: '+['far','2F','between F-2F','inside F'][EYX.pu||0]):'')}}];
+ return {t:'Physics of the eye: '+NM[view],s:'Button: change view | Object button: change distance (image formation)',rd:view==3?10:11,rm:17,cam:[0,.05],tg:[view==3?0:0,view==3?2:0,0],ex:B('eyph',NM[view],'on')+(view==0?B('eypu','Object: '+['far','2F','between F-2F','inside F'][EYX.pu||0]):'')}}];
 
 /* ---------- REFRACTIVE ERRORS + CORRECTIONS ---------- */
 EYX.N.refract=['Refractive errors',c=>{
@@ -100,7 +100,7 @@ EYX.N.test=['Clinical tests',c=>{
  const pos=TS.map((t,i)=>{const a=i/TS.length*6.2832-1.5708;return [Math.cos(a),Math.sin(a)]});
  TS.forEach((t,i)=>sp(pos[i][0]*2.8,pos[i][1]*2.8,0,.14,.14,.1,GC[t[1]],part(t[0],t[2],1),1));
  lb(TS.map((t,i)=>[t[0],[pos[i][0]*3.9,pos[i][1]*3.3,0]]));txt('Green = function/refraction | blue = anterior segment | yellow = posterior segment/imaging | purple = electrophysiology/ultrasound');
- return {t:'Clinical examination + diagnostic tests',s:'21 tests: dot par tap karke method + use',rd:11,rm:16,cam:[0,.05],tg:[0,0,0]}}];
+ return {t:'Clinical examination + diagnostic tests',s:'21 tests: select a point to view the method and purpose',rd:11,rm:16,cam:[0,.05],tg:[0,0,0]}}];
 
 /* ---------- EMBRYOLOGY ---------- */
 EYX.N.embryo=['Embryology',c=>{
@@ -131,7 +131,7 @@ EYX.N.embryo=['Embryology',c=>{
  EYX.btn.eyem=()=>{EYX.em=((EYX.em||0)+1)%5;EYX.show('embryo')};
  txt(['Optic vesicle grows out of the forebrain (neuroectoderm) towards the surface ectoderm','Contact induces the lens placode (surface ectoderm thickens); the vesicle starts to invaginate','Optic cup (RPE outside, retina inside) + free lens vesicle; the hyaloid artery runs through the choroidal fissure','Lens fibres fill the vesicle; cornea, anterior chamber, iris rim, choroid/sclera and muscles form','Fetal eye: all structures present; retinal vessels reach the periphery by ~36-40 weeks; hyaloid regresses'][st]);
  lb([...CG.map((a,i)=>[a[0],[-3.6+i*1.2,-3.1,0]]),['Brain (forebrain)',[-2.4,1.9,0]],['Surface ectoderm',[2.5,1.9,0]]]);
- return {t:'Embryology: '+SN[st],s:'Button: stage | neeche ke dots: congenital abnormalities',rd:9,rm:14,cam:[0,.05],tg:[-.3,-.3,0],ex:B('eyem',SN[st]+' >','on')}}];
+ return {t:'Embryology: '+SN[st],s:'Button: developmental stage | Points below: congenital abnormalities',rd:9,rm:14,cam:[0,.05],tg:[-.3,-.3,0],ex:B('eyem',SN[st]+' >','on')}}];
 
 /* ---------- BIOCHEMISTRY ---------- */
 EYX.N.biochem=['Biochemistry',c=>{
@@ -163,7 +163,7 @@ EYX.N.biochem=['Biochemistry',c=>{
   for(let k=0;k<7;k++)cy(0,-.8+k*.25,0,.4,.07,0x6fc4ff,part('Discs','Outer segment discs: rhodopsin, PDE6, CNG, ABCA4.',1),.9);
   G.forEach(g=>sp(g[1],g[2],0,.14,.14,.1,0xe0a0a0,part(g[0],g[3],1),1));lb(G.map(g=>[g[0],[g[1],g[2]+.35,0]]));msg='Inherited retinal diseases by gene/protein: rod (RHO, PDE6, CNG), cone, RPE (RPE65, BEST1), cilium (USH2A, RPGR, CEP290), mitochondrial (LHON)'}
  if(fxf)fx.push(s=>{fxf(s);txt(msg)});else txt(msg);
- return {t:'Biochemistry: '+VN[vw],s:'Button: pathway badlein',rd:9,rm:14,cam:[0,.05],tg:[0,.2,0],ex}}];
+ return {t:'Biochemistry: '+VN[vw],s:'Button: change pathway',rd:9,rm:14,cam:[0,.05],tg:[0,.2,0],ex}}];
 
 /* ---------- PHARMACOLOGY ---------- */
 EYX.N.pharm=['Pharmacology',c=>{
@@ -187,7 +187,7 @@ EYX.N.pharm=['Pharmacology',c=>{
  EYX.dg=EYX.dg||0;const nm=()=>DR[EYX.dg][0]+' >';EYX.btn.eydg=b=>{EYX.dg=(EYX.dg+1)%DR.length;b.textContent=nm()};EYX.btn.eydq=()=>{EYX.dg=(EYX.dg+DR.length-1)%DR.length;const e=document.getElementById('eydg');if(e)e.textContent=nm()};
  let pr=.18,ac=1,io=15;fx.push(s=>{const d=DR[EYX.dg];pr+=(d[3]*.06-pr)*.08;ac+=(d[4]-ac)*.08;io+=(15*(1+d[5]/100)-io)*.08;pu.scale.set(pr,pr,1);ab.scale.y=Math.max(.05,ac*2);ab.position.y=-1+ab.scale.y/2;ib.scale.y=Math.max(.05,io/15*1.5);ib.position.y=-1+ib.scale.y/2;ib.material.color.setHex(io>21?0xe0402f:0x4fb060);
   txt(d[0]+' | '+d[1]+' | '+d[2]+' | pupil ~'+d[3]+' mm, IOP ~'+Math.round(io)+' mmHg. '+d[6])});
- return {t:'Ocular pharmacology',s:'Prev/Next: drug | dots: drug classes aur delivery',rd:10,rm:15,cam:[0,.05],tg:[0,0,0],ex:B('eydq','&lt; Prev')+B('eydg',nm(),'on')}}];
+ return {t:'Ocular pharmacology',s:'Prev/Next: drug | Points: drug classes and delivery',rd:10,rm:15,cam:[0,.05],tg:[0,0,0],ex:B('eydq','&lt; Prev')+B('eydg',nm(),'on')}}];
 
 /* ---------- OPHTHALMIC SURGERY ---------- */
 EYX.N.surgery=['Ophthalmic surgery',c=>{
@@ -227,7 +227,7 @@ EYX.N.surgery=['Ophthalmic surgery',c=>{
  EYX.sg=EYX.sg||0;const nm=()=>C[EYX.sg].n+' >';EYX.btn.eysg=b=>{EYX.sg=(EYX.sg+1)%C.length;b.textContent=nm()};EYX.btn.eysq2=()=>{EYX.sg=(EYX.sg+C.length-1)%C.length;const e=document.getElementById('eysg');if(e)e.textContent=nm()};
  fx.push(s=>{C.forEach((x,i)=>x.ms.forEach(m=>m.visible=i==EYX.sg));lens.visible=EYX.sg!=4;txt(C[EYX.sg].sum)});
  lb([['Cornea',[-1.25,.7,0]],['Lens',[-.45,-.5,0]],['Retina',[.8,.85,0]]]);
- return {t:'Ophthalmic surgery',s:'Prev/Next: 12 procedures | steps ke liye part par tap karein',rd:6,rm:11,cam:[0,.05],tg:[-.2,.2,0],ex:B('eysq2','&lt; Prev')+B('eysg',nm(),'on')}}];
+ return {t:'Ophthalmic surgery',s:'Prev/Next: 12 procedures | Select a step to inspect it',rd:6,rm:11,cam:[0,.05],tg:[-.2,.2,0],ex:B('eysq2','&lt; Prev')+B('eysg',nm(),'on')}}];
 }
 
 })();

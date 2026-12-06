@@ -8,7 +8,7 @@
 > `AGENTS.md` / `CLAUDE.md` must point here (see §3.4).
 
 Repo: `Human-Anatomy-Education-Platform` (GitHub, branch `main`). Hosted as a static site (GitHub Pages, base path `/Human-Anatomy-Education-Platform/`).
-Owner explains science/anatomy to students; chat language is **Hinglish** (Hindi in Roman script), UI strings in the viewer are mixed English + Hinglish.
+The user-facing interface and repository documentation use English.
 
 ---
 
@@ -17,7 +17,7 @@ Owner explains science/anatomy to students; chat language is **Hinglish** (Hindi
 A **procedural (code-generated, not scanned) interactive 3D human anatomy atlas**.
 The viewer is served from `public/human-atlas-3d.html` (three.js r128), with its clinical dark-studio styles and camera, layer, and gesture controls kept in focused files under `public/styles/` and `public/js/`.
 A thin **Vite + React + TypeScript shell** (`src/`) wraps the viewer in an `<iframe>`, provides the Model set controls (General / Female / Male / Pregnancy), and communicates through `postMessage`.
-Anatomy, cutaways, microscopic scenes, quiz content, and animation builders remain in the viewer script.
+Anatomy, cutaways, microscopic scenes, and animation builders remain in the viewer script.
 
 Everything is **educational schematic geometry, validation pending** — never claim CT/MRI accuracy.
 
@@ -115,6 +115,7 @@ Root `index.html` is the Vite source (references `./src/main.tsx`); the deployed
 ## 4. React shell details (`src/App.tsx`)
 - State: `loaded` (hide loading overlay after the iframe reports a successful first render), `viewerError`, `cleanView` (hides header; shows "Dashboard" restore button), and `modelSex`.
 - Parent and viewer validate same-origin messages. The iframe requests a readiness check on load; `set-sex` is sent after the viewer becomes ready.
+- The dashboard's **Atlas library** button opens the viewer's library through a same-origin `postMessage`.
 - Iframe URL: `` `${import.meta.env.BASE_URL}human-atlas-3d.html` `` → depends on `base` in `vite.config.ts`. If you rename the repo, change `base`.
 - Styling classes: `.webgl-shell`, `.lab-header`, `.model-set`, `.viewer-frame`, `.viewer-loading` in `src/index.css`.
 - Code-quality rules from the old scaffold that still matter: use double quotes for strings with apostrophes, close JSX tags, default-export components.
@@ -214,7 +215,7 @@ Brain v2.2 content = structure name, description, location/relations, visibility
 
 **ROUTING — the most important thing to understand:**
 1. **Gross → detail:** `window.openDV(mesh, live)` picks a builder by testing `mesh.userData.name` against regexes (`h`, `lg`, `kd`, `lv2`, `kj`, `jn=JD[name]`, `sk`, `brt`, `prg`, `fr`, `mr`, then `NX2(name)`/`nxk`, then `isB` → `boneDV2`, else `generic`). It is wrapped again at `/* ---- v5 ---- */` so names starting with `Tooth` go to `openTT`.
-   ➜ **Mesh names are an API.** Renaming a mesh in the gross scene changes which cutaway opens, breaks the 5D quiz match, and breaks `JD` lookup.
+   ➜ **Mesh names are an API.** Renaming a mesh in the gross scene changes which cutaway opens and breaks `JD` lookup.
 2. **Detail → micro:** the `$('#dn').onclick` handler dispatches on `P.v`:
    `r*`→`openReproMicro` · `tc`→`openTC` · `tm`→`openTM` · `gm`→`openGM` · `ca`→`openCa` · `nm`→`openNM` · `sy`→`openSN` · `ic`→`openIC` · `x`→`openAV` · `n`→`openNP` · `bm`→`openBM` · `jc`→`openJC` · `lg`→`openLG` · `b`→`openLB` · `a`/`v`→`openMV(name,…)`.
 3. **Reproductive drill-down:** left/right gross scrotal-layer meshes route to `EYX.N.scrotum`; its title and `#scalePath` preserve the side and parent path. The scrotal layer rings are separate selectable parts. The penis cross-section opens `EYX.N.erection` for physiology, with a matching nested breadcrumb and return path. The detail reset clears the prior builder return callback before a new scene is constructed.
@@ -222,7 +223,7 @@ Brain v2.2 content = structure name, description, location/relations, visibility
 3. **Patching pattern used in v3–v5:** later sections wrap earlier builders (`const _br=NXB.br; NXB.br=()=>{_br(); …add parts…}`) and set `p.v` codes after the fact (`parts.forEach(p=>{if(/regex/.test(p.n))p.v='sy'})`). Prefer editing the original builder when possible; use the wrapper pattern for small additions.
 
 ### 5.3 Modes and layers
-- Modes (`mode`): `3D` (normal), `4D` (live: heartbeat 72 bpm, breathing, biceps/triceps animation, labels), `5D` (quiz "Dhundo: <name>", score, only bones visible).
+- Modes (`mode`): `3D` (normal), `4D` (live: heartbeat 72 bpm, breathing, biceps/triceps animation, labels), `5D` (bones-only view).
 - Layers (`L`): bones, organs, vessels, nerves, muscles, skin (chips at the bottom). `applyL()` toggles `G[k].visible`; female/male/pregnancy groups additionally depend on `currentSex` and `L.organs`.
 - Sex mode: `setSexMorphology()`; General hides both sex groups.
 
@@ -230,7 +231,6 @@ Brain v2.2 content = structure name, description, location/relations, visibility
 - First tap → `sel(mesh)` (select, camera focus, info card). Second tap on same mesh (or in 4D, or when `CAP` false) → `openDV` (or `openMV` for vessels).
 - "Details" button (`#cp`) or "Open cutaway" (`#detail`) → `openDV(selm)`.
 - Gallbladder is prioritised in raycast hits (it hides behind liver).
-- In 5D, tap compares `userData.name` with the question `q`.
 
 ---
 
@@ -267,7 +267,7 @@ Brain v2.2 content = structure name, description, location/relations, visibility
 | Muscles | `xms(` calls in `xLR(s=>{…})`; textures `XT`; animation `xanim` |
 | Nerves/pulses (gross) | `/* ---- v3: nerves + signals` |
 | Skin | `const sk=new T.Mesh(new T.LatheGeometry`, micro `window.openSK` |
-| Layer chips / modes / 5D quiz | `applyL`, `setMode`, `nextQ`, `tap` |
+| Layer chips / modes / bones-only view | `applyL`, `setMode`, `tap` |
 | 206-bone tracker | `const GR=[`, localStorage `a206` |
 | Camera / zoom / pinch | `view()`, `zm()`, pointer handlers; detail overlay: `$('#dc')` handlers |
 | Colours/transparency of selection | `paint()` |
@@ -287,7 +287,7 @@ Brain v2.2 content = structure name, description, location/relations, visibility
      add(new T.CylinderGeometry(.05,.05,.6,10),0xe8a0a0,0,0,0,{op:.95},P1);
      tube([[0,-1,0],[0,1,0]],.03,0xffe36a,P1,1);
      lab([['Photoreceptors',[1,0,0]]],'#ffe36a');
-     fin('Retina microanatomy','layers · rods · cones | part par tap karein',8,16)};
+     fin('Retina microanatomy','layers · rods · cones | Select a part to inspect it',8,16)};
    ```
    Use `ad2`/`cl2` instead of `add` if the object should be cut by the cutaway plane. Use `fx.push(s=>…)` for animation.
 2. Make a part of the parent scene open it: either pass the 4th arg `part(name,info,1,'em')` inside `eye()`, or use the wrapper pattern: `const _ey=NXB.ey;NXB.ey=()=>{_ey();parts.forEach(p=>{if(/^Retina/.test(p.n))p.v='em'})}`.
@@ -355,7 +355,7 @@ Stack: Vite 8, React 19, TypeScript 5.7, Tailwind CSS v4 (`@tailwindcss/vite`, n
 - When asked to change something, locate it with §6, change the **smallest scope**, and keep the exact `name` strings stable (routing depends on them).
 - After editing, check: (a) no syntax error (the whole viewer breaks on one), (b) tap → cutaway → micro → ✕ return path, (c) mobile layout (the app is mostly used on phones; camera distances have separate desktop/mobile values).
 - Use three.js r128 APIs only. Avoid `localStorage` assumptions beyond the existing `a206` key (wrapped in try/catch).
-- UI language of the viewer: English anatomy terms + Hinglish helper text (`part par tap karein`, `Dhundo:`). Keep that style.
+- UI language of the viewer: English.
 - When adding a structure, also decide its audit status (`scripts/audit-reproductive-anatomy.mjs` for reproductive items) and keep wording honest: *procedural, validation pending*.
 - If you change architecture or add a section/builder, **update this README** (§5, §6) in the same commit.
 

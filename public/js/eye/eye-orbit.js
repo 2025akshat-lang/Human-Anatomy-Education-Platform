@@ -39,9 +39,9 @@ EYX.N.muscles=['Extraocular muscles',c=>{
   ['Intorsion: top of the eye rotates nasally = SR + SO',['sr','so']],
   ['Extorsion: top of the eye rotates temporally = IR + IO',['ir','io']]];
  EYX.btn.eygz=b=>{EYX.gz=(EYX.gz+1)%GZ.length;b.textContent=GZ[EYX.gz][0].split(':')[0]};
- fx.push(s=>{const a=GZ[EYX.gz][1],w=.5+.5*Math.sin(s*5);Object.keys(M).forEach(k=>M[k].m.material.color.setHex(a.includes(k)?(w>.5?0xff9a8a:0xff5a4a):M[k].col));txt(GZ[EYX.gz][0]+' (button se badlein)')});
+ fx.push(s=>{const a=GZ[EYX.gz][1],w=.5+.5*Math.sin(s*5);Object.keys(M).forEach(k=>M[k].m.material.color.setHex(a.includes(k)?(w>.5?0xff9a8a:0xff5a4a):M[k].col));txt(GZ[EYX.gz][0]+' (use the button to change gaze direction)')});
  lb([['SR',[0,1.05,-1.3]],['IR',[0,-1.05,-1.3]],['LR',[1.0,0,-1.8]],['MR',[-1.0,0,-1.8]],['SO',[-.35,1.25,.0]],['IO',[-.2,-1.3,.2]],['Trochlea',[-.9,1.2,.8]],['Optic nerve',[.4,.3,-3.4]],['Annulus of Zinn',[.7,.5,-2.8]],['Levator',[.5,1.5,.7]],['Ophthalmic artery',[.7,-.5,-2.2]]]);
- return {t:'Extraocular muscles + nerves',s:'Gaze button: 8 movements, kaun si muscle kaam karti hai | LR6 SO4 AO3',rd:8,rm:12.5,cam:[.6,.25],tg:[0,0,-1],ex:'<button id="eygz" class="on">Look RIGHT</button>'}}];
+ return {t:'Extraocular muscles + nerves',s:'Gaze button: 8 directions show the active muscles | LR6 SO4 AO3',rd:8,rm:12.5,cam:[.6,.25],tg:[0,0,-1],ex:'<button id="eygz" class="on">Look RIGHT</button>'}}];
 
 /* ---------- ORBIT: bones + foramina ---------- */
 EYX.N.orbit=['Orbit bones',c=>{
@@ -64,7 +64,7 @@ EYX.N.orbit=['Orbit bones',c=>{
  tb([[-.75,-.35,1.0],[-.75,-.8,.9],[-.7,-1.5,.5]],.04,0x6fe0e8,PL,.95);
  lb([['Frontal',[0,1.2,.0]],['Zygomatic',[1.35,0,.2]],['Maxilla (floor)',[0,-1.2,.2]],['Ethmoid + lacrimal',[-1.5,.35,.3]],['Sphenoid',[0,.8,-2.9]],['Optic canal',[-.6,.5,-2.9]],['SOF',[.7,-.35,-2.9]],['IOF',[.8,-.65,-1.8]],['Infraorbital foramen',[0,-1.3,1.3]],['Nasolacrimal canal',[-1.1,-1.0,.9]]]);
  txt('Orbit = 7 bones: frontal, zygomatic, maxilla, sphenoid, ethmoid, lacrimal, palatine');
- return {t:'Orbit: 7 bones + openings',s:'Bony pyramid + foramina | part par tap karein',rd:8,rm:12.5,cam:[.5,.3],tg:[0,0,-.8]}}];
+ return {t:'Orbit: 7 bones + openings',s:'Bony pyramid + foramina | Select a part to inspect it',rd:8,rm:12.5,cam:[.5,.3],tg:[0,0,-.8]}}];
 
 /* ---------- LACRIMAL APPARATUS ---------- */
 EYX.N.lacrimal=['Lacrimal apparatus',c=>{
@@ -92,7 +92,7 @@ EYX.N.lacrimal=['Lacrimal apparatus',c=>{
   W.forEach(w=>w.scale.setScalar(.01+p));sac.scale.set(.22+.18*p,.42+.25*p,.2);sac.material.color.setHex(p>.5?0xe05a4a:0x7fc8ff);
   txt(EYX.lk?'Duct BLOCKED: tears back up = watering (epiphora), sac swells; infection = dacryocystitis. Infants: massage/probing; adults: DCR':'Gland > fornix > across the eye (blink) > puncta > canaliculi > sac > nasolacrimal duct > inferior meatus (nose)')});
  lb([['Lacrimal gland',[1.8,1.75,0]],['Gland ducts',[.9,1.1,0]],['Puncta',[-1.2,.7,0]],['Canaliculi',[-1.9,.45,0]],['Lacrimal sac',[-3.0,-.8,0]],['Nasolacrimal duct',[-3.2,-1.7,0]],['Inferior meatus',[-1.0,-2.9,0]]]);
- return {t:'Lacrimal apparatus',s:'Duct button: normal vs blocked (epiphora) | part par tap karein',rd:7,rm:12,cam:[0,.05],tg:[-.3,-.6,0],ex:'<button id="eylk">Duct: normal</button>'}}];
+ return {t:'Lacrimal apparatus',s:'Duct button: normal vs blocked (epiphora) | Select a part to inspect it',rd:7,rm:12,cam:[0,.05],tg:[-.3,-.6,0],ex:'<button id="eylk">Duct: normal</button>'}}];
 
 /* ---------- ORBITAL BLOOD SUPPLY (right eye, oblique view) ---------- */
 EYX.N.orbvessels=['Orbital blood supply',c=>{
@@ -166,7 +166,7 @@ EYX.N.orbnerves=['Orbital nerves',c=>{
  const TX=['Motor: CN III (SR, MR, IR, IO, levator), CN IV (SO), CN VI (LR). LR6 SO4 AO3','Sensory: V1 (lacrimal, frontal, nasociliary + long ciliary) and V2 (infraorbital). Cornea = V1','Autonomic: parasympathetic (E-W > CN III > ciliary ganglion > short ciliary) = constrictor + accommodation | sympathetic (T1) = dilator + Muller','Facial: orbicularis oculi closes the lids. Palsy = cannot close the eye = exposure keratitis'];
  fx.push(s=>{GR.forEach((a,i)=>a.forEach(m=>m.visible=i==EYX.nv));txt(TX[EYX.nv])});
  lb([['Optic nerve',[.4,.3,-3.4]],['Annulus of Zinn',[.7,.5,-2.8]],['Ciliary ganglion',[.9,.1,-1.9]]]);
- return {t:'Orbital nerves',s:'Button: motor / sensory / autonomic / facial | nerve par tap karein',rd:8.5,rm:13,cam:[.6,.25],tg:[0,0,-1.2],ex:'<button id="eynv" class="on">'+NM[EYX.nv]+'</button>'}}];
+ return {t:'Orbital nerves',s:'Button: motor / sensory / autonomic / facial | Select a nerve to inspect it',rd:8.5,rm:13,cam:[.6,.25],tg:[0,0,-1.2],ex:'<button id="eynv" class="on">'+NM[EYX.nv]+'</button>'}}];
 
 /* ---------- SQUINT, NYSTAGMUS, PTOSIS (front view, patient faces the viewer) ---------- */
 EYX.N.squint=['Squint + related',c=>{
@@ -197,7 +197,7 @@ EYX.N.squint=['Squint + related',c=>{
   const R=E[0],Lf=E[1];R.ir.position.set(R.cx+cur.rx+ox,cur.ry,.01);R.pu.position.set(R.cx+cur.rx+ox,cur.ry,.02);R.pu.scale.set(cur.pr,cur.pr,1);R.up.position.y=cur.er+.8;
   Lf.ir.position.set(Lf.cx+cur.lx+ox,cur.ly,.01);Lf.pu.position.set(Lf.cx+cur.lx+ox,cur.ly,.02);Lf.up.position.y=cur.el+.8;txt(k[1])});
  lb([['Right eye',[-1.4,-1.25,0]],['Left eye',[1.4,-1.25,0]],['Light reflex (Hirschberg)',[0,.7,0]]]);
- return {t:'Squint, nystagmus + ptosis',s:'Prev/Next: condition badlein | patient samne hai (right eye viewer ke left)',rd:7,rm:11,cam:[0,.05],tg:[0,0,0],ex:'<button id="eysp">&lt; Prev</button><button id="eysq" class="on">'+nm()+'</button>'}}];
+ return {t:'Squint, nystagmus + ptosis',s:'Prev/Next: change condition | patient faces forward (right eye appears on the viewer’s left)',rd:7,rm:11,cam:[0,.05],tg:[0,0,0],ex:'<button id="eysp">&lt; Prev</button><button id="eysq" class="on">'+nm()+'</button>'}}];
 
 /* ---------- SQUINT SURGERY + OCULOPLASTIC SURGERY ---------- */
 EYX.N.squintsurg=['Squint + oculoplastic surgery',c=>{
@@ -227,7 +227,7 @@ EYX.N.squintsurg=['Squint + oculoplastic surgery',c=>{
   ir.position.set(Math.sin(th)*.95,Math.cos(th)*.95,.02);pu.position.set(Math.sin(th)*.95,Math.cos(th)*.95,.03);
   txt(['Before: eye turned IN (esotropia). Surgery rebalances the pull of MR vs LR','MR recession: insertion moved back on the sclera = weaker adduction, eye turns out a little','Recess-resect: LR shortened (piece removed) = stronger abduction, eye now straight'][st])});
  lb([['Medial rectus',[-1.8,-1.5,0]],['Lateral rectus',[1.8,-1.5,0]],['Nose side',[-2.6,0,0]],['Ptosis repair',[-2.7,3.1,0]],['Blepharoplasty',[-1.6,3.1,0]],['Entropion / ectropion',[-.5,3.1,0]],['DCR',[.6,3.1,0]],['Orbital fracture',[1.7,3.1,0]],['Enucleation',[2.8,3.1,0]]]);
- return {t:'Squint + oculoplastic surgery',s:'Button: before > recession > recess-resect | upar ke dots: oculoplastic procedures',rd:9,rm:14,cam:[0,.05],tg:[0,-.2,0],ex:'<button id="eyss" class="on">'+SN[EYX.ss]+'</button>'}}];
+ return {t:'Squint + oculoplastic surgery',s:'Button: before > recession > recess-resect | Points above: oculoplastic procedures',rd:9,rm:14,cam:[0,-.2,0],ex:'<button id="eyss" class="on">'+SN[EYX.ss]+'</button>'}}];
 }
 
 })();

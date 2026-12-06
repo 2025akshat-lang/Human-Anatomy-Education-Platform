@@ -10,7 +10,7 @@ window.addEventListener('error',reportFailure);window.addEventListener('unhandle
 </head><body>
 <canvas id="c"></canvas>
 <div class="top"><b>HUMAN ATLAS</b>
-<div class="seg" id="md"><button data-m="3D" class="on">3D</button><button data-m="4D">4D</button><button data-m="5D">5D</button></div></div>
+<div class="seg" id="md"><button data-m="3D" class="on">3D</button><button data-m="4D">4D</button><button data-m="5D">Bones</button></div></div>
 
 <div class="ban dg" id="ban"></div>
 <div class="card" id="card" hidden><button id="zout" class="x" aria-label="Close details">×</button><h3 id="nm" class="dg"></h3><p id="in"></p><button id="detail">Open cutaway</button></div>
@@ -48,7 +48,7 @@ window.addEventListener('error',reportFailure);window.addEventListener('unhandle
 const T=THREE,$=s=>document.querySelector(s),el=$('#c');
 let viewerReadyRequested=false,viewerFirstFrameRendered=false;
 const reportViewerReady=()=>{if(window.parent!==window)window.parent.postMessage({type:'human-atlas:viewer-ready'},location.origin)};
-addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='human-atlas:ready-check')return;viewerReadyRequested=true;if(viewerFirstFrameRendered)reportViewerReady()});
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent)return;if(e.data?.type==='human-atlas:ready-check'){viewerReadyRequested=true;if(viewerFirstFrameRendered)reportViewerReady()}else if(e.data?.type==='human-atlas:open-library')document.getElementById('libbtn')?.click()});
 const R=new T.WebGLRenderer({canvas:el,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
 const S=new T.Scene(),C=new T.PerspectiveCamera(40,1,.1,100);
 S.add(new T.HemisphereLight(0xffffff,0x667788,.85));
@@ -74,7 +74,7 @@ bn(new T.TorusGeometry(.12,.025,6,12,Math.PI),0,7.51,.12,'Hyoid','U-shaped; only
    spZ(y)   = z of vertebral-body centre (cervical lordosis, thoracic kyphosis, lumbar lordosis)
    spTilt   = body/endplate tilt following the curve (x2.2 so it is visible)
    canalZ   = z of the vertebral canal centre (spinal cord + arch rings follow it)
-   Every piece of one vertebra shares the SAME name, so quiz / routing / detail view still work. */
+   Every piece of one vertebra shares the SAME name, so routing and detail views continue to work. */
 const spZ=y=>-.12+.08*Math.exp(-Math.pow((y-7.4)/.55,2))-.06*Math.exp(-Math.pow((y-5.9)/.9,2))+.09*Math.exp(-Math.pow((y-4.6)/.5,2));
 const spTilt=y=>Math.atan((spZ(y+.05)-spZ(y-.05))/.1)*2.2;
 const spR=y=>{const c=t=>Math.max(0,Math.min(1,t));return .1+.03*c((7.0-y)/.4)+.04*c((5.1-y)/.4)};
@@ -141,7 +141,7 @@ const m=mk(G.bones,bx(t[1]*.95,t[2],t[3]),0xfbf8ee,sd*px,a[1],a[2]+pz,'Tooth '+n
  });
 /* ---- MANDIBLE v8 (gross scene): body + alveolar process + angle + ramus + coronoid + condyle + mental protuberance ----
    Teeth arch is x=.21*sin(q), z=.49-.3*(1-cos q) at y=7.985, so the body runs just under it (y=7.925).
-   All pieces share the name 'Mandible' so quiz / routing keep working. */
+   All pieces share the name 'Mandible' so routing continues to work. */
 {const NM='Mandible',IM='Only movable skull bone: body (holds the 16 lower teeth), angle, ramus, coronoid process and condylar process (TMJ), mental protuberance (chin). Tap the TMJ hotspot for the joint cross-section.',
  tube3=(pts,r,n)=>new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(V3)),n,r,8);
  [-1,1].forEach(s=>{
@@ -501,10 +501,10 @@ function xanim(on,t,hb){const c=on?(Math.sin(t*2)+1)/2:0;MUL.forEach(m=>{const k
 const baseR=()=>C.aspect<.8?24:16;
 const V={th:0,el:.1,r:16,t:new T.Vector3(0,4.6,0)},W={th:0,el:.1,r:16,t:new T.Vector3(0,4.6,0)};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-let mode='3D',selm=null,q=null,score=0,tot=0;
+let mode='3D',selm=null;
 let cameraHome={th:0,el:.1,r:baseR(),t:new T.Vector3(0,4.6,0)};
 function homeRadius(){return currentSex==='female'?(C.aspect<.8?10:6.8):currentSex==='male'?(C.aspect<.8?7:4.6):currentSex==='pregnancy'?(C.aspect<.8?8:5.4):baseR()}
-function resize(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.near=.05;C.updateProjectionMatrix();if(!selm){cameraHome.r=homeRadius();W.r=cameraHome.r}}
+function resize(){const atHome=!selm&&Math.abs(W.r-cameraHome.r)<.01&&W.t.distanceTo(cameraHome.t)<.01;R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.near=.05;C.updateProjectionMatrix();cameraHome.r=homeRadius();if(atHome)W.r=cameraHome.r}
 addEventListener('resize',resize);resize();V.r=W.r;
 function paint(){pick.forEach(m=>{const o=m.userData.op||((isB(m)&&L.organs)?.4:/lung/.test(m.userData.name)?.86:1);
  m.material.opacity=selm&&m!==selm?Math.min(o,.22):o;m.material.emissive.setHex(m===selm?0x6bc8c2:0);m.material.depthWrite=m.material.opacity>.9})}
@@ -517,20 +517,20 @@ function view(v){if(v=='reset'){clr();return}
  const th={front:0,side:Math.PI/2,back:Math.PI}[v];
  if(v=='top'){W.el=1.45}else{W.th=V.th+wrap(th-V.th);W.el=.1}}
 function ban(msg){const b=$('#ban');b.style.display=msg?'block':'none';b.textContent=msg||''}
-function nextQ(){const pool=[...new Set(pick.filter(m=>m.parent.visible||G.bones.children.includes(m)&&L.bones||RGhas(m)).map(m=>m.userData.name))];
- clr();q=pool[Math.floor(Math.random()*pool.length)];ban('Dhundo: '+q+'  |  Score '+score+'/'+tot)}
-function RGhas(m){return false}
-function setMode(m){mode=m;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==m));q=null;
- if(m=='4D'){L.bones=true;L.organs=true;L.vessels=true;L.skin=false}if(m=='5D'){L.organs=false;L.vessels=false;L.skin=false;L.muscles=false;L.bones=true;score=0;tot=0}
- applyL();clr();ban(m=='4D'&&CAP?LIVE:'');if(m=='5D')nextQ()}
+const bonesViewLayers={};
+function setMode(m){const previousMode=mode;if(m=='5D'&&previousMode!='5D')Object.assign(bonesViewLayers,L);
+ if(m!='5D'&&previousMode=='5D')Object.assign(L,bonesViewLayers);
+ mode=m;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==m));
+ if(m=='4D'){L.bones=true;L.organs=true;L.vessels=true;L.skin=false}if(m=='5D'){L.bones=true;L.organs=false;L.vessels=false;L.nerves=false;L.skin=false;L.muscles=false}
+ applyL();clr();ban(m=='4D'&&CAP?LIVE:'')}
 /* ---- INPUT ---- */
 const RC=new T.Raycaster();
 function tap(e){const r=el.getBoundingClientRect();
  RC.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),C);
  const h=RC.intersectObjects(pick.filter(m=>{let o=m,ok=true;while(o){if(!o.visible)ok=false;o=o.parent}return ok}));
- if(!h.length){if(selm&&mode!='5D')clr();return}
+ if(!h.length){if(selm)clr();return}
  const m=(h.find(x=>/^Gallbladder/.test(x.object.userData.name))||h[0]).object;
- if(mode=='5D'&&q){tot++;const ok=m.userData.name==q;if(ok)score++;sel(m);ban((ok?'Sahi! ':'Galat, ye '+m.userData.name+' hai. ')+'Score '+score+'/'+tot);q=null;setTimeout(()=>mode=='5D'&&nextQ(),1700);return}if((m===selm||!CAP||mode=='4D')&&mode!='5D'){if(m.parent===G.vessels)openMV(m.userData.name,/vein|vena|jugular|saphenous/i.test(m.userData.name)?'v':'a');else openDV(m,mode=='4D');return}
+ if(m===selm||!CAP||mode=='4D'){if(m.parent===G.vessels)openMV(m.userData.name,/vein|vena|jugular|saphenous/i.test(m.userData.name)?'v':'a');else openDV(m,mode=='4D');return}
  sel(m)}
 /* ---- UI ---- */
 $('#md').onclick=e=>e.target.dataset.m&&setMode(e.target.dataset.m);
@@ -544,9 +544,9 @@ $('#pan-toggle').onclick=event=>{panEnabled=!panEnabled;event.currentTarget.setA
 const layersToggle=$('#layers-toggle'),layersPanel=$('#layers-panel');
 layersToggle.onclick=()=>{const open=layersPanel.hidden;layersPanel.hidden=!open;layersToggle.setAttribute('aria-expanded',String(open))};
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){layersPanel.hidden=true;layersToggle.setAttribute('aria-expanded','false')}});
-const GR=[['Cranium (khopdi)',8,'Frontal, Parietal x2, Temporal x2, Occipital, Sphenoid, Ethmoid'],['Face (chehra)',14,'Maxilla x2, Zygomatic x2, Nasal x2, Lacrimal x2, Palatine x2, Inf. nasal concha x2, Vomer, Mandible'],['Ear ossicles',6,'Malleus x2, Incus x2, Stapes x2'],['Hyoid',1,'U-shaped, no articulation'],['Cervical vertebrae',7,'C1 Atlas, C2 Axis, C7 Vertebra prominens'],['Thoracic vertebrae',12,'Costal facets for ribs'],['Lumbar vertebrae',5,'Largest bodies'],['Sacrum',1,'5 fused vertebrae'],['Coccyx',1,'3-5 fused vertebrae'],['Sternum',1,'Manubrium, Body, Xiphoid'],['Ribs',24,'True 1-7 (14), False 8-10 (6), Floating 11-12 (4)'],['Upper limbs',64,'Har side 32: Clavicle, Scapula, Humerus, Radius, Ulna, 8 Carpals, 5 Metacarpals, 14 Phalanges'],['Lower limbs',62,'Har side 31: Hip bone, Femur, Patella, Tibia, Fibula, 7 Tarsals, 5 Metatarsals, 14 Phalanges']];
+const GR=[['Cranium',8,'Frontal, Parietal x2, Temporal x2, Occipital, Sphenoid, Ethmoid'],['Facial bones',14,'Maxilla x2, Zygomatic x2, Nasal x2, Lacrimal x2, Palatine x2, Inferior nasal concha x2, Vomer, Mandible'],['Ear ossicles',6,'Malleus x2, Incus x2, Stapes x2'],['Hyoid',1,'U-shaped, no articulation'],['Cervical vertebrae',7,'C1 Atlas, C2 Axis, C7 Vertebra prominens'],['Thoracic vertebrae',12,'Costal facets for ribs'],['Lumbar vertebrae',5,'Largest bodies'],['Sacrum',1,'5 fused vertebrae'],['Coccyx',1,'3-5 fused vertebrae'],['Sternum',1,'Manubrium, Body, Xiphoid'],['Ribs',24,'True 1-7 (14), False 8-10 (6), Floating 11-12 (4)'],['Upper limbs',64,'32 per side: Clavicle, Scapula, Humerus, Radius, Ulna, 8 Carpals, 5 Metacarpals, 14 Phalanges'],['Lower limbs',62,'31 per side: Hip bone, Femur, Patella, Tibia, Fibula, 7 Tarsals, 5 Metatarsals, 14 Phalanges']];
 let done={};try{done=JSON.parse(localStorage.getItem('a206')||'{}')}catch(e){}
-function rl(){let n=0;$('#lb').innerHTML=GR.map((g,i)=>{if(done[i])n+=g[1];return `<label class="row"><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span><b>${g[0]}</b><i>${g[1]}</i><br><small>${g[2]}</small></span></label>`}).join('');$('#cnt').textContent=n+'/206 yaad'}
+function rl(){let n=0;$('#lb').innerHTML=GR.map((g,i)=>{if(done[i])n+=g[1];return `<label class="row"><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span><b>${g[0]}</b><i>${g[1]}</i><br><small>${g[2]}</small></span></label>`}).join('');$('#cnt').textContent=n+'/206 reviewed'}
 $('#lb').onchange=e=>{done[e.target.dataset.i]=e.target.checked;try{localStorage.setItem('a206',JSON.stringify(done))}catch(x){}rl()};
 $('#lst').onclick=()=>{rl();$('#ls').classList.add('open')};$('#lx').onclick=()=>$('#ls').classList.remove('open');
 /* ---- ORGAN DETAIL VIEW ---- */
@@ -590,7 +590,7 @@ const heart=()=>{kind='h';const BL=0x4f7fe0,RD=0xe8504a,V4=(t,...a)=>{valve(...a
  fw([[-.8,-1.1,-.05],[-.78,0,0],[-.65,.35,.05],[-.6,.5,.05],[-.42,.12,.1],[-.25,-.3,.2],[-.12,.1,.45],[-.05,.6,.45],[.05,1,.35],[.5,1.2,.2],[.95,1.15,.1]],0x6fa0ff);
  fw([[-1,.9,-.4],[-.4,.8,-.35],[.2,.65,-.25],[.15,.15,-.12],[.38,-.3,0],[.28,.3,.08],[.2,1,.05],[.4,1.5,-.05],[.75,1.3,-.2],[.8,.5,-.3]],0xff6a5a);
  fw([[1.1,.9,-.4],[.7,.8,-.35],[.4,.65,-.25],[.15,.15,-.12],[.38,-.3,0],[.28,.3,.08],[.2,1,.05],[.4,1.5,-.05],[.75,1.3,-.2],[.8,.5,-.3]],0xff6a5a);
- if(live)[['SVC se aaya: O2-kam',[-.65,1.65,0],'#6fa0ff'],['IVC se aaya: O2-kam',[-.8,-1.2,-.05],'#6fa0ff'],['Pulmonary artery: phephdon ko, O2-kam',[-.1,1.4,.3],'#6fa0ff'],['Pulmonary veins: phephdon se, O2-zyada',[-1.05,1,-.4],'#ff6a5a'],['Aorta: poore sharir ko, O2-zyada',[.85,.5,-.3],'#ff6a5a']].forEach(a=>{const e=document.createElement('div');e.className='tg';e.textContent=a[0];e.style.borderLeft='4px solid '+a[2];DV.appendChild(e);tgs.push({e,p:V3(a[1])})})};
+ if(live)[['Superior vena cava: low-oxygen blood enters',[-.65,1.65,0],'#6fa0ff'],['Inferior vena cava: low-oxygen blood enters',[-.8,-1.2,-.05],'#6fa0ff'],['Pulmonary artery: carries blood to the lungs',[-.1,1.4,.3],'#6fa0ff'],['Pulmonary veins: return oxygenated blood from the lungs',[-1.05,1,-.4],'#ff6a5a'],['Aorta: carries oxygenated blood to the body',[.85,.5,-.3],'#ff6a5a']].forEach(a=>{const e=document.createElement('div');e.className='tg';e.textContent=a[0];e.style.borderLeft='4px solid '+a[2];DV.appendChild(e);tgs.push({e,p:V3(a[1])})})};
 window.openMV=(name,k)=>{init();reset();ret=null;live=false;curV=()=>window.openMV(name,k);const art=k=='a',R4=art?[1,.85,.62,.5]:[.9,.8,.7,.62],lay=(r,col,op,P)=>{const m=add(new T.CylinderGeometry(r,r,4,36,1,true),col,0,0,0,{op},P);m.material.clippingPlanes=[clip]};
  lay(R4[0],0xd9a77c,.55,vp2('Tunica externa (adventitia)','Outer connective tissue with collagen; anchors the vessel, carries tiny vessels (vasa vasorum) and nerves.'));
  lay(R4[1],art?0xc4505a:0xb66a78,.6,vp2('Tunica media',art?'Thick smooth muscle + elastic fibres. Constricts or dilates to control blood pressure; elastic recoil keeps flow going between beats.':'Thin smooth muscle layer; veins are low pressure so their walls are thin and floppy.'));
@@ -602,7 +602,7 @@ window.openMV=(name,k)=>{init();reset();ret=null;live=false;curV=()=>window.open
  mc(vp2('Red blood cells (RBC, ~45%)','Biconcave discs without a nucleus; hemoglobin carries O2 (and some CO2). Live ~120 days; made in red bone marrow. 4.5-6 million per microlitre.'),new T.LatheGeometry([[0,.04],[.07,.065],[.14,.05],[.17,0],[.14,-.05],[.07,-.065],[0,-.04]].map(a=>new T.Vector2(a[0],a[1])),14),art?0xe0302f:0x8e1f33,26,.85);
  mc(vp2('White blood cells (WBC)','Leukocytes (4-11 thousand per microlitre): neutrophils, lymphocytes, monocytes. Defend against germs; can squeeze out through the wall (diapedesis).'),new T.SphereGeometry(.16,16,12),0xeef0ff,4,.9);
  mc(vp2('Platelets','Small cell fragments (150-400 thousand per microlitre); stick together with fibrin to plug a cut and form a clot.'),new T.CylinderGeometry(.06,.06,.02,8),0xf2cf5a,16,.9);
- $('#dtt').innerHTML=name+' (micro view)<small>'+(art?'Artery: moti wall, high pressure, pulse':'Vein: patli wall, low pressure, valves')+' | parts par tap karein</small>';
+ $('#dtt').innerHTML=name+' (micro view)<small>'+(art?'Artery: thick wall, high pressure, pulse':'Vein: thin wall, low pressure, valves')+' | Select a part to inspect it</small>';
  $('#dl').innerHTML=parts.filter(p=>p.chip).map(p=>'<button data-i="'+parts.indexOf(p)+'">'+p.n+'</button>').join('');$('#dn').hidden=true;
  tg.set(0,0,0);tth=th=.3;tel=el=.2;r=tr=innerWidth/innerHeight<.8?9:6;R2.setSize(innerWidth,innerHeight);C2.aspect=innerWidth/innerHeight;C2.updateProjectionMatrix();DV.classList.add('open');if(!isOpen){isOpen=true;requestAnimationFrame(loop)}};
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.nolab .tg,.nolab #dh small{display:none}'}));
@@ -624,14 +624,14 @@ const lungs=()=>{kind='l';const BL=0x4f7fe0,RD=0xe8504a,PK=0xe8a3b0,
  ends.forEach(e=>{for(let k=0;k<2;k++)add(new T.SphereGeometry(.07,10,8),0xf4a0a8,e[0]+(sd()-.5)*.1,e[1]-.05-sd()*.06,e[2]+(sd()-.5)*.1,{op:.9},AL)});
  const dp=add(new T.SphereGeometry(1,32,12,0,6.283,0,1.57),0xb5524a,0,-1.25,.1,{s:[1.5,.35,.7],op:.7},part('Diaphragm','Dome of skeletal muscle (phrenic nerve C3-C5); contracts and flattens on inspiration to enlarge the chest.',1));cm.push({m:dp,k:'d',s:dp.scale.clone(),y0:-1.25});
  fw([[0,1.8,0],[0,.55,0],[-.2,.4,0],[-.45,.2,0],[-.7,-.15,0],[-.85,-.6,0]],0xbfe3ff);fw([[0,1.8,0],[0,.55,0],[.25,.4,0],[.55,.15,0],[.75,-.2,0],[.85,-.6,0]],0xbfe3ff);
- if(live)[['Trachea: hawa andar-bahar',[0,1.9,0]],['Right lung: 3 lobes',[-1.35,1.2,0]],['Left lung: 2 lobes',[1.3,1.2,0]],['Bronchial tree: hawa alveoli tak',[0,-.2,.5]],['Diaphragm',[0,-1.5,.3]]].forEach(a=>{const e=document.createElement('div');e.className='tg';e.textContent=a[0];e.style.borderLeft='4px solid #bfe3ff';DV.appendChild(e);tgs.push({e,p:V3(a[1])})})};
+ if(live)[['Trachea: air flows in and out',[0,1.9,0]],['Right lung: 3 lobes',[-1.35,1.2,0]],['Left lung: 2 lobes',[1.3,1.2,0]],['Bronchial tree: carries air to the alveoli',[0,-.2,.5]],['Diaphragm',[0,-1.5,.3]]].forEach(a=>{const e=document.createElement('div');e.className='tg';e.textContent=a[0];e.style.borderLeft='4px solid #bfe3ff';DV.appendChild(e);tgs.push({e,p:V3(a[1])})})};
 window.openAV=()=>{init();reset();ret=null;live=false;kind='x';
  const al=add(new T.SphereGeometry(1.1,40,30),0xf3b0b8,0,0,0,{op:.35},part('Alveolus (air sac)','Thin-walled sac (~300 million in the lungs, ~70 m2 surface). Type I cells form the thin exchange surface; Type II cells make surfactant (lowers surface tension); macrophages clear dust.',1));al.material.clippingPlanes=[clip];
  const CP=part('Capillary network (blood-air barrier)','Barrier only ~0.5 micrometre thick: alveolar cell + basement membrane + capillary endothelium. Blood turns from dark (O2-poor) to bright red (O2-rich) here.',1);
  [[0,0,0],[1,.6,0],[-1,0,.9]].forEach(a=>{const e=new T.Euler(...a),pts=[...Array(25)].map((_,i)=>{const t=i/24*6.283,v=new T.Vector3(1.22*Math.cos(t),1.22*Math.sin(t),0).applyEuler(e);return[v.x,v.y,v.z]});tube(pts,.07,0xb04a58,CP,.6);fw(pts,0x3d63c8)});
  const mg=(n,i,col,out)=>{const P=part(n,i,1);for(let k=0;k<14;k++){const d=new T.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.2).normalize();gs.push({m:add(new T.SphereGeometry(.05,8,6),col,0,0,0,{op:1},P),d,out,u:Math.random()})}};
  mg('Oxygen (O2)','Diffuses from alveolar air into the blood (high to low partial pressure) and binds hemoglobin in RBCs.',0x9fe0ff,1);mg('Carbon dioxide (CO2)','Diffuses from the blood into the alveolus and is breathed out.',0x9a9a9a,0);
- $('#dtt').innerHTML='Alveolus: gas exchange<small>Blue kan = O2-kam, Red kan = O2-zyada | O2 andar, CO2 bahar</small>';
+ $('#dtt').innerHTML='Alveolus: gas exchange<small>Blue = low oxygen, red = oxygen-rich | Oxygen enters, carbon dioxide leaves</small>';
  $('#dl').innerHTML='<button id="fb" class="on">Blood flow</button>'+parts.filter(p=>p.chip).map(p=>'<button data-i="'+parts.indexOf(p)+'">'+p.n+'</button>').join('');$('#dn').hidden=true;
  tg.set(0,0,0);tth=th=.3;tel=el=.2;r=tr=innerWidth/innerHeight<.8?7:4.5;R2.setSize(innerWidth,innerHeight);C2.aspect=innerWidth/innerHeight;C2.updateProjectionMatrix();DV.classList.add('open');if(!isOpen){isOpen=true;requestAnimationFrame(loop)}};
 const kidney=()=>{kind='k';const BL=0x4f7fe0,RD=0xe8504a,bn2=(x,y)=>x>0?x*(1-.8*Math.exp(-y*y/.12)):x,q=new T.Vector3();
@@ -647,7 +647,7 @@ const kidney=()=>{kind='k';const BL=0x4f7fe0,RD=0xe8504a,bn2=(x,y)=>x>0?x*(1-.8*
  tube([[1.7,-.15,.1],[1,-.12,.08],[.3,-.08,.05]],.1,BL,part('Renal vein','Carries filtered blood to the inferior vena cava; left renal vein is longer.',1,'v'));
  add(new T.SphereGeometry(.22,16,12),0xe6c15a,.15,1.65,0,{s:[1.4,.6,.8],op:.95},part('Suprarenal (adrenal) gland','Sits on top of the kidney: cortex makes cortisol + aldosterone, medulla makes adrenaline.',1));
  fw([[1.7,.15,.1],[.3,.08,.05],[0,.55,.04],[-.5,.5,.04],[-.7,0,.04],[-.4,-.5,.04],[.3,-.1,.05],[1.7,-.15,.1]],0xff6a5a);fw([[-.2,.45,.05],[.1,.3,.05],[.32,0,.05],[.7,-.4,.02],[.8,-1.6,.02]],0xf2d65a);
- if(live)[['Renal artery: blood andar',[1.75,.35,.1]],['Renal vein: saaf blood bahar',[1.75,-.4,.1]],['Cortex: filtration',[-.6,.9,0]],['Medulla: urine concentrate',[-.2,-.55,0]],['Ureter: urine bladder ki taraf',[.85,-1.7,0]]].forEach(a=>{const e=document.createElement('div');e.className='tg';e.textContent=a[0];e.style.borderLeft='4px solid #f2d65a';DV.appendChild(e);tgs.push({e,p:V3(a[1])})})};
+ if(live)[['Renal artery: blood enters',[1.75,.35,.1]],['Renal vein: filtered blood leaves',[1.75,-.4,.1]],['Cortex: filtration',[-.6,.9,0]],['Medulla: urine concentration',[-.2,-.55,0]],['Ureter: carries urine to the bladder',[.85,-1.7,0]]].forEach(a=>{const e=document.createElement('div');e.className='tg';e.textContent=a[0];e.style.borderLeft='4px solid #f2d65a';DV.appendChild(e);tgs.push({e,p:V3(a[1])})})};
 window.openNP=()=>{init();reset();ret=null;live=false;kind='n';const RD=0xc0252d,sl=(y,h,c)=>{const m=new T.Mesh(new T.PlaneGeometry(3.6,h),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.22}));m.position.set(-.8,y,-.4);G2.add(m)};sl(1.2,1.8,0xc86a5a);sl(-.85,2.3,0x8e2f3a);
  const P1=part('Glomerulus + Bowman capsule','Ball of capillaries inside a cup. High pressure forces water, glucose, salts, urea and amino acids out of the blood (ultrafiltration, ~125 mL/min). Blood cells and large proteins stay behind.',1);
  add(new T.TorusKnotGeometry(.16,.045,80,8,2,3),RD,-1.3,1.5,0,{op:1},P1);add(new T.SphereGeometry(.34,20,16),0xffe8a0,-1.3,1.5,0,{op:.3},P1);
@@ -660,7 +660,7 @@ window.openNP=()=>{init();reset();ret=null;live=false;kind='n';const RD=0xc0252d
  fw([[-1.9,2,0],[-1.6,1.8,0],[-1.3,1.5,0],[-1.15,1.45,0],[-.95,1.8,0],[-.75,1.75,0],[-.55,1.3,.05],[-.9,.9,.05],[-.6,.5,.05],[-.3,.3,.05]],0xff6a5a);
  fw([[-1.3,1.4,0],[-1.3,1.2,0],[-1,1.05,0],[-1.2,.6,0],[-1.05,.4,0],[-1.05,-1.2,0],[-.9,-1.45,0],[-.75,-1.2,0],[-.75,.4,0],[-.5,.6,0],[-.1,.6,0],[.1,.5,0],[.1,-1.2,0],[.12,-1.9,0]],0xf2d65a);
  [['Cortex',[-.8,2.2,0]],['Medulla',[-.8,-2.1,0]],['Urine > papilla > calyx',[.1,-2.2,0]]].forEach(a=>{const e=document.createElement('div');e.className='tg';e.textContent=a[0];e.style.borderLeft='4px solid #f2d65a';DV.appendChild(e);tgs.push({e,p:V3(a[1])})});
- $('#dtt').innerHTML='Nephron: kidney ki unit<small>Filtration > reabsorption > secretion | parts par tap karein</small>';
+ $('#dtt').innerHTML='Nephron: functional unit of the kidney<small>Filtration > reabsorption > secretion | Select a part to inspect it</small>';
  $('#dl').innerHTML='<button id="fb" class="on">Flow</button><button id="lb2" class="on">Labels</button>'+parts.filter(p=>p.chip).map(p=>'<button data-i="'+parts.indexOf(p)+'">'+p.n+'</button>').join('');$('#dn').hidden=true;
  tg.set(-.7,0,0);tth=th=.15;tel=el=.1;r=tr=innerWidth/innerHeight<.8?10:6.5;R2.setSize(innerWidth,innerHeight);C2.aspect=innerWidth/innerHeight;C2.updateProjectionMatrix();DV.classList.add('open');if(!isOpen){isOpen=true;requestAnimationFrame(loop)}};
 const liver=()=>{kind='r';const f=(x,y,z)=>{const t=Math.min(1,Math.max(0,(x+.2)/1.2));return[x*1.6,y*.8*(1-.55*t),z*.9*(1-.35*t)]},q=new T.Vector3();
@@ -677,7 +677,7 @@ const liver=()=>{kind='r';const f=(x,y,z)=>{const t=Math.min(1,Math.max(0,(x+.2)
  tube([[0,.7,0],[0,1.4,0]],.13,0x3d63c8,vp('Inferior vena cava','Receives the hepatic veins and carries blood to the right atrium.','v'),1);
  const GB=part('Gallbladder','Pear-shaped sac (30-50 mL) that stores and concentrates bile; CCK from the duodenum makes it contract after fatty meals. Gallstones form here.',1);add(new T.SphereGeometry(.16,16,12),0x4f8f3a,-.6,-.82,.15,{s:[.8,1.5,.8],op:.95},GB);tube([[-.55,-.7,.12],[-.3,-.5,.08],[-.1,-.4,.05]],.025,0x4f8f3a,GB,1);
  fw([[0,-.95,.1],[-.1,-.35,.05],[-.5,-.15,.03],[-.9,0,0],[-.7,.3,.01],[-.4,.5,.02],[0,.75,.04],[0,1.4,0]],0x8a7bff);fw([[0,-.95,.1],[-.1,-.35,.05],[.3,-.2,.03],[.8,.05,0],[.6,.3,.01],[.3,.5,.02],[0,.75,.04],[0,1.4,0]],0x8a7bff);fw([[-.9,0,-.06],[-.5,-.15,-.06],[-.1,-.35,-.06],[0,-.8,-.06]],0x6fd08a);
- if(live)[['Portal vein: gut ka blood andar',[.25,-1,.1]],['Hepatic artery: O2-rich blood',[-1.2,.2,.1]],['Hepatic veins > IVC: saaf blood bahar',[.9,.7,0]],['Bile duct: bile duodenum ko',[.6,-.6,-.06]],['Gallbladder: bile store',[-.8,-1.1,.15]]].forEach(a=>{const e=document.createElement('div');e.className='tg';e.textContent=a[0];e.style.borderLeft='4px solid #6fd08a';DV.appendChild(e);tgs.push({e,p:V3(a[1])})})};
+ if(live)[['Portal vein: nutrient-rich blood enters from the gut',[.25,-1,.1]],['Hepatic artery: oxygen-rich blood',[-1.2,.2,.1]],['Hepatic veins > IVC: blood leaves the liver',[.9,.7,0]],['Bile duct: carries bile to the duodenum',[.6,-.6,-.06]],['Gallbladder: stores bile',[-.8,-1.1,.15]]].forEach(a=>{const e=document.createElement('div');e.className='tg';e.textContent=a[0];e.style.borderLeft='4px solid #6fd08a';DV.appendChild(e);tgs.push({e,p:V3(a[1])})})};
 window.openLB=()=>{init();reset();ret=null;live=false;kind='b';const R0=1.55,pol=(a,r,y)=>[r*Math.cos(a),y,r*Math.sin(a)];
  const hx=new T.Mesh(new T.CylinderGeometry(R0,R0,1.1,6,1,true),new T.MeshBasicMaterial({color:0xd98f7d,transparent:true,opacity:.12,side:T.DoubleSide}));hx.rotation.y=Math.PI/2;G2.add(hx);
  tube([[0,-.65,0],[0,.65,0]],.12,0x2a3fa0,part('Central vein','Collects blood from all the sinusoids and leaves the lobule; many central veins join to form the hepatic veins.',1,'v'),.9);
@@ -686,7 +686,7 @@ window.openLB=()=>{init();reset();ret=null;live=false;kind='b';const R0=1.55,pol
  for(let k=0;k<12;k++){const a=k*.5236;[-.28,.28].forEach(y=>tube([pol(a,R0-.15,y),pol(a,.15,y)],.035,0xb0455a,SN,.8));tube([pol(a+.26,1.35,0),pol(a+.26,.2,0)],.09,0xd98f7d,HC,.5)}
  for(let k=0;k<6;k++){const a=k*1.0472+.26;tube([pol(a,.25,.08),pol(a,1.35,.08)],.012,0x6fd08a,BC,1);fw([pol(k*1.0472,R0,0),pol(k*1.0472,.7,.05),[0,0,0],[0,.7,0]],0xc0455a);fw([pol(a,.25,.08),pol(a,.8,.08),pol(a,R0-.1,0)],0x6fd08a)}
  for(let k=0;k<8;k++){const a=k*.8+.1,r2=.4+(k%3)*.3;add(new T.SphereGeometry(.06,10,8),0xf0c040,r2*Math.cos(a),k%2?.28:-.28,r2*Math.sin(a),{op:1},KC)}
- $('#dtt').innerHTML='Hepatic lobule: liver ki unit<small>Blood: corners se central vein | Bile: ulta (peela-hara)</small>';
+ $('#dtt').innerHTML='Hepatic lobule: functional unit of the liver<small>Blood flows from the corners to the central vein; bile flows in the opposite direction</small>';
  $('#dl').innerHTML='<button id="fb" class="on">Flow</button>'+parts.filter(p=>p.chip).map(p=>'<button data-i="'+parts.indexOf(p)+'">'+p.n+'</button>').join('');$('#dn').hidden=true;
  tg.set(0,0,0);tth=th=.4;tel=el=.7;r=tr=innerWidth/innerHeight<.8?8:5.5;R2.setSize(innerWidth,innerHeight);C2.aspect=innerWidth/innerHeight;C2.updateProjectionMatrix();DV.classList.add('open');if(!isOpen){isOpen=true;requestAnimationFrame(loop)}};
 const lab=(arr,col)=>arr.forEach(a=>{const e=document.createElement('div');e.className='tg';e.textContent=a[0];e.style.borderLeft='4px solid '+col;DV.appendChild(e);tgs.push({e,p:V3(a[1])})});
@@ -709,7 +709,7 @@ const stomach=()=>{kind='s';const PK=0xe39a88,path=[[-.5,1.25,0],[-.4,.65,0],[-.
  const PS=parts[parts.length-1];PS.m[0].position.set(1.43,-.5,0);PS.m[0].rotation.set(0,1.57,-.5);PS.m[0].rotation.set(0,1.1,0);
  tube([[1.4,-.5,0],[1.85,-.4,0],[2.2,-.55,0],[2.35,-1,0]],.1,0xe3a583,part('Duodenum (start)','First 25 cm of small intestine (C-shaped): receives chyme, bile and pancreatic juice; alkaline Brunner glands neutralise acid.',1),.9);
  fw([[-.65,2.3,0],[-.5,1.3,0],[-.4,.65,0],[-.1,-.05,0],[.3,-.6,0],[.9,-.75,0],[1.4,-.5,0],[1.85,-.4,0],[2.2,-.55,0],[2.35,-1,0]],0xf2c35a);
- if(live)lab([['Esophagus: khana andar',[-.65,2.45,0]],['Fundus',[-.9,1.35,0]],['Body: HCl + pepsin',[-.1,.55,0]],['Antrum: peesna',[.9,-1.1,0]],['Pylorus > duodenum',[1.8,-.1,0]]],'#f2c35a')};
+ if(live)lab([['Esophagus: food enters',[-.65,2.45,0]],['Fundus',[-.9,1.35,0]],['Body: HCl + pepsin',[-.1,.55,0]],['Antrum: mechanical mixing',[.9,-1.1,0]],['Pylorus > duodenum',[1.8,-.1,0]]],'#f2c35a')};
 const sint=()=>{kind='i';const path=[[-2.2,0,0],[0,0,0],[2.2,0,0]],q=new T.Quaternion(),up=new T.Vector3(0,1,0);let z=5;const rd=()=>(z=(z*16807)%2147483647)/2147483647;
  shell=swp(path,()=>1,0xe39a88,part('Serosa (visceral peritoneum)','Outer smooth, moist layer (mesothelium) that lets loops of gut slide over each other; continuous with the mesentery that carries vessels and nerves.',1),.4,1);shellM=shell.material;
  swp(path,()=>.93,0xc9776a,part('Muscularis externa','Outer longitudinal + inner circular smooth muscle with the myenteric (Auerbach) plexus between: peristalsis moves chyme along, segmentation mixes it. Vagus stimulates; sympathetic inhibits.',1),.55,1);
@@ -721,7 +721,7 @@ const sint=()=>{kind='i';const path=[[-2.2,0,0],[0,0,0],[2.2,0,0]],q=new T.Quate
   const v=add(new T.ConeGeometry(.04,L,6),0xf6b7aa,x,cy,cz,{op:.95},VL);v.quaternion.copy(q);
   if(k%2==0){const c=add(new T.CylinderGeometry(.01,.01,L*.9,5),0xe0302f,x+.018,cy,cz,{op:1},CP);c.quaternion.copy(q);const l=add(new T.CylinderGeometry(.012,.012,L*.8,5),0xf5e060,x,cy,cz,{op:1},LC);l.quaternion.copy(q)}}
  fw([[-2.2,0,0],[0,0,0],[2.2,0,0]],0xf2c35a);
- if(live)lab([['Chyme: andar se aata hua',[-2.3,.3,0]],['Villi: absorption',[0,.25,-.5]],['Plicae circulares',[-1.2,.9,0]],['Muscularis: peristalsis',[1.3,1.1,0]],['Serosa (bahari parat)',[1.7,-1.15,0]]],'#f2c35a')};
+ if(live)lab([['Chyme: incoming contents',[-2.3,.3,0]],['Villi: absorption',[0,.25,-.5]],['Plicae circulares',[-1.2,.9,0]],['Muscularis: peristalsis',[1.3,1.1,0]],['Serosa (outer layer)',[1.7,-1.15,0]]],'#f2c35a')};
 const colon=()=>{kind='o';const CL=0xc98a6b,hs=(r,f)=>u=>r*(1+.14*Math.sin(u*f*6.2832))*envl(u),sg=(n,i,pts,r,f,col)=>swp(pts,hs(r,f),col||CL,part(n,i,1),.85,0);
  sg('Ascending colon','Retroperitoneal, ~15 cm, runs up the right side to the hepatic flexure (under the liver). Sacculations (haustra) are formed by 3 bands of longitudinal muscle (taeniae coli); fat tags = epiploic appendages. Absorbs water + electrolytes.',[[-1.3,-1.2,0],[-1.35,0,0],[-1.3,1.2,0]],.22,5);
  sg('Transverse colon','Intraperitoneal on a mesocolon (mobile), ~45 cm; hangs lowest of the colon when full. Greater omentum hangs from it.',[[-1.3,1.2,0],[-.65,1.5,0],[.65,1.4,0],[1.3,1.2,0]],.2,6);
@@ -796,7 +796,7 @@ const spleen=()=>{kind='sp';shell=sp3(pp('Spleen (capsule)','Largest lymphoid or
  tube([[-2.1,-.25,.05],[-1.4,-.3,.05],[-.8,-.25,.03]],.05,0x2f6fe0,pp('Splenic vein','Drains the spleen; joins the superior mesenteric vein behind the pancreas to form the portal vein (so splenic blood passes through the liver).'),1);
  const RB=pp('Red blood cell filtration','Aged RBCs (~120 days) are stiffer and cannot pass the narrow splenic slits; red-pulp macrophages remove them.');for(let k=0;k<14;k++)dot(RB,-.5+k*.1,Math.sin(k*1.7)*.4,.15,0xe0302f,.03);
  fw([[-2.1,.1,0],[-.8,-.15,0],[-.2,.25,0],[.2,.3,0],[.55,.05,0],[.2,-.2,0],[-.8,-.25,0],[-2.1,-.25,0]],0xff6a5a);
- if(live)lab([['Splenic artery: andar',[-2.1,.4,0]],['Splenic vein: bahar',[-2.1,-.6,0]],['White pulp: immunity',[.6,.6,0]],['Red pulp: RBC filter',[.5,-.8,0]],['Trabeculae',[-.4,.6,0]]],'#c78bd8')};
+ if(live)lab([['Splenic artery: incoming blood',[-2.1,.4,0]],['Splenic vein: outgoing blood',[-2.1,-.6,0]],['White pulp: immunity',[.6,.6,0]],['Red pulp: RBC filtration',[.5,-.8,0]],['Trabeculae',[-.4,.6,0]]],'#c78bd8')};
 const bladder=()=>{kind='bl';shell=cl(sp3(pp('Bladder wall (detrusor)','Three interlacing layers of smooth muscle (detrusor) under transitional epithelium; stretches to hold 400-600 mL (desire at ~200-300 mL). Parasympathetic (S2-S4, pelvic nerve) contracts detrusor; sympathetic relaxes it and tightens the internal sphincter; pudendal nerve (S2-S4) controls the external sphincter.'),1,0,0,0,0xe8a090,.5,[1,.9,.8]));shellM=shell.material;
  cl(sp3(pp('Mucosa + rugae','Transitional epithelium (urothelium) that flattens as the bladder fills; thick folds (rugae) when empty. Impermeable to urine. UTIs cause cystitis; urothelial carcinoma is the common bladder cancer.'),.9,0,0,0,0xf3b8b0,.7,[.9,.8,.7]));
  const TZ=pp('Trigone','Smooth triangle on the back wall between the two ureteric orifices and the internal urethral opening: no rugae, most sensitive to stretch/pain, common site of infection.'),g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.45,-.45,-.55,.45,-.45,-.55,0,-.85,-.2],3));g.computeVertexNormals();add(g,0x9fe0ff,0,0,0,{op:.95},TZ);
@@ -806,7 +806,7 @@ const bladder=()=>{kind='bl';shell=cl(sp3(pp('Bladder wall (detrusor)','Three in
  ring(pp('External urethral sphincter','Skeletal muscle around the urethra (voluntary, pudendal nerve): lets you hold urine until convenient. Micturition reflex: stretch > sacral cord > parasympathetic detrusor contraction + relaxation of both sphincters.'),.16,.04,0,-1.5,-.1,0xe8a040,[1.57,0,0]);
  const RG=pp('Rugae (folds)','Mucosal folds that unfold as the bladder fills.');[-.3,0,.3].forEach(x=>tube([[x,.6,-.6],[x*1.1,.1,-.7],[x,-.4,-.6]],.02,0xd9908a,RG,.9));
  fw([[-1.3,.6,-.5],[-.9,.1,-.55],[-.45,-.45,-.55],[0,-.85,-.2],[0,-1.3,-.1],[0,-2.2,0]],0xf2d65a);fw([[1.3,.6,-.5],[.9,.1,-.55],[.45,-.45,-.55],[0,-.85,-.2],[0,-2.2,0]],0xf2d65a);
- if(live)lab([['Ureter: urine andar',[-1.5,.8,-.5]],['Trigone',[0,-.5,-.5]],['Detrusor',[1.1,.4,0]],['Internal sphincter',[.7,-.95,-.2]],['External sphincter',[.7,-1.5,-.1]],['Urethra',[.4,-2.1,0]]],'#f2d65a')};
+ if(live)lab([['Ureter: urine enters',[-1.5,.8,-.5]],['Trigone',[0,-.5,-.5]],['Detrusor',[1.1,.4,0]],['Internal sphincter',[.7,-.95,-.2]],['External sphincter',[.7,-1.5,-.1]],['Urethra',[.4,-2.1,0]]],'#f2d65a')};
 const thyroid=()=>{kind='th';const TR=pp('Trachea + cricoid','Windpipe with C-shaped cartilage rings; the thyroid lies in front of the 2nd-4th rings. Cricoid (only complete ring) sits below the thyroid cartilage (Adam apple).');tube([[0,1.7,0],[0,-1.4,0]],.2,0xbfd8e8,TR,.55);for(let i=0;i<10;i++)ring(TR,.22,.02,0,1.35-i*.27,0,0xe8f2fa,[1.57,0,0]);
  shell=undefined;const TH=pp('Thyroid gland','Butterfly-shaped, ~20-25 g, at C5-T1: two lobes joined by the isthmus (over tracheal rings 2-3); moves up on swallowing. Makes T3/T4 (set metabolic rate; iodine needed, lack = goitre) and calcitonin. Hypothyroid = cold, slow, weight gain; hyperthyroid (Graves) = hot, fast, weight loss, exophthalmos. Regulated by TRH > TSH.');
  [-1,1].forEach(s=>add(new T.SphereGeometry(1,28,20),0xb5524a,s*.4,0,.1,{s:[.22,.62,.2],op:.9},TH));add(new T.SphereGeometry(1,16,12),0xb5524a,0,-.2,.25,{s:[.4,.1,.1],op:.9},TH);
@@ -828,7 +828,7 @@ const thymus=()=>{kind='ty';const co=(x,s)=>cl(add(new T.SphereGeometry(1,32,24)
  tube([[0,1.6,0],[0,-1.2,0]],.12,0xbfd8e8,pp('Trachea (context)','The thymus lies in the anterior superior mediastinum, in front of the great vessels and trachea, behind the sternum.'),.5);sp3(pp('Heart (context)','The thymus drapes over the upper heart and great vessels.'),.7,0,-.95,0,0x9a2a38,.35,[1.2,.7,.6]);
  fw([[-.5,.9,.1],[-.7,.4,.1],[-.5,.0,.1],[-.5,-.5,.1]],0x6fa0ff);fw([[.5,.9,.1],[.7,.4,.1],[.5,.0,.1],[.5,-.5,.1]],0x6fa0ff);
  sp3(pp('Thymus (overview)','Primary lymphoid organ: biggest in childhood (~30-40 g at puberty), then involutes and turns to fat. Thymic hormones (thymosin) support T cells. Absent/underdeveloped in DiGeorge syndrome; thymoma is linked to myasthenia gravis.'),.001,0,2,0,0xffffff,0);
- if(live)lab([['Cortex: T cells banti hain',[-1.05,.85,.1]],['Medulla: selection',[1.1,.4,.1]],['Hassall corpuscle',[.55,.55,.05]],['Trachea',[.4,1.6,0]]],'#d9b878')};
+ if(live)lab([['Cortex: T-cell maturation',[-1.05,.85,.1]],['Medulla: selection',[1.1,.4,.1]],['Hassall corpuscle',[.55,.55,.05]],['Trachea',[.4,1.6,0]]],'#d9b878')};
 const tongue=()=>{kind='to';const rf=u=>(.18+.28*Math.sin(Math.PI*Math.pow(u,.8)))*envl(u);
  shell=swp([[-1.3,.05,0],[-.5,.25,0],[.4,.2,0],[1,-.1,0],[1.25,-.6,0]],rf,0xe2ae98,pp('Tongue (muscular body)','Muscular organ: 4 intrinsic muscles (change shape) + 4 extrinsic (genioglossus, hyoglossus, styloglossus, palatoglossus: move it). All supplied by the hypoglossal nerve (XII) except palatoglossus (vagus). Divided by the V-shaped sulcus terminalis into oral 2/3 + pharyngeal 1/3. Roles: taste, chewing, swallowing, speech.'),.55,1);shellM=shell.material;shell.scale.z=.8;
  const GG=pp('Genioglossus (extrinsic muscle)','Fan-shaped, from the chin (mental spine) into the tongue: protrudes and depresses the tongue. Paralysis lets the tongue fall back (airway risk); on protrusion the tongue deviates TOWARDS the weak side.');for(let k=0;k<6;k++)tube([[-1.55,-.65,0],[-1.2,-.3+k*.04,0],[-.6+k*.35,.12+k*.02,0]],.025,0xa8312f,GG,1);
@@ -881,7 +881,7 @@ const upair=()=>{kind='ua';const air=0x9fe0ff;
  const TRC=pp('Trachea + rings','Continues below the cricoid; C-shaped rings, posterior trachealis muscle; ciliated mucociliary escalator moves mucus upward.');tube([[.72,-1.55,0],[.72,-2.6,0]],.2,0xbfd8e8,TRC,.5);for(let i=0;i<5;i++)ring(TRC,.21,.02,.72,-1.7-i*.2,0,0xe8f2fa,[1.57,0,0]);
  tube([[.8,-.95,-.32],[.82,-1.8,-.4],[.82,-2.7,-.4]],.1,0xd98f7d,pp('Oesophagus (behind)','Lies behind the trachea; upper oesophageal sphincter (cricopharyngeus) relaxes during swallowing.'),.8);
  fw([[-1.7,.5,0],[-1.2,.6,0],[-.5,.62,0],[.3,.75,0],[.5,.2,0],[.65,-.45,0],[.7,-1.15,0],[.72,-2.6,0]],air);
- if(live)lab([['Nostril > air andar',[-1.8,.9,0]],['Conchae',[-.8,1.0,0]],['Olfactory bulb: smell',[-.4,1.5,0]],['Soft palate + uvula',[.2,.0,0]],['Epiglottis',[1.15,-.5,0]],['Vocal cords',[1.2,-1.1,0]],['Trachea',[1.1,-2.1,0]]],'#9fe0ff')};
+ if(live)lab([['Nostril > incoming air',[-1.8,.9,0]],['Conchae',[-.8,1.0,0]],['Olfactory bulb: smell',[-.4,1.5,0]],['Soft palate + uvula',[.2,.0,0]],['Epiglottis',[1.15,-.5,0]],['Vocal cords',[1.2,-1.1,0]],['Trachea',[1.1,-2.1,0]]],'#9fe0ff')};
 const cord=()=>{kind='sc';const H=.5,sec=(a,l,col,n,i)=>add(new T.CylinderGeometry(1,1,H,24,1,false,a,l),col,0,0,0,{op:.8},n?pp(n,i):i);
  const WM=pp('White matter columns','Myelinated tracts in 3 columns per side: dorsal (fasciculus gracilis + cuneatus: fine touch, vibration, proprioception; ascend, cross in the medulla), lateral (corticospinal: voluntary movement, crosses in the medulla; spinothalamic: pain + temperature, crosses at the entry level; spinocerebellar) and ventral (vestibulospinal, ventral corticospinal).');
  shell=sec(-.8,1.6,0xf4efe6,null,WM);sec(.8,1.55,0xeae4d8,null,WM);sec(2.38,1.55,0xdcd6c8,null,WM);sec(3.96,1.55,0xeae4d8,null,WM);shellM=shell.material;
@@ -894,7 +894,7 @@ const cord=()=>{kind='sc';const H=.5,sec=(a,l,col,n,i)=>add(new T.CylinderGeomet
  const VT=pp('Vertebra (spinal canal)','Vertebral foramen formed by the body in front + pedicles + laminae behind; protects the cord. Cord ends at L1-L2 (conus medullaris); below it the cauda equina (horse tail) of lumbar + sacral roots. Slipped disc compresses roots; spinal stenosis narrows the canal.');add(new T.TorusGeometry(1.75,.22,10,36),0xe9e2cf,0,-.05,0,{op:.8,r:[1.5708,0,0]},VT);
  const RA=pp('Reflex arc (knee jerk)','Receptor (muscle spindle) > sensory neuron (dorsal root) > synapse in the spinal cord (monosynaptic stretch reflex; relaying interneuron for withdrawal reflexes) > motor neuron (ventral root) > effector muscle. Works without the brain, so it is fast (~50 ms).');
  fw([[1.9,0,-1.9],[1.05,0,-1.65],[.5,0,-1.2],[.3,0,-.5],[.35,0,.3],[.5,0,.55],[1.1,0,1.55],[1.9,0,2.2]],0xffe36a);
- if(live)lab([['Dorsal root: sensory andar',[1.2,.35,-1.9]],['Dorsal horn',[.6,.3,-.6]],['Ventral horn: motor',[-.6,.3,.5]],['Ventral root: motor bahar',[1.4,.35,1.7]],['Central canal',[0,.4,0]],['Meninges',[-1.5,.3,-1]]],'#ffe36a')};
+ if(live)lab([['Dorsal root: sensory input',[1.2,.35,-1.9]],['Dorsal horn',[.6,.3,-.6]],['Ventral horn: motor',[-.6,.3,.5]],['Ventral root: motor output',[1.4,.35,1.7]],['Central canal',[0,.4,0]],['Meninges',[-1.5,.3,-1]]],'#ffe36a')};
 const nerve=()=>{kind='nv';
  const SM=pp('Neuron: soma + nucleus','Cell body (soma) with nucleus, rough ER (Nissl bodies), mitochondria; integrates inputs. Neurons do not divide (mostly). ~86 billion in the brain. Dendrites receive; one axon sends.');sp3(SM,.3,-4,0,0,0xe8b4b8,.9);sp3(SM,.12,-4,0,0,0x7a3a5a,1);
  const DD=pp('Dendrites','Branching extensions with spines that receive synaptic input; a single cortical neuron can have ~10,000 synapses.');[[-.5,.7],[-.7,-.5],[-.3,-.9],[-.6,.3],[-.1,.9]].forEach((a,k)=>{tube([[-4-.2,0,0],[-4.6+a[0]*.5,a[1]*.4,0],[-5+a[0]*.5,a[1],0]],.018,0xe8b4b8,DD,1);tube([[-5+a[0]*.5,a[1],0],[-5.3+a[0]*.5,a[1]+.2*(k%2?1:-1),0]],.012,0xe8b4b8,DD,1)});
@@ -961,13 +961,13 @@ const layoutCallouts=()=>{if(!tgs.length)return;C2.updateMatrixWorld();const mar
   e.style.visibility=placed?'visible':'hidden';if(placed){e.style.left=placed.cx+'px';e.style.top=placed.cy+'px';occupied.push(placed.r)}
  })};
 const anim=(t,dt)=>{const s=t/1000,c=(s%1.6)/1.6;let a=0,vv=0,ph='';
- if(live&&kind=='h'){if(c<.45)ph='Diastole: ventricles bhar rahe hain, AV valves khule';else if(c<.6){a=Math.sin((c-.45)/.15*Math.PI);ph='Atrial systole: atria sikudte hain, blood ventricles mein'}else{vv=Math.sin((c-.6)/.4*Math.PI);ph='Ventricular systole: AV valves band, semilunar khule. RV se lungs, LV se aorta'}
+ if(live&&kind=='h'){if(c<.45)ph='Diastole: ventricles fill as the AV valves open';else if(c<.6){a=Math.sin((c-.45)/.15*Math.PI);ph='Atrial systole: atria contract and move blood into the ventricles'}else{vv=Math.sin((c-.6)/.4*Math.PI);ph='Ventricular systole: AV valves close and semilunar valves open; RV to lungs, LV to aorta'}
   if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
- if(live&&kind=='l'){ph=Math.sin(s*Math.PI/2)>0?'Inspiration: diaphragm neeche, hawa (O2) andar':'Expiration: diaphragm upar, CO2 wali hawa bahar';if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
- if(live&&kind=='r'){ph='Liver ek minute mein ~1.4 L blood leta hai: nutrients process, toxins detox, bile banta hai';if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
- const PHT={s:'Stomach khana ~2-4 ghante mein chyme banata hai: HCl + pepsin protein todte hain, muscles peesti hain',i:'Villi se glucose + amino acid blood mein, fat lacteal mein: ~90% absorption yahin hoti hai',o:'Large intestine ~1.5 L paani + salts wapas leti hai, bacteria vitamin K banate hain, faeces banta hai',g:'Brain sharir ka ~2% weight par ~20% O2 + glucose leta hai; CSF ~150 mL, din mein ~3 baar badalta hai',y:'Cornea + lens ulti image retina par banate hain; lens near vision ke liye mota hota hai',pa:'Pancreas rozana ~1.5 L juice + insulin/glucagon banata hai: khana aate hi enzymes duodenum mein',sp:'Spleen purane RBC hataati hai, bacteria pakadti hai, platelets store karti hai',bl:'Bladder bharne par detrusor stretch hota hai, S2-S4 reflex: detrusor sikude, sphincters khule',th:'TRH > TSH > T3/T4: thyroid metabolism ki speed set karta hai, calcitonin calcium girata hai',ty:'Thymus mein T cells paripakv hote hain: ~95% selection mein mar jaate hain, baaki body mein jaate hain',to:'Papillae ke taste buds: meetha, khatta, namkeen, kadwa, umami; tongue XII nerve se hilti hai',ea:'Awaaz: canal > eardrum > ossicles > oval window > cochlea ke hair cells > nerve VIII > brain',ua:'Hawa: naak (warm, filter) > pharynx > larynx > trachea; nigalte waqt epiglottis band hoti hai',sc:'Reflex arc: receptor > dorsal root > synapse > ventral root > muscle; brain ke bina bhi chalta hai',nv:'Action potential nodes of Ranvier par kudta hai (saltatory): myelin se 10-100x tez conduction',ad:'Cortex: salt (aldosterone), sugar (cortisol), sex (androgens); medulla: adrenaline (fight-or-flight)'};
+ if(live&&kind=='l'){ph=Math.sin(s*Math.PI/2)>0?'Inspiration: diaphragm descends and draws oxygen-rich air in':'Expiration: diaphragm rises and expels carbon-dioxide-rich air';if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
+ if(live&&kind=='r'){ph='The liver receives about 1.4 L of blood per minute; it processes nutrients, detoxifies substances, and produces bile';if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
+ const PHT={s:'The stomach mixes food with acid and pepsin to form chyme over about 2–4 hours',i:'Villi absorb glucose and amino acids into blood and fats into lacteals; most nutrient absorption occurs here',o:'The large intestine reabsorbs about 1.5 L of water and salts; bacteria produce vitamin K and faeces form',g:'The brain is about 2% of body weight but uses about 20% of oxygen and glucose; CSF volume is ~150 mL and renews about three times daily',y:'The cornea and lens form an inverted image on the retina; the lens thickens for near vision',pa:'The pancreas produces about 1.5 L of juice daily and releases insulin and glucagon; enzymes enter the duodenum after a meal',sp:'The spleen removes aged red blood cells, captures bacteria, and stores platelets',bl:'As the bladder fills, detrusor stretch triggers an S2–S4 reflex that contracts the detrusor and relaxes the sphincters',th:'TRH > TSH > T3/T4: the thyroid regulates metabolic rate; calcitonin lowers blood calcium',ty:'T cells mature in the thymus; about 95% are eliminated during selection',to:'Taste buds detect sweet, sour, salty, bitter, and umami; cranial nerve XII moves the tongue',ea:'Sound travels through the canal, eardrum, ossicles, oval window, cochlear hair cells, and cranial nerve VIII to the brain',ua:'Air passes through the nose, pharynx, larynx, and trachea; the epiglottis closes the airway during swallowing',sc:'Reflex arc: receptor > dorsal root > synapse > ventral root > muscle; it can occur without brain input',nv:'Action potentials jump between nodes of Ranvier (saltatory conduction); myelin increases conduction speed 10–100-fold',ad:'Cortex: salt (aldosterone), sugar (cortisol), sex (androgens); medulla: adrenaline (fight-or-flight)'};
  if(live&&PHT[kind]){ph=PHT[kind];if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
- if(live&&kind=='k'){ph='Blood filter hota hai: ~180 L filtrate/din, par sirf ~1.5 L urine banta hai';if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
+ if(live&&kind=='k'){ph='The kidneys filter about 180 L of fluid each day, producing about 1.5 L of urine';if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
  const br=(1-Math.cos(s*Math.PI/2))/2;gs.forEach(o=>{o.u=(o.u+dt*.25)%1;o.m.position.copy(o.d).multiplyScalar(o.out?.3+.85*o.u:1.15-.85*o.u)});
  cm.forEach(o=>{if(o.k=='l'){const e=live?br:0;o.m.scale.set(o.s.x*(1+.1*e),o.s.y*(1+.12*e),o.s.z*(1+.1*e));return}if(o.k=='d'){o.m.position.y=o.y0-(live?.25*br:0);return}if(o.k=='p'){const w=live?.5+.5*Math.sin(s*2.5):0;o.m.scale.set(o.s.x,o.s.y*(1-.06*w),o.s.z*(1-.06*w));return}if(o.k=='y'){const w=live?.5+.5*Math.sin(s*1.5):0;o.m.scale.set(o.s.x*(1+.35*w),o.s.y*(1-.1*w),o.s.z*(1-.1*w));return}const k=o.k=='a'?a:vv;o.m.scale.set(o.s.x*(1-.12*k),o.s.y*(1-.18*k),o.s.z*(1-.12*k))});
  vl.forEach(o=>{const op=live&&(o.t=='av'?vv<.05:vv>.05);o.P.m.forEach((m,i)=>{if(i)m.scale.setScalar(op?.35:1)})});
@@ -1286,10 +1286,10 @@ window.openDV=(m,lv)=>{init();cur=m;live=!!lv;ret=null;reset();
  const n=m.userData.name,h=/^(Heart|Right (ventricle|atrium|auricle)|Left (ventricle|atrium|auricle)|Coronary|Cardiac vein|Myocardium)/.test(n);
  const sp=$('#scalePath');if(sp)sp.textContent='BODY / '+n+' / INTERNAL ANATOMY';
  const lg=/lung|Trachea|ronch/i.test(n),kd=/kidney|Renal pelvis|Ureter/i.test(n),lv2=/^(Liver|Gallbladder|Bile duct)/.test(n),kj=/^(Knee joint)$|Patella|meniscus|cruciate ligament|collateral ligament|tibial articular cartilage|Patellar ligament/i.test(n),jn=JD[n],sk=/Frontal bone|Parietal bone|Temporal bone|Occipital bone|Sphenoid|Ethmoid|Orbit|Zygomatic arch|Mastoid process|Supraorbital|Infraorbital|Foramen magnum|Occipital condyle/.test(n),brt=/mammary|Nipple and areola/i.test(n),prg=/Gravid uterus|Placenta|Umbilical cord|Fetus \(conceptual context\)/i.test(n),fr=!prg&&/Uterus|Cervix|Vagina|uterine tube|ovary|External female genitalia|Clitoris|pelvic fascia|ovarian ligament|round ligament|suspensory ligament|broad ligament|labium|vestibular|Vaginal vestibule/i.test(n),mr=/Prostate|seminal vesicle|testis|epididymis|ductus deferens|Penis|Glans penis|tunica|scrotal|Corpus cavern|Corpus spongiosum|bulbourethral|pampiniform|Ejaculatory|testicular artery/i.test(n);const nxk=/^(Stomach|Esoph)/.test(n)?'s':/^(Small intestine|Intestinal muscularis|Duodenum)/.test(n)?'si':/colon|Caecum|Rectum|appendix/i.test(n)?'li':/^(Cerebrum|Cerebellum|Brainstem)/.test(n)?'br':n=='Eye'?'ey':NX2(n);if(nxk)NXB[nxk]();else if(h)heart();else if(lg)lungs();else if(kd){kidney();nephX()}else if(lv2)liver();else if(kj)knee();else if(jn)jointDV(n);else if(sk)skullDV();else if(brt)breastDV();else if(prg)pregnancyDV();else if(fr)femaleRepDV();else if(mr)maleRepDV();else if(isB(m))boneDV2(m);else generic(m);
- $('#dtt').innerHTML=h?(live?'Heart: live pumping<small id="ph"></small>':'Heart: andar ki detailing<small>Blue = O2-kam | Red = O2-zyada | part par tap karein</small>'):lg?(live?'Lungs: live breathing<small id="ph"></small>':'Lungs: andar ki detailing<small>Blue = O2-kam | Red = O2-zyada | part par tap karein</small>'):lv2?(live?'Liver: live function<small id="ph"></small>':'Liver: andar ki detailing<small>Cut section | part par tap karein</small>'):kd?(live?'Kidney: live filtration<small id="ph"></small>':'Kidney: andar ki detailing<small>Cut section | part par tap karein</small>'):kj?(live?'Knee joint: conceptual flexion<small id="ph">Independent structures · schematic kinematics</small>':'Knee joint<small>Bones · cartilage · menisci · ligaments · capsule · synovium · bursae · neurovascular relations</small>'):jn?n+'<small>Dedicated procedural cross-section · independently selectable components · validation pending</small>':sk?'Skull and cranial base<small>Color-coded procedural atlas geometry · sutures · vault · fossae · foramina</small>':brt?'Breast cross-section<small>Lobules · ducts · stroma · fascia · vessels · lymphatics</small>':prg?'Pregnancy anatomy<small>Placenta · villi · cord vessels · membranes · maternal/fetal circulation</small>':fr?'Female reproductive anatomy<small>Uterus · tubes · ovaries · vagina · vulva · supports · pelvic floor</small>':mr?'Male reproductive system — anterior educational plate<small>Bladder · ureters · accessory glands · testis · penis | procedural geometry, not diagnostic</small>':isB(m)?n+'<small>Bone cutaway: compact + spongy + marrow | part par tap karein</small>':n+'<small>Is organ ki detailed cutaway jald aayegi</small>';
+ $('#dtt').innerHTML=h?(live?'Heart: live pumping<small id="ph"></small>':'Heart: internal anatomy<small>Blue = low oxygen | Red = oxygen-rich | Select a part to inspect it</small>'):lg?(live?'Lungs: live breathing<small id="ph"></small>':'Lungs: internal anatomy<small>Blue = low oxygen | Red = oxygen-rich | Select a part to inspect it</small>'):lv2?(live?'Liver: live function<small id="ph"></small>':'Liver: internal anatomy<small>Cut section | Select a part to inspect it</small>'):kd?(live?'Kidney: live filtration<small id="ph"></small>':'Kidney: internal anatomy<small>Cut section | Select a part to inspect it</small>'):kj?(live?'Knee joint: conceptual flexion<small id="ph">Independent structures · schematic kinematics</small>':'Knee joint<small>Bones · cartilage · menisci · ligaments · capsule · synovium · bursae · neurovascular relations</small>'):jn?n+'<small>Dedicated procedural cross-section · independently selectable components · validation pending</small>':sk?'Skull and cranial base<small>Color-coded procedural atlas geometry · sutures · vault · fossae · foramina</small>':brt?'Breast cross-section<small>Lobules · ducts · stroma · fascia · vessels · lymphatics</small>':prg?'Pregnancy anatomy<small>Placenta · villi · cord vessels · membranes · maternal/fetal circulation</small>':fr?'Female reproductive anatomy<small>Uterus · tubes · ovaries · vagina · vulva · supports · pelvic floor</small>':mr?'Male reproductive system — anterior educational plate<small>Bladder · ureters · accessory glands · testis · penis | procedural geometry, not diagnostic</small>':isB(m)?n+'<small>Bone cutaway: compact + spongy + marrow | Select a part to inspect it</small>':n+'<small>A detailed cutaway for this organ is not yet available</small>';
  $('#dl').innerHTML=parts.filter(p=>p.chip).map(p=>'<button data-i="'+parts.indexOf(p)+'">'+p.n+'</button>').join('')+(flows.length?'<button id="fb" class="on">'+(kind=='l'?'Air flow':'Blood flow')+'</button>':'')+(shell?'<button id="ol" class="on">Outer layer</button><button id="cw" class="on">Cutaway</button>':'')+(tgs.length?'<button id="lb2" class="on">Labels</button>':'');
  $('#dn').hidden=true;tg.set(0,h?.2:0,0);tth=th=mr?0:sk?.2:.5;tel=el=mr?0:sk?.35:.1;r=tr=innerWidth/innerHeight<.8?(h?6.4:lg?9.5:kd?8:lv2?9:kj||jn||sk||brt||fr||mr||prg?8:5):(h?4.6:lg?6:kd?5.5:lv2?6:kj||jn||sk||brt||fr||mr||prg?5.4:3.6);
- if(nxk){const NT={s:['Stomach','Cut section | khana andar > pylorus | part par tap karein',[.8,.4,0,.3,.1,6,8.5]],si:['Small intestine','Cut section: villi + folds | part par tap karein',[0,0,0,.3,.25,6.5,9.5]],li:['Large intestine','Colon, caecum, rectum | part par tap karein',[0,-.8,0,.3,.1,7.5,11]],br:['Brain','Sagittal section | part par tap karein',[.1,-.4,0,.3,.1,5.5,8]],ey:['Eye','Horizontal section | roshni ka raasta | part par tap karein',[.2,0,0,.25,.1,4.4,6.4]],pa:['Pancreas','Gland + ducts + islets | part par tap karein',[.1,.1,0,.3,.1,5.2,7.5]],sp:['Spleen','Red pulp + white pulp | part par tap karein',[-.4,0,0,.3,.1,5,7.2]],bl:['Urinary bladder','Cut section + trigone | part par tap karein',[0,-.6,0,.3,.1,5.2,7.5]],th:['Thyroid','Gland + follicle (micro) | part par tap karein',[1.1,0,0,.2,.1,5.5,8]],ty:['Thymus','Cortex + medulla | part par tap karein',[0,.2,0,.2,.1,4.2,6]],to:['Tongue','Muscles, papillae, taste bud | part par tap karein',[.6,-.2,0,.2,.1,6.2,9]],ea:['Ear','Outer, middle, inner ear | part par tap karein',[-.4,-.4,0,.2,.1,6.2,9]],ua:['Nose, pharynx + larynx','Sagittal section | part par tap karein',[-.2,-.5,0,.2,.1,5.8,8.5]],sc:['Spinal cord','Cross-section (upar se) | part par tap karein',[.3,0,.2,.3,.85,6,8.5]],nv:['Neuron + nerve','Synapse + nerve cross-section | part par tap karein',[.3,0,0,.1,.05,12,20]],gb:['Gallbladder','Cut section: wall layers + ducts + stones | part par tap karein',[.5,.2,0,.3,.1,5.5,8]],ad:['Adrenal gland','Cortex layers + medulla | part par tap karein',[.2,0,0,.2,.1,4.8,7]]}[nxk],mb=innerWidth/innerHeight<.8;$('#dtt').innerHTML=NT[0]+(live?': live<small id="ph"></small>':': andar ki detailing<small>'+NT[1]+'</small>');tg.set(NT[2][0],NT[2][1],NT[2][2]);tth=th=NT[2][3];tel=el=NT[2][4];r=tr=mb?NT[2][6]:NT[2][5]}
+ if(nxk){const NT={s:['Stomach','Cut section | food passes to the pylorus | Select a part to inspect it',[.8,.4,0,.3,.1,6,8.5]],si:['Small intestine','Cut section: villi + folds | Select a part to inspect it',[0,0,0,.3,.25,6.5,9.5]],li:['Large intestine','Colon, caecum, rectum | Select a part to inspect it',[0,-.8,0,.3,.1,7.5,11]],br:['Brain','Sagittal section | Select a part to inspect it',[.1,-.4,0,.3,.1,5.5,8]],ey:['Eye','Horizontal section: light pathway | Select a part to inspect it',[.2,0,0,.25,.1,4.4,6.4]],pa:['Pancreas','Gland + ducts + islets | Select a part to inspect it',[.1,.1,0,.3,.1,5.2,7.5]],sp:['Spleen','Red pulp + white pulp | Select a part to inspect it',[-.4,0,0,.3,.1,5,7.2]],bl:['Urinary bladder','Cut section + trigone | Select a part to inspect it',[0,-.6,0,.3,.1,5.2,7.5]],th:['Thyroid','Gland + follicle (microscopy) | Select a part to inspect it',[1.1,0,0,.2,.1,5.5,8]],ty:['Thymus','Cortex + medulla | Select a part to inspect it',[0,.2,0,.2,.1,4.2,6]],to:['Tongue','Muscles, papillae, taste bud | Select a part to inspect it',[.6,-.2,0,.2,.1,6.2,9]],ea:['Ear','Outer, middle, inner ear | Select a part to inspect it',[-.4,-.4,0,.2,.1,6.2,9]],ua:['Nose, pharynx + larynx','Sagittal section | Select a part to inspect it',[-.2,-.5,0,.2,.1,5.8,8.5]],sc:['Spinal cord','Cross-section (superior view) | Select a part to inspect it',[.3,0,.2,.3,.85,6,8.5]],nv:['Neuron + nerve','Synapse + nerve cross-section | Select a part to inspect it',[.3,0,0,.1,.05,12,20]],gb:['Gallbladder','Cut section: wall layers + ducts + stones | Select a part to inspect it',[.5,.2,0,.3,.1,5.5,8]],ad:['Adrenal gland','Cortex layers + medulla | Select a part to inspect it',[.2,0,0,.2,.1,4.8,7]]}[nxk],mb=innerWidth/innerHeight<.8;$('#dtt').innerHTML=NT[0]+(live?': live<small id="ph"></small>':': internal anatomy<small>'+NT[1]+'</small>');tg.set(NT[2][0],NT[2][1],NT[2][2]);tth=th=NT[2][3];tel=el=NT[2][4];r=tr=mb?NT[2][6]:NT[2][5]}
  R2.setSize(innerWidth,innerHeight);C2.aspect=innerWidth/innerHeight;C2.updateProjectionMatrix();DV.classList.add('open');curV=()=>window.openDV(m,lv);if(!isOpen){isOpen=true;requestAnimationFrame(loop)}};
 const loop=t=>{if(!isOpen)return;requestAnimationFrame(loop);const dt=Math.min(.05,(t-lt)/1000||0),f=1-Math.exp(-dt*10);lt=t;th+=(tth-th)*f;el+=(tel-el)*f;r+=(tr-r)*f;
  C2.position.set(tg.x+r*Math.sin(th)*Math.cos(el),tg.y+r*Math.sin(el),tg.z+r*Math.cos(th)*Math.cos(el));C2.lookAt(tg);
@@ -1315,7 +1315,7 @@ const _br=NXB.br;NXB.br=()=>{_br();
  const LV=part('Lateral ventricles (C-shape / butterfly)','Two C-shaped CSF cavities, one in each hemisphere, mirror each other like butterfly wings in coronal view; open into the 3rd ventricle via the foramen of Monro. Choroid plexus lines their floor.',1);
  cl2(tube([[-.65,.28,-.1],[-.35,.4,-.1],[0,.34,-.1],[.2,.12,-.1],[.14,-.14,-.1],[-.04,-.3,-.1]],.04,0x6fc8ff,LV,.8))};
 const _st=NXB.s;NXB.s=()=>{_st();
- const SB=part('Stomach bed (stomach ke peeche)','Posterior relations: pancreas (body), splenic artery + vein, left suprarenal gland, upper part of left kidney, spleen, diaphragm, transverse mesocolon. A posterior gastric ulcer can erode into the pancreas or splenic artery.',1);
+ const SB=part('Stomach bed (posterior relations)','Posterior relations: pancreas (body), splenic artery + vein, left suprarenal gland, upper part of left kidney, spleen, diaphragm, transverse mesocolon. A posterior gastric ulcer can erode into the pancreas or splenic artery.',1);
  ad2(new T.CylinderGeometry(.13,.13,1.5,16),0xe6c070,.6,-.28,-.6,{op:.9,r:[0,0,1.5708]},SB);
  cl2(tube([[.1,-.12,-.5],[.45,-.02,-.52],[.7,-.22,-.5],[1,-.02,-.52],[1.3,-.2,-.5],[1.65,-.04,-.55]],.03,0xd8232f,SB,.95));
  ad2(new T.SphereGeometry(1,24,18),0x8b3a62,1.95,.15,-.62,{s:[.3,.45,.2],op:.9},SB);ad2(new T.SphereGeometry(1,24,18),0xa8453f,.95,.4,-.9,{s:[.35,.5,.25],op:.9},SB);ad2(new T.SphereGeometry(1,16,12),0xe6c15a,.6,.85,-.85,{s:[.16,.1,.1],op:.95},SB)};
@@ -1367,7 +1367,7 @@ window.openSK=()=>{init();reset();ret=null;live=false;kind='sk';const rn=RN(3),
  add(new T.SphereGeometry(1,12,10),0xffe36a,-.9,1.45,-.1,{s:[.08,.14,.08],op:1},PN);add(new T.SphereGeometry(.22,16,12),0xffe9a0,-1.5,-.05,-.1,{op:.3},PN);add(new T.SphereGeometry(.16,16,12),0xffe9a0,-1.5,-.05,-.1,{op:.5},PN);add(new T.SphereGeometry(.09,12,10),0xffd060,-1.5,-.05,-.1,{op:1},PN);tube([[-1.5,.2,-.1],[-1.7,.9,-.1],[-2,1.4,-.1]],.015,0xffe36a,PN,1);
  for(let k=0;k<8;k++)add(new T.SphereGeometry(.035,10,8),0x5a3418,-1.8+k*.5,1.62,-.1,{op:1},PM);
  lab([['Epidermis',[-1.5,1.76,0]],['Papillary dermis',[-1.5,1.4,0]],['Reticular dermis',[1.5,.85,0]],['Hypodermis (fat)',[-1.2,-.3,0]],['Hair shaft',[.5,2.6,0]],['Sebaceous gland',[.75,1.25,0]],['Sweat gland',[1.4,-.1,0]],['Pacinian corpuscle',[-1.5,.3,0]]],'#e9b99a');
- $('#dtt').innerHTML='Skin: parat-dar cross-section<small>Epidermis > dermis > hypodermis + follicle, glands, nerves | part par tap karein</small>';$('#dl').innerHTML='<button id="lb2" class="on">Labels</button>'+parts.filter(p=>p.chip).map(p=>'<button data-i="'+parts.indexOf(p)+'">'+p.n+'</button>').join('');$('#dn').hidden=true;
+ $('#dtt').innerHTML='Skin: layered cross-section<small>Epidermis > dermis > hypodermis + follicle, glands, nerves | Select a part to inspect it</small>';$('#dl').innerHTML='<button id="lb2" class="on">Labels</button>'+parts.filter(p=>p.chip).map(p=>'<button data-i="'+parts.indexOf(p)+'">'+p.n+'</button>').join('');$('#dn').hidden=true;
  tg.set(0,1,0);tth=th=0;tel=el=.15;r=tr=innerWidth/innerHeight<.8?12:7;R2.setSize(innerWidth,innerHeight);C2.aspect=innerWidth/innerHeight;C2.updateProjectionMatrix();DV.classList.add('open');if(!isOpen){isOpen=true;requestAnimationFrame(loop)}};
 $('#skb').onclick=()=>openSK();
 /* ---- v4 ---- */
@@ -1500,7 +1500,7 @@ add(new T.BoxGeometry(.1,1.5,.3),0x9aa8d8,.7,.1,-.1,{op:.8},P8);ad2(new T.Sphere
 const GB=[],CL=[],CA=[];for(let i=0;i<10;i++)GB.push(add(new T.SphereGeometry(.035,8,6),0x7dff9a,-.5,.1,-.03,{op:1},P2));for(let i=0;i<4;i++)CL.push(add(new T.SphereGeometry(.03,8,6),0x6fe0ff,.5,0,-.08,{op:1},P5));for(let i=0;i<6;i++)CA.push(add(new T.SphereGeometry(.03,8,6),0xff9a30,-.3,0,-.02,{op:1},P3));
 fx.push(s=>{GB.forEach((m,i)=>{const u=(s*.45+i/10)%1,ty=i%2?-.3:.45;m.position.set(-.5+u,.1+(ty-.1)*u+Math.sin(s*6+i)*.03,-.03)});CL.forEach((m,i)=>{const u=(s*.5+i/4)%1;m.position.set(.45+1.1*u,i%2?-.3:.45,-.08)});CA.forEach((m,i)=>{const u=(s*.6+i/6)%1;m.position.set(-.3-.7*u,[-.15,.35,.65][i%3],-.02)})});
 lab([['Presynaptic terminal',[-2,1.5,0]],['GABA vesicles',[-2.4,.9,0]],['Ca2+ channel',[-.9,.9,0]],['SNARE fusion',[-1.1,-.1,0]],['GABA-A (Cl- pore)',[1.3,.85,0]],['GABA-B + GIRK',[1.4,-1.1,0]],['GAT-1 reuptake',[-1.3,-.8,0]],['Astrocyte',[0,-2,0]],['Postsynaptic cell',[2.4,1.3,0]],['Cl- in = hyperpolarised',[1.7,-.1,0]]],'#7dff9a');
-fin('GABA synapse (inhibitory)','Ca2+ in > vesicles fuse > GABA > GABA-A Cl- pore | part par tap karein',9,17)};
+fin('GABA synapse (inhibitory)','Ca2+ influx > vesicle fusion > GABA > GABA-A Cl- pore | Select a part to inspect it',9,17)};
 window.openIC=()=>{init();reset();ret=null;live=false;kind='ic';const h=Math.PI,nx=-1.8,
 P0=part('Lipid bilayer (axon membrane)','~7 nm: hydrophilic heads face water, fatty tails face inward. Impermeable to ions, so charge crosses only via channels + pumps. Outside: Na+ ~145, K+ ~4, Cl- ~110 mM. Inside: Na+ ~12, K+ ~140 mM; resting potential ~-70 mV.',1),
 P1=part('Voltage-gated Na+ channel (Nav)','Alpha subunit = 4 domains (I-IV) x 6 helices; S4 (positive) = voltage sensor. Resting: activation gate shut. At ~-55 mV S4 moves, gate opens, Na+ rushes in (rising phase up to +40 mV). ~1 ms later the III-IV loop (IFM ball-and-chain) plugs the pore = inactivation = refractory period. Blocked by tetrodotoxin (pore), lidocaine (S6), carbamazepine, phenytoin. Dense at nodes of Ranvier.',1),
@@ -1518,7 +1518,7 @@ KK.forEach((m,i)=>{const u=(s*.8+i/6)%1;if(ko)m.position.set(.2+Math.sin(i)*.03,
 PN.forEach((m,i)=>{const u=(s*.25+i/3)%1;m.position.set(2.1+(i-1)*.18,-.5+1.7*u,0)});PK.forEach((m,i)=>{const u=(s*.25+i/2)%1;m.position.set(2.1+(i-.5)*.2,1.2-1.7*u,0)});
 if(e)e.textContent=c<.33?'Resting (-70 mV): Nav gate shut':c<.55?'Depolarisation: Nav open, Na+ rushes in':c<.9?'Repolarisation: Nav inactivated (ball plugs), Kv open, K+ out':'Recovery: Na+/K+ pump restores gradients'});
 lab([['OUTSIDE: Na+ 145 | K+ 4 mM',[-2.4,1.35,0]],['INSIDE: K+ 140 | Na+ 12 mM',[-2.3,-1.35,0]],['Nav (S4 voltage sensor)',[-1.8,.85,0]],['Activation gate',[-1.1,-.2,0]],['Inactivation ball',[-1.1,-.9,0]],['Kv + selectivity filter',[.3,.75,0]],['Na+/K+ ATPase',[2.1,.85,0]],['ATP',[2.7,-.5,0]]],'#ffd84a');
-fin('Ion channels: axon membrane','Resting > depolarisation > repolarisation | part par tap karein',9,20)};
+fin('Ion channels: axon membrane','Resting > depolarisation > repolarisation | Select a part to inspect it',9,20)};
 /* ---- v5 ---- */
 function mvb(P){let b=document.getElementById('mvf');if(!b){b=document.createElement('button');b.id='mvf';b.style.cssText='position:fixed;right:12px;top:190px;padding:10px 14px;border-radius:12px;font-weight:700;z-index:6;background:#d8232f;color:#fff;border:0';b.onclick=()=>$('#dn').onclick({target:{id:'mv'}});DV.appendChild(b)}b.style.display=P&&P.v?'block':'none';if(P&&P.v)b.textContent='Micro view \u25B6'}
 const _odv=window.openDV;window.openDV=(m,lv)=>{curV=()=>window.openDV(m,lv);return /^Tooth/.test(m.userData.name)?openTT(m):_odv(m,lv)};
@@ -1545,7 +1545,7 @@ const cx=2.6,R=.95,col=[0x70c070,0xe0705a,0x5a8ae0,0xe0705a,0x5a8ae0];for(let k=
 add(new T.CylinderGeometry(.22,.22,.36,16,1,true),0x111a33,cx,0,0,{op:.95,r:[1.5708,0,0]},P7);for(let k=0;k<5;k++){const t=k*1.2566+.6;add(new T.CylinderGeometry(.05,.05,.38,8),0xffd060,cx+.3*Math.cos(t),.3*Math.sin(t),0,{op:1,r:[1.5708,0,0]},P7)}
 [1.885,4.398].forEach(t=>add(new T.SphereGeometry(.13,12,10),0x7dff9a,cx+(R+.25)*Math.cos(t),(R+.25)*Math.sin(t),.1,{op:1},P5));add(new T.SphereGeometry(.13,12,10),0xb07aff,cx+(R+.25)*Math.cos(5.655),(R+.25)*Math.sin(5.655),.1,{op:1},P6);
 lab([['NH3+ (amino)',[-4.2,-.8,0]],['(CH2)3 chain',[-2.9,.8,0]],['COO- (carboxyl)',[-1.2,-1.3,0]],['gamma2',[cx+R,0,0]],['GABA site',[cx-.6,1.55,0]],['BZD site',[cx+1.5,-1.05,0]],['Cl- pore',[cx,0,0]]],'#7dff9a');
-fin('GABA: molecule + GABA-A receptor','Structure | part par tap karein',9,19)};
+fin('GABA: molecule + GABA-A receptor','Structure | Select a part to inspect it',9,19)};
 window.openCa=()=>{init();reset();ret=null;live=false;kind='ca';curV=()=>openCa();
 const P0=part('Lipid bilayer','Ca2+ gradient: ~1.5 mM outside vs ~100 nM inside (15,000x), so opening the channel is a strong signal.',1),
 P1=part('Cav alpha1 (pore-forming) subunit','4 domains (I-IV) x 6 helices; S4 = voltage sensor; S5-S6 loops line the pore. Opens on depolarisation (~-40 mV; L-type higher).',1),
@@ -1568,7 +1568,7 @@ XM(.6,.6,.35,P7);XM(0,.5,.3,P8);XM(.2,-.05,.35,P9);XM(-.5,.15,.3,P10);XM(-.8,0,.
 const CA=[];for(let i=0;i<8;i++)CA.push(add(new T.SphereGeometry(.05,8,6),0xff9a30,0,.8,0,{op:1},P2));
 fx.push(s=>{const c=(s%5)/5,op=c>.3&&c<.6,e=document.getElementById('ph');gate.scale.x=gate.scale.z=op?.05:1;CA.forEach((m,i)=>{const u=(s*.8+i/8)%1;if(op)m.position.set(Math.sin(i)*.04,1.2-2.4*u,0);else m.position.set(-.8+i*.23,.5+.3*Math.abs(Math.sin(s+i)),.2)});if(e)e.textContent=c<.3?'Resting: gate shut':c<.6?'Depolarised: S4 moves, pore opens, Ca2+ in':'Closed/inactivated'});
 lab([['OUTSIDE: Ca2+ 1.5 mM',[-2,1.3,0]],['INSIDE: Ca2+ 100 nM',[-2,-1.3,0]],['alpha1 + S4 sensors',[-.7,-.55,0]],['EEEE filter',[.15,.4,0]],['alpha2-delta',[1.3,.7,0]],['beta',[.8,-.8,0]],['gamma',[-1.4,.2,0]]],'#ff9a30');
-fin('Voltage-gated Ca2+ channel (Cav)','Subunits + drug sites (red X) | part par tap karein',5.5,13)};
+fin('Voltage-gated Ca2+ channel (Cav)','Subunits + drug sites (red X) | Select a part to inspect it',5.5,13)};
 window.openNM=()=>{init();reset();ret=null;live=false;kind='nm';curV=()=>openNM();const h=Math.PI,rn=RN(13),
 P1=part('Motor nerve terminal','Myelin ends; bouton has ~300,000 ACh vesicles (choline + acetyl-CoA via ChAT), mitochondria, Schwann cell cap.',1),
 P2=part('ACh vesicles','~10,000 ACh molecules per vesicle (a quantum); one spike releases ~100-200 vesicles, far more than needed (safety factor).',1),
@@ -1599,7 +1599,7 @@ XM(.8,1.22,.12,D1);XM(-.4,1.2,.12,D2);XM(.12,1.02,.12,D3);XM(.96,1.02,.12,D4);ad
 const AC=[],CH=[],CC=[];for(let i=0;i<12;i++)AC.push(add(new T.SphereGeometry(.035,8,6),0xffe36a,0,1,0,{op:1},P5));for(let i=0;i<5;i++)CH.push(add(new T.SphereGeometry(.035,8,6),0xa0e0ff,0,1,0,{op:1},P5));for(let i=0;i<6;i++)CC.push(add(new T.SphereGeometry(.035,8,6),0xff9a30,.6,-.95,0,{op:1},P9));
 fx.push(s=>{AC.forEach((m,i)=>{const u=(s*.5+i/12)%1;m.position.set(-2.1+i*.38,1.13-.3*u,.04);m.visible=u<.85});CH.forEach((m,i)=>{const u=(s*.4+i/5)%1;m.position.set(-1.6+i*.8,.9+.23*u,.04)});CC.forEach((m,i)=>{const u=(s*.5+i/6)%1;m.position.set(.5+(i-3)*.12,-.95-.35*u,.04)})});
 lab([['Motor nerve terminal',[-2.3,2.5,0]],['ACh vesicles',[-1.7,1.55,0]],['Cleft + AChE',[2.5,1,0]],['nAChR (crest)',[-2.4,.7,0]],['Junctional folds',[2.3,.3,0]],['T-tubule + SR triad',[1.4,-.95,0]],['Sarcomere',[-2.2,-1.6,0]]],'#ffa0c0');
-fin('Neuromuscular junction','Red X = site of drug / disease action | part par tap karein',8,18);tg.set(0,.3,0)};
+fin('Neuromuscular junction','Red X = site of drug or disease action | Select a part to inspect it',8,18);tg.set(0,.3,0)};
 window.openTT=m=>{init();reset();ret=null;live=false;kind='tt';curV=()=>openTT(m);
 const TD=[['central incisor',0,.26,.3,.1,1,1,'6-8 y'],['lateral incisor',0,.26,.28,.1,1,1,'7-9 y'],['canine',1,.26,.34,.14,1,1,'9-12 y'],['first premolar',2,.3,.26,.2,2,1,'10-12 y'],['second premolar',2,.3,.26,.2,1,1,'10-12 y'],['first molar',3,.32,.24,.26,3,2,'6-7 y'],['second molar',3,.32,.24,.26,3,2,'11-13 y'],['third molar (wisdom)',3,.32,.24,.26,3,2,'17-25 y']],TI=['Cutting: chisel edge','Tearing: single cusp, longest root','Tearing + grinding: 2 cusps','Grinding: broad occlusal table'],
 G0=part('Gingiva + alveolar bone','Gums cover the alveolar bone; teeth sit in sockets (alveoli) held by the periodontal ligament. Gingivitis > periodontitis = bone loss.',0);
@@ -1625,7 +1625,7 @@ const xs=rc==2?[-.28,.28]:[0],rr=rc==2?.22:.3;xs.forEach(x=>{const tl=x>0?.12:x<
 cl2(tube([[x*.8,.5,0],[x*.9,-.4,0],[x,-1.3,0]],.04,0xe8504a,PP,.9));add(new T.SphereGeometry(.05,10,8),0xffe36a,x,-1.38,0,{op:1},PN);[[0xd8232f,-.05],[0x2f6fe0,0],[0xffe36a,.05]].forEach(a=>tube([[x+a[1],-1.4,0],[x+a[1],-1.9,0]],.015,a[0],PN,1))});
 ad2(new T.SphereGeometry(1,24,18),0xe8504a,0,.7,0,{s:[.2*k,.35,.2*k],op:.9},PP);ad2(new T.BoxGeometry(cw*2.4,1.3,.9),0xe9e2cf,0,-.85,-.05,{op:.4},PB);ad2(new T.TorusGeometry(cw*.95,.09,8,28),0xe88a8a,0,0,0,{op:.95,r:[1.5708,0,0]},PG);
 lab([['Enamel',[.5*k+.45,1.1,0]],['Dentine',[-.4*k-.5,.5,0]],['Pulp chamber',[0,.9,0]],['CEJ + gingiva',[cw+.3,.05,0]],['Periodontal ligament',[cw+.1,-.7,0]],['Alveolar bone',[-cw-.5,-1,0]],['Apical foramen',[0,-1.6,0]]],'#e8d28a');
-fin('Tooth cross-section','Enamel > dentine > pulp | part par tap karein',6,13)};
+fin('Tooth cross-section','Enamel > dentine > pulp | Select a part to inspect it',6,13)};
 window.openTM=()=>{init();reset();ret=null;live=false;kind='tm';curV=()=>openTM();const rn=RN(7),h=Math.PI,
 P1=part('Enamel rods (prisms)','Rods ~5 um wide run from the DEJ to the surface, packed with hydroxyapatite crystals (96% mineral). Striae of Retzius = growth lines; perikymata on the surface. Acid dissolves the rod cores/borders = caries.',1),
 P2=part('Dentinoenamel junction (DEJ)','Scalloped border locking enamel to dentine; blocks cracks spreading.',1),
@@ -1685,7 +1685,7 @@ add(new T.TorusGeometry(cr*.68,.05,12,44),0xe8353d,0,.0,0,{r:[Math.PI/2,0,0],op:
 if(ty=='l'&&num>2){const rn=RN(7);for(let k=0;k<9;k++){const a=k/9*6.28,rr=cr*.3*(.4+rn()*.6);add(new T.SphereGeometry(.05,10,8),0xf3e8c8,Math.cos(a)*rr,.0,Math.sin(a)*rr*.9,{op:.97},PC)}}
 else add(new T.CylinderGeometry(cr*.5,cr*.5,.12,36),0xf3e8c8,0,.0,0,{s:[ty=='c'?1.15:1,1,ty=='c'?.8:1],op:.97},PC);
 lab([['Body',[0,h/2+.15,bz+rz*.5]],['Spinal cord + dura',[0,.3,0]],['Pedicle',[-cr-.1,.2,cr*.5]],['Lamina',[-cr*.8,.2,-cr-.05]],['Spinous process',[0,.2,-cr-.1-sl]],['Transverse process',[jx+tp,.3,tz-.3]],['Facet',[cr*.78+.15,.35,-cr*.62]],['Nerve root',[-(cr+.55),-.45,.2]]].concat(ty=='c'?[['Transverse foramen',[-(jx+tp*.55),.35,tz]]]:ty=='t'?[['Costal facet',[rx+.2,.3,bz-rz*.4]]]:[]),'#e8d28a');
-fin(n+': zoomed vertebra','Superior view, tilted | golden bone, red dura ring, cord, nerve roots | part par tap karein',3.6,5.8);
+fin(n+': zoomed vertebra','Superior view, tilted | golden bone, red dura ring, cord, nerve roots | Select a part to inspect it',3.6,5.8);
 tg.set(0,-.1,.2);tth=th=.4;tel=el=.85};
 {const _o3=window.openDV;window.openDV=(m,lv)=>/^(Cervical C|Thoracic T|Lumbar L)\d+$/.test(m.userData.name)?openVT(m):_o3(m,lv)}
 /* ---- v7 EYE: nested atlas (core + root) ----
@@ -1761,7 +1761,7 @@ EYX.N.mandible=['Mandible',c=>{
  [-.3,.3].forEach(x=>sp(x,.1,1.52,.1,.07,.08,0xd8cfb4,PM,.97));
  sp(0,.2,1.58,.24,.2,.16,0xe0d8c0,PM,.97);
  lb([['Mental protuberance',[0,-.2,1.9]],['Mental foramen',[1.3,.12,1.5]],['Oblique line',[1.9,1.2,.6]],['Alveolar process',[-.8,1.35,1.6]],['Mylohyoid line',[-1.5,.1,.2]],['Angle',[2.35,-.15,-.9]],['Ramus',[2.4,1.0,-.2]],['Coronoid process',[2.0,2.55,0]],['Condylar process (TMJ)',[2.1,2.6,-1.0]],['Mandibular foramen + lingula',[-2.35,1.2,-.35]],['Lower teeth',[0,1.5,1.7]]]);
- txt('Mandible: Kenhub-style landmarks. Condylar process par tap > TMJ cross-section');
+ txt('Mandible: Kenhub-style landmarks. Select the condylar process to open the TMJ cross-section.');
  return {t:'Mandible: landmarks',s:'Body, ramus, angle, foramina, lines | condylar process > TMJ',rd:8.5,rm:12,cam:[.7,.4],tg:[0,.9,.3]}}];
 
 /* ---------- TMJ: sagittal cross-section, anterior = LEFT ---------- */
@@ -1880,7 +1880,7 @@ EYX.N.frepro=['Female reproductive',c=>{
  tth=tgt?1.45:0;
  const L0=tgt?[['Uterus',[0,.15,.9]],['Cervix',[.0,-.55,.3]],['Vagina',[0,-1.2,-.2]],['Bladder',[0,-.4,1.2]],['Rectum',[0,-.2,-1.15]],['Symphysis',[0,-1.0,1.55]],['Ovary + tube',[.8,.1,-.2]],['Pouch of Douglas',[0,-.35,-.6]],['Urethra',[0,-1.3,1.05]],['Sacrum',[0,.8,-1.6]]]:[['Uterus',[0,.5,.3]],['Cervix',[.45,-.25,.1]],['Vagina',[.45,-.9,.1]],['Fallopian tube',[.6,1.05,.1]],['Ovary',[1.1,.0,.1]],['Fimbriae',[1.3,.55,.1]]];
  lb(L0,'#ffb0c0');
- return {t:'Female reproductive: book vs body',s:'View button: textbook diagram <-> real pelvis | part par tap karein',rd:6.5,rm:9.5,cam:[tgt?1.45:0,.12],tg:[0,-.1,0],ex:'<button id="eyfb" class="on">View: '+(tgt?'Real body':'Book')+'</button>'}}];
+ return {t:'Female reproductive: book vs body',s:'View button: textbook diagram <-> anatomical model | Select a part to inspect it',rd:6.5,rm:9.5,cam:[tgt?1.45:0,.12],tg:[0,-.1,0],ex:'<button id="eyfb" class="on">View: '+(tgt?'Anatomical model':'Book')+'</button>'}}];
 
 /* ---------- UTERUS: coronal cross-section, 3 layers, cycle phase ---------- */
 EYX.N.uterus=['Uterus: cross-section',c=>{
@@ -1904,7 +1904,7 @@ EYX.N.uterus=['Uterus: cross-section',c=>{
  [-1,1].forEach(s=>{sp(s*.5,.82,0,.03,.03,.02,0x1a0508,PO,1);tb([[s*.55,.86,0],[s*.8,.95,0],[s*1.0,.98,0]],.035,0xf0a0b0,PO,.95)});
  lb([['Perimetrium',[-.85,.5,0]],['Myometrium',[.85,.45,0]],['Endometrium',[.6,.7,0]],['Cavity',[-.6,.2,0]],['Tubal opening',[.75,1.15,0]],['Internal os',[.5,-.15,0]],['Cervical canal',[-.55,-.6,0]],['Fornix',[.8,-.7,0]]],'#ffb0c0');
  txt(['Menstrual phase (days 1-5): functional layer shed with blood','Proliferative phase: oestrogen rebuilds a thick lining (days 6-14)','Secretory phase: progesterone makes it rich, coiled glands: ready for implantation (days 15-28)'][PH]);
- return {t:'Uterus: layers + cycle',s:'Cycle button: lining thickness | part par tap karein',rd:5.5,rm:8,cam:[0,.05],tg:[0,.1,0],ex:'<button id="eyph" class="on">Phase: '+['Menstrual','Proliferative','Secretory'][PH]+'</button>'}}];
+ return {t:'Uterus: layers + cycle',s:'Cycle button: lining thickness | Select a part to inspect it',rd:5.5,rm:8,cam:[0,.05],tg:[0,.1,0],ex:'<button id="eyph" class="on">Phase: '+['Menstrual','Proliferative','Secretory'][PH]+'</button>'}}];
 
 /* ---------- OVARY: follicle stages + ovulation ---------- */
 EYX.N.ovary=['Ovary: follicles',c=>{
@@ -1930,7 +1930,7 @@ EYX.N.ovary=['Ovary: follicles',c=>{
  const egg=sp(.5,-.12,0,.06,.06,.03,0xfff6e0,P6,1),corona=sp(.5,-.12,0,.1,.1,.02,0xffe0c0,P6,.7);let u=0;
  fx.push(s=>{u+=((EYX.ov?1:0)-u)*.03;G.scale.set(.32*(1+.08*u),.32*(1+.08*u),.02);const px=lerp(.58,1.25,u),py=lerp(-.2,.5,u);egg.visible=u>.15;corona.visible=u>.15;egg.position.set(px,py,0);corona.position.set(px,py,0);GA.scale.setScalar(.2*(1-.5*u));txt(EYX.ov?'LH surge > follicle ruptures > oocyte + corona radiata released toward the fimbriae (egg lives ~12-24 h)':'Follicle stages around the ovary: primordial > primary > secondary > antral > Graafian > ovulation > corpus luteum > corpus albicans')});
  lb([['Primordial',[-.78,.6,0]],['Primary',[-.5,-.2,0]],['Secondary',[-.35,-.5,0]],['Antral',[.0,-.58,0]],['Graafian',[.62,-.55,0]],['Corpus luteum',[.3,.55,0]],['Corpus albicans',[-.2,.55,0]],['Hilum',[-1.15,0,0]]],'#ffb0c0');
- return {t:'Ovary: follicle stages',s:'Ovulation button | har stage par tap karein',rd:5.2,rm:7.5,cam:[0,.05],tg:[0,0,0],ex:'<button id="eyov">Ovulation: OFF</button>'}}];
+ return {t:'Ovary: follicle stages',s:'Ovulation button | Select a stage to inspect it',rd:5.2,rm:7.5,cam:[0,.05],tg:[0,0,0],ex:'<button id="eyov">Ovulation: OFF</button>'}}];
 
 /* ---------- TUBE: egg + sperm journey, fertilisation, implantation ---------- */
 EYX.N.tube=['Fallopian tube',c=>{
@@ -2008,7 +2008,7 @@ EYX.N.mrepro=['Male reproductive',c=>{
   D.forEach((d,k)=>{d.visible=EYX.sp;const w=((s*.08+k/9)%1)*tot;let j=1;while(j<cum.length-1&&cum[j]<w)j++;const f=(w-cum[j-1])/Math.max(1e-6,cum[j]-cum[j-1]);d.position.set(lerp(path[j-1][0],path[j][0],f),lerp(path[j-1][1],path[j][1],f),.1)});
   txt(EYX.er?'ERECT: parasympathetic (S2-S4) > NO > cGMP > smooth muscle relaxes > corpora cavernosa fill with blood, veins squeezed shut':'Flaccid. Sperm path: testis > epididymis > vas deferens > behind bladder > ejaculatory duct > urethra > out')});
  lb([['Bladder',[-.7,1.15,0]],['Prostate',[-.15,-.45,0]],['Seminal vesicle',[.35,.55,0]],['Vas deferens',[-1.35,.45,0]],['Testis',[-1.3,-1.45,0]],['Scrotal wall',[-.5,-1.78,.09]],['Epididymis',[.05,-1.6,0]],['Pubic symphysis',[-1.6,-.2,0]],['Rectum',[1.25,.5,0]],['Anus',[.95,-1.55,0]],['Penis',[-1.8,-.8,0]],['Urethra',[-.2,-.7,0]]],'#ffd29a');
- return {t:'Male reproductive: real body (side view)',s:'Flaccid/Erect + Sperm path + Book diagram | part par tap karein',rd:8.2,rm:12.5,cam:[0,.05],tg:[-.55,0,0],ex:'<button id="eyer">Penis: flaccid</button><button id="eysp" class="on">Sperm path: ON</button><button id="eybk">Book diagram</button>'}}];
+ return {t:'Male reproductive: anatomical model (side view)',s:'Flaccid/Erect + sperm pathway + textbook diagram | Select a part to inspect it',rd:8.2,rm:12.5,cam:[0,.05],tg:[-.55,0,0],ex:'<button id="eyer">Penis: flaccid</button><button id="eysp" class="on">Sperm path: ON</button><button id="eybk">Book diagram</button>'}}];
 
 /* ---------- TESTIS: cross-section ---------- */
 EYX.N.testis=['Testis: cross-section',c=>{
@@ -2035,7 +2035,7 @@ EYX.N.testis=['Testis: cross-section',c=>{
  for(let k=0;k<4;k++)tb([[-.15+k*.05,.9,0],[-.3+k*.1,1.3,0],[-.2+k*.06,1.6,0],[-.35+k*.08,1.95,0]],.02,0x2f6fe0,PP,.9);tb([[-.1,.9,0],[-.25,1.3,0],[-.3,1.95,0]],.02,0xd8232f,PP,.95);
  lb([['Tunica albuginea',[1.2,-.8,0]],['Septa',[1.15,.0,0]],['Lobules',[1.0,.5,0]],['Rete testis',[.55,.35,0]],['Efferent ductules',[.9,1.05,0]],['Epididymis head',[.5,1.3,0]],['Epididymis body',[-1.5,.5,0]],['Epididymis tail',[-1.5,-1.0,0]],['Vas deferens',[-1.5,1.3,0]],['Pampiniform plexus',[.6,1.8,0]]],'#ffd29a');
  txt('Testis cross-section: lobules + coiled seminiferous tubules > rete testis > efferent ductules > epididymis > vas');
- return {t:'Testis + epididymis',s:'Lobules par tap = sperm formation | like your reference',rd:6,rm:10,cam:[0,.05],tg:[-.1,.45,0]}}];
+ return {t:'Testis + epididymis',s:'Select a lobule to view sperm formation | based on the provided reference',rd:6,rm:10,cam:[0,.05],tg:[-.1,.45,0]}}];
 
 /* ---------- SCROTUM: separate the wall layers from the testis ---------- */
 EYX.N.scrotum=['Scrotal wall layers',c=>{
@@ -2109,7 +2109,7 @@ EYX.N.sperm=['Sperm cell',c=>{
  const seg=[];for(let i=0;i<34;i++){const m=sp(0,0,0,.07*(1-i/60),.07*(1-i/60),.07*(1-i/60),i<22?0xdfe8ff:0xbfd0ff,i<22?P5:P6,.97);seg.push(m)}
  fx.push(s=>{seg.forEach((m,i)=>{const x=-.9+i*.1,A=.05+.12*(i/34);m.position.set(x,A*Math.sin(i*.45-s*7),0)});txt('Sperm: head (acrosome + nucleus) | neck | midpiece (energy) | tail (motor). Total ~55 um')});
  lb([['Acrosome',[-2.95,.55,0]],['Nucleus (23 chromosomes)',[-2.3,-.6,0]],['Neck',[-2.05,.5,0]],['Midpiece',[-1.4,-.5,0]],['Principal piece',[.3,.6,0]],['End piece',[2.1,-.5,0]]],'#ffd29a');
- return {t:'Sperm structure',s:'Head, midpiece, tail | tail ki wave live',rd:7,rm:8.5,cam:[0,.05],tg:por?[0,-.3,0]:[-.2,0,0]}}];
+ return {t:'Sperm structure',s:'Head, midpiece, tail | animated tail movement',rd:7,rm:8.5,cam:[0,.05],tg:por?[0,-.3,0]:[-.2,0,0]}}];
 
 /* ---------- PENIS: axial cross-section + erection ---------- */
 EYX.N.penis=['Penis: cross-section',c=>{
@@ -2139,7 +2139,7 @@ EYX.N.penis=['Penis: cross-section',c=>{
  fx.push(s=>{u+=((EYX.er?1:0)-u)*.04;lobes.forEach(g=>g.scale.set(1+.1*u,1+.1*u,1));SPC.forEach(q=>{q.m.scale.set(q.s0*(1+1.2*u),q.s0*(1+1.2*u),q.s0*(1+1.2*u));q.m.material.color.setRGB(lerp(.69,.85,u),lerp(.42,.14,u),lerp(.44,.18,u))});dv.scale.set(.1*(1-.55*u),.1*(1-.7*u),.035);
   txt(EYX.er?'ERECT: cavernous spaces swell with blood, trabeculae stretch, the deep dorsal vein is squeezed (veno-occlusion)':'FLACCID: contracted smooth muscle, small spaces, veins open: blood flows through')});
  lb([['Deep dorsal vein',[0,1.18,.16]],['Dorsal arteries',[.22,1.14,.16]],['Dorsal nerve',[.4,1.1,.16]],['Corpus cavernosum',[-.52,.55,.1]],['Tunica albuginea',[-.52,1.15,.04]],['Septum',[0,.82,.14]],['Corpus spongiosum',[0,-.3,.1]],['Urethra',[0,-.3,.16]]],'#ffd29a');
- return {t:'Penis: cross-section + erection',s:'Flaccid/Erect button | image jaisa | part par tap karein',rd:5.8,rm:8.5,cam:[0,.05],tg:[0,.5,0],ex:'<button id="eyer">Penis: flaccid</button>'}}];
+ return {t:'Penis: cross-section + erection',s:'Flaccid/Erect button | schematic anatomy | Select a part to inspect it',rd:5.8,rm:8.5,cam:[0,.05],tg:[0,.5,0],ex:'<button id="eyer">Penis: flaccid</button>'}}];
 
 EYX.N.erection=['Erection physiology',c=>{
  const {ad,tb,lb,EG,por}=c,
@@ -2164,7 +2164,7 @@ EYX.N.erection=['Erection physiology',c=>{
  EG.rotation.z=por?-1.5708:0;
  const title='Erection physiology';
  lb([['Helicine arterial inflow',[-.7,-.15,.15]],['Corpora cavernosa',[0,-.75,.1]],['Corpus spongiosum',[0,-1.2,.1]],['Venous outflow reduced',[0,.2,.16]]],'#ffd29a');
- return {t:title,s:'Parasympathetic signal · NO/cGMP · inflow · veno-occlusion | parts par tap karein',rd:8.2,rm:10.5,cam:[0,.05],tg:[0,0,0]}}];
+ return {t:title,s:'Parasympathetic signal · NO/cGMP · inflow · veno-occlusion | Select parts to inspect them',rd:8.2,rm:10.5,cam:[0,.05],tg:[0,0,0]}}];
 
 /* ---------- PROSTATE: zones, BPH, TURP ---------- */
 EYX.N.prostate=['Prostate',c=>{
@@ -2187,7 +2187,7 @@ EYX.N.prostate=['Prostate',c=>{
  if(ST==2){tb([[-.45,-2.0,0],[-.35,-1.7,0],[-.2,-1.25,0],[-.1,-.7,0],[-.06,-.3,0]],.06,0xbfc8d8,PL,.95);ad(new T.TorusGeometry(.09,.012,6,16),0xff8a3a,-.04,-.12,0,{r:[0,1.5708,0],op:1},PL)}
  let t=0;fx.push(s=>{txt(ST==0?'Normal prostate: urethra open, strong stream':ST==1?'BPH: transition zone swells and squeezes the urethra: weak stream, nocturia, residual urine':'TURP: resectoscope shaves away the transition zone; the channel is wide again (retrograde ejaculation is a common side effect)')});
  lb([['Bladder',[-.9,1.5,0]],['Transition zone',[-.8,.15,0]],['Peripheral zone',[.85,-.7,0]],['Urethra',[-.75,-.8,0]],['Seminal vesicle',[1.0,.7,0]],['Rectum',[1.45,.5,0]]].concat(ST==2?[['Resectoscope',[-.9,-1.9,0]]]:[]),'#ffd29a');
- return {t:'Prostate: zones, BPH, TURP',s:'State button: Normal > BPH > TURP | part par tap karein',rd:6.5,rm:9,cam:[0,.05],tg:[.1,0,0],ex:'<button id="eyps" class="on">State: '+['Normal','BPH','After TURP'][ST]+'</button>'}}];
+ return {t:'Prostate: zones, BPH, TURP',s:'State button: Normal > BPH > TURP | Select a part to inspect it',rd:6.5,rm:9,cam:[0,.05],tg:[.1,0,0],ex:'<button id="eyps" class="on">State: '+['Normal','BPH','After TURP'][ST]+'</button>'}}];
 }
 /* ---- v9: sex-education awareness: hub > cycle | ipill | hiv > hivlife | mmyth | spermatogenesis ----
    Educational content only. Facts follow WHO / standard medical references; the text always says "see a doctor" where needed. */
@@ -2199,7 +2199,7 @@ const MY=t=>'<span style="color:#ff8a7a;font-weight:700">MYTH</span> ',FA=t=>'<b
 EYX.N.sexed=['Myths + facts',c=>{
  const {lb,txt}=c,H=[['I-pill (emergency contraception)',.9,'E:ipill',0xff8a9a,'How it works, when it works + when it does NOT. Not an abortion pill.'],['HIV / AIDS',.45,'E:hiv',0xe8453a,'How it spreads, how it does NOT, prevention, U=U.'],['Masturbation: myths + hormones',0,'E:mmyth',0xb890ff,'No hair loss or weakness: the "relaxed" feeling is hormones.'],['Sperm formation',-.45,'E:sgenesis',0x6fa8e8,'Spermatogenesis in the seminiferous tubule.'],['Menstrual cycle + ovulation',-.9,'E:cycle',0xffb060,'Hormones, endometrium, fertile window.']];
  H.forEach(h=>{const P=part(h[0],h[4],1,h[2]);c.bx(0,h[1]*1.2,0,1.7,.7,.08,h[3],P,.95)});
- lb(H.map(h=>[h[0],[0,h[1]*1.2,.1]]),'#ffffff');txt('Sex education: sahi jankari, bina sharm ke. Card par tap > "Open inside"');
+ lb(H.map(h=>[h[0],[0,h[1]*1.2,.1]]),'#ffffff');txt('Sexual health: evidence-based information. Select a card, then choose "Open inside".');
  return {t:'Sex education: myths + facts',s:'Cards: I-pill, HIV, masturbation, sperm formation, cycle',rd:6,rm:9,cam:[0,.05],tg:[0,.0,0]}}];
 
 /* ---------- shared hormone-cycle chart ---------- */
@@ -2224,7 +2224,7 @@ EYX.N.cycle=['Menstrual cycle',c=>{
  return {t:'Menstrual cycle: hormones',s:'28-din cycle | fertile window green | Play/Pause',rd:6.5,rm:9.5,cam:[0,.05],tg:[-.1,.6,0],ex:'<button id="eycp" class="on">Playing</button>'}}];
 
 /* ---------- I-PILL simulator ---------- */
-EYX.N.ipill=['I-pill: kab kaam karti hai',c=>{
+EYX.N.ipill=['Emergency contraception: how it works',c=>{
  const {tb,sp,bx,dc,lb,txt}=c,Ps=CPARTS();Ps.AX=part('Axes','Cycle day vs hormone level.',0);
  const PI=EYX.pd||0,DAYS=[9,12,15,21],D=DAYS[PI];
  const ST=[{ok:1,t:'Pill on day 9 (BEFORE the LH surge): works. Levonorgestrel blocks/delays the LH surge, so ovulation is postponed (the sperm die within ~5 days).'},{ok:0,t:'Pill on day 12 (LH surge already starting): usually TOO LATE: ovulation is no longer stopped. Reliability falls sharply.'},{ok:0,t:'Pill on day 15 (AFTER ovulation): the egg is already out: the pill does NOT prevent fertilisation or implantation.'},{ok:0,t:'Pill on day 21 (after implantation): it does NOT end an existing pregnancy. It is not an abortion pill.'}][PI];
@@ -2235,7 +2235,7 @@ EYX.N.ipill=['I-pill: kab kaam karti hai',c=>{
  const pill=sp(XD(D),1.75,0,.07,.04,.04,0xffffff,part('Pill taken here','The cursor marks the day the pill is swallowed.',0),1),eff=dc(new T.CircleGeometry(.16,24),ST.ok?0x2fd06a:0xe8453a,XD(D),1.45,.05,{op:.95});
  ch.set(D);let t0=0;fx.push(s=>{const w=.5+.5*Math.sin(s*4);eff.scale.setScalar(.9+.2*w);ghost.visible=PI==0;txt(ST.t+(ST.ok?'  [WORKS]':'  [DOES NOT WORK]'))});
  lb([['LH surge',[XD(13),1.55,0]],['Ovulation',[XD(14.5),.35,0]],['Pill',[XD(D),1.95,0]],[ST.ok?'Works':'No effect',[XD(D)+.0,1.2,0]]].concat(PI==0?[['LH surge delayed',[XD(19),.6,0]]]:[]),'#ffffff');
- return {t:'I-pill: kab kaam, kab nahi',s:'Day button: pill kis din li | cards par tap karein',rd:6.5,rm:9.5,cam:[0,.05],tg:[-.05,.1,0],ex:'<button id="eypd" class="on">Pill on day '+D+'</button>'}}];
+ return {t:'Emergency contraception: timing and effectiveness',s:'Day button: select when the pill is taken | Select a card to inspect it',rd:6.5,rm:9.5,cam:[0,.05],tg:[-.05,.1,0],ex:'<button id="eypd" class="on">Pill on day '+D+'</button>'}}];
 
 /* ---------- HIV: mucosal cross-section ---------- */
 EYX.N.hiv=['HIV / AIDS',c=>{
@@ -2269,7 +2269,7 @@ EYX.N.hiv=['HIV / AIDS',c=>{
   CD.forEach((m,j)=>{m.material.color.setHex(inf[j]?0xe8453a:0x6fa8e8);SH[j].visible=PR==2});
   txt(['No protection: virions reach CD4 cells through the thin/torn epithelium and dendritic cells: infection starts','CONDOM: a physical barrier stops semen/fluids reaching the mucosa: prevents HIV + most STIs + pregnancy','PrEP: the drug in the CD4 cells (blue shield) stops the virus from establishing infection','ART / U=U: with treatment the viral load becomes undetectable: very few virions, cannot be transmitted sexually'][PR])});
  lb([['Infected fluid',[-1.0,1.95,0]],['Epithelium',[1.1,.65,0]],['Tear / abrasion',[-.5,1.0,0]],['Dendritic cell',[.9,.3,0]],['CD4 T cell',[-.9,.1,0]],['Lymph vessel',[1.0,-1.2,0]]].concat(PR==1?[['Condom',[0,1.2,0]]]:[]),'#ffffff');
- return {t:'HIV: how it enters, how it does not',s:'Protection button: none / condom / PrEP / ART | cell par tap = virus life cycle',rd:6.5,rm:9.5,cam:[0,.05],tg:[0,.4,0],ex:'<button id="eyhp" class="on">'+['No protection','Condom','PrEP','ART (U=U)'][PR]+'</button>'}}];
+ return {t:'HIV: transmission and prevention',s:'Protection button: none / condom / PrEP / ART | Select a cell to view the viral life cycle',rd:6.5,rm:9.5,cam:[0,.05],tg:[0,.4,0],ex:'<button id="eyhp" class="on">'+['No protection','Condom','PrEP','ART (U=U)'][PR]+'</button>'}}];
 
 /* ---------- HIV life cycle inside the CD4 T cell ---------- */
 EYX.N.hivlife=['HIV life cycle',c=>{
@@ -2291,7 +2291,7 @@ EYX.N.hivlife=['HIV life cycle',c=>{
   dna.visible=p>=12&&p<19;dna.position.set(p<15?lerp(-.3,.1,k01((p-12)/3)):.1,p<15?.15:.1,0);nv.forEach((m,i)=>{m.visible=p>=15;const u=k01((p-15-i*1.2)/5);m.position.set(lerp(.5,1.9,u),lerp(-.3,-.1+i*.4,u),0);m.material.opacity=p>=15?1:0});
   txt(ST[st]+' ('+(st+1)+'/6)')});
  lb([['HIV virion',[-2.2,.9,0]],['CD4 + CCR5',[-1.0,-.9,0]],['Nucleus',[.1,.85,0]],['Host DNA',[.1,-.7,0]],['New virions',[1.8,.75,0]]],'#ffffff');
- return {t:'HIV life cycle in a CD4 T cell',s:'7 steps + drug classes | Play/Pause | steps par tap karein',rd:6.5,rm:9.5,cam:[0,.05],tg:[-.2,0,0],ex:'<button id="eyhl" class="on">Playing</button>'}}];
+ return {t:'HIV life cycle in a CD4 T cell',s:'7 steps + drug classes | Play/Pause | Select a step to inspect it',rd:6.5,rm:9.5,cam:[0,.05],tg:[-.2,0,0],ex:'<button id="eyhl" class="on">Playing</button>'}}];
 
 /* ---------- MASTURBATION: myths + hormones ---------- */
 EYX.N.mmyth=['Masturbation: myths + hormones',c=>{
@@ -2312,7 +2312,7 @@ EYX.N.mmyth=['Masturbation: myths + hormones',c=>{
  M.forEach((q,i)=>{const P=part(q[0],q[1],1,i==2?'E:sgenesis':undefined);bx(-1.25+(i%4)*.83,-.65-Math.floor(i/4)*.5,0,.78,.4,.05,q[2],P,.95)});
  const cur=dc(new T.BoxGeometry(.012,1.5,.02),0xffffff,0,.6,.03,{op:.9});let t0=0;fx.push(s=>{const u=(s*.25)%1,x=-1.3+u*2.6;cur.position.x=x;const i=Math.min(4,Math.floor(u*5));txt('Phase: '+PH[i]+': dopamine, endorphin, oxytocin peak at orgasm, PROLACTIN rises after: relaxation, not weakness. Testosterone stays flat.')});
  lb(PH.map((p,i)=>[p,[XP(i),-.15,0]]).concat([['Prolactin',[1.55,1.0,0]],['Testosterone',[1.6,.6,0]]]),'#ffffff');
- return {t:'Masturbation: myths vs facts + hormones',s:'Chart + 7 myth cards | card par tap = fact',rd:6.5,rm:9.5,cam:[0,.05],tg:[0,.7,0]}}];
+ return {t:'Masturbation: myths vs facts + hormones',s:'Chart + 7 myth cards | Select a card to view the facts',rd:6.5,rm:9.5,cam:[0,.05],tg:[0,.7,0]}}];
 
 /* ---------- routing: male + female reproductive structures open the new nested atlas ---------- */
 {const _o5=window.openDV;EYX.old=_o5;
@@ -2499,8 +2499,8 @@ EYX.N.lib=['Atlas library',c=>{
  const {bx,lb,txt}=c;EYX.libAdd('Sex education: myths + facts','sexed',0xff8a9a,'I-pill, HIV, masturbation, sperm, cycle');
  const L=EYX.LIB,n=L.length,rows=Math.ceil(n/2);
  L.forEach((q,i)=>{const P=part(q[0],q[3],1,'E:'+q[1]),x=(i%2?.9:-.9),y=((rows-1)/2-Math.floor(i/2))*.62;bx(x,y,0,1.7,.5,.06,q[2],P,.95)});
- lb(L.map((q,i)=>[q[0],[(i%2?.9:-.9),((rows-1)/2-Math.floor(i/2))*.62,.1]]),'#ffffff');txt('Library: har card ek alag detailed scene hai. Card par tap karke "Open inside" dabayein');
- return {t:'Atlas library',s:'Muscles, cross-sections, awareness scenes | card par tap karein',rd:7,rm:9.5,cam:[0,.05],tg:[0,0,0]}}];
+ lb(L.map((q,i)=>[q[0],[(i%2?.9:-.9),((rows-1)/2-Math.floor(i/2))*.62,.1]]),'#ffffff');txt('Library: each card opens a separate detailed scene. Select a card, then choose "Open inside".');
+ return {t:'Atlas library',s:'Muscles, cross-sections, and clinical anatomy | Select a card to inspect it',rd:7,rm:9.5,cam:[0,.05],tg:[0,0,0]}}];
 if(!document.getElementById('libbtn')){const b=document.createElement('button');b.id='libbtn';b.textContent='Library';b.style.cssText='position:fixed;left:10px;top:176px;z-index:8;padding:9px 13px;border-radius:12px;font-weight:700;background:#0f2a44;color:#7fe0f0;border:1px solid #37d4e8';b.onclick=()=>{init();cur={userData:{name:'Library'}};EYX.st=['lib'];EYX.show('lib')};(document.body||document.documentElement).appendChild(b)}
 }
 /* ---- v11: KIDNEY PHYSIOLOGY: hub > rtrans | rtypes | rvasa | rjga | rhorm | rgfr | rsecr | rgf | rreab | rcounter | rinnerv | rflow | rtime ----
@@ -2543,8 +2543,8 @@ const stateBtn=(id,key,names,node)=>{EYX.btn[id]=b=>{EYX[key]=((EYX[key]||0)+1)%
 EYX.N.renal=['Kidney physiology',c=>{
  const H=[['Glomerular filtration','rgf',0xd8232f,'Filtration barrier: endothelium, GBM, podocytes'],['GFR + Starling forces','rgfr',0xff7a5a,'Pressures, autoregulation'],['Renal blood flow','rflow',0xe04a4a,'Aorta to renal vein'],['Transport mechanism','rtrans',0xf0a040,'Segment-wise Na+, glucose, AA, water'],['Tubular reabsorption','rreab',0xe8c070,'PCT, loop, DCT + glucose Tm'],['Tubular secretion','rsecr',0x6fd08a,'H+, K+, organic anions/cations'],['Countercurrent mechanism','rcounter',0x6fa8e8,'Loop multiplier + gradient'],['Vasa recta explorer','rvasa',0x8a7ad8,'Countercurrent exchange'],['Juxtaglomerular apparatus','rjga',0xb890ff,'Macula densa, JG cells, renin'],['Hormonal regulation','rhorm',0xff8aa0,'ADH, aldosterone, ANP, Ang II'],['Nephron types','rtypes',0x8fc8ff,'Cortical vs juxtamedullary'],['Renal innervation','rinnerv',0xf2e08a,'Sympathetic supply'],['Urine formation timeline','rtime',0xffb060,'Filtration > reabsorption > secretion > excretion']];
  H.forEach((h,i)=>{const P=part(h[0],h[3],1,'E:'+h[1]);c.bx(i%2?.9:-.9,(6-Math.floor(i/2))*.55-.0,0,1.7,.45,.06,h[2],P,.95)});
- c.lb(H.map((h,i)=>[h[0],[i%2?.9:-.9,(6-Math.floor(i/2))*.55,.1]]),'#ffffff');c.txt('Kidney physiology: 13 scenes, ek nephron schematic par');
- return {t:'Kidney physiology',s:'13 topics | card par tap karein',rd:8,rm:11,cam:[0,.05],tg:[0,1.65,0]}}];EYX.libAdd&&EYX.libAdd('Kidney physiology (13 scenes)','renal',0xe04a4a,'Filtration, GFR, transport, countercurrent, JGA, hormones, flow');
+ c.lb(H.map((h,i)=>[h[0],[i%2?.9:-.9,(6-Math.floor(i/2))*.55,.1]]),'#ffffff');c.txt('Kidney physiology: 13 scenes using one schematic nephron');
+ return {t:'Kidney physiology',s:'13 topics | Select a card to inspect it',rd:8,rm:11,cam:[0,.05],tg:[0,1.65,0]}}];EYX.libAdd&&EYX.libAdd('Kidney physiology (13 scenes)','renal',0xe04a4a,'Filtration, GFR, transport, countercurrent, JGA, hormones, flow');
 
 /* ---------- 1 GLOMERULAR FILTRATION (barrier cross-section) ---------- */
 EYX.N.rgf=['Glomerular filtration',c=>{

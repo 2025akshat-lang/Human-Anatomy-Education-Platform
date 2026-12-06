@@ -125,6 +125,19 @@ export default function App() {
             <Icon name="focus" size={17} />
             <span>Clean view</span>
           </Button>
+          <Button
+            className="clean-button library-button"
+            disabled={!loaded}
+            onClick={() =>
+              viewerRef.current?.contentWindow?.postMessage(
+                { type: "human-atlas:open-library" },
+                window.location.origin,
+              )
+            }
+          >
+            <Icon name="layers" size={17} />
+            <span>Atlas library</span>
+          </Button>
         </header>
       )}
 

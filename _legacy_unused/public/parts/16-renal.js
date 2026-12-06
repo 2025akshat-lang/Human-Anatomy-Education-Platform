@@ -38,8 +38,8 @@ const stateBtn=(id,key,names,node)=>{EYX.btn[id]=b=>{EYX[key]=((EYX[key]||0)+1)%
 EYX.N.renal=['Kidney physiology',c=>{
  const H=[['Glomerular filtration','rgf',0xd8232f,'Filtration barrier: endothelium, GBM, podocytes'],['GFR + Starling forces','rgfr',0xff7a5a,'Pressures, autoregulation'],['Renal blood flow','rflow',0xe04a4a,'Aorta to renal vein'],['Transport mechanism','rtrans',0xf0a040,'Segment-wise Na+, glucose, AA, water'],['Tubular reabsorption','rreab',0xe8c070,'PCT, loop, DCT + glucose Tm'],['Tubular secretion','rsecr',0x6fd08a,'H+, K+, organic anions/cations'],['Countercurrent mechanism','rcounter',0x6fa8e8,'Loop multiplier + gradient'],['Vasa recta explorer','rvasa',0x8a7ad8,'Countercurrent exchange'],['Juxtaglomerular apparatus','rjga',0xb890ff,'Macula densa, JG cells, renin'],['Hormonal regulation','rhorm',0xff8aa0,'ADH, aldosterone, ANP, Ang II'],['Nephron types','rtypes',0x8fc8ff,'Cortical vs juxtamedullary'],['Renal innervation','rinnerv',0xf2e08a,'Sympathetic supply'],['Urine formation timeline','rtime',0xffb060,'Filtration > reabsorption > secretion > excretion']];
  H.forEach((h,i)=>{const P=part(h[0],h[3],1,'E:'+h[1]);c.bx(i%2?.9:-.9,(6-Math.floor(i/2))*.55-.0,0,1.7,.45,.06,h[2],P,.95)});
- c.lb(H.map((h,i)=>[h[0],[i%2?.9:-.9,(6-Math.floor(i/2))*.55,.1]]),'#ffffff');c.txt('Kidney physiology: 13 scenes, ek nephron schematic par');
- return {t:'Kidney physiology',s:'13 topics | card par tap karein',rd:8,rm:11,cam:[0,.05],tg:[0,1.65,0]}}];EYX.libAdd&&EYX.libAdd('Kidney physiology (13 scenes)','renal',0xe04a4a,'Filtration, GFR, transport, countercurrent, JGA, hormones, flow');
+ c.lb(H.map((h,i)=>[h[0],[i%2?.9:-.9,(6-Math.floor(i/2))*.55,.1]]),'#ffffff');c.txt('Kidney physiology: 13 scenes using one schematic nephron');
+ return {t:'Kidney physiology',s:'13 topics | Select a card to inspect it',rd:8,rm:11,cam:[0,.05],tg:[0,1.65,0]}}];EYX.libAdd&&EYX.libAdd('Kidney physiology (13 scenes)','renal',0xe04a4a,'Filtration, GFR, transport, countercurrent, JGA, hormones, flow');
 
 /* ---------- 1 GLOMERULAR FILTRATION (barrier cross-section) ---------- */
 EYX.N.rgf=['Glomerular filtration',c=>{

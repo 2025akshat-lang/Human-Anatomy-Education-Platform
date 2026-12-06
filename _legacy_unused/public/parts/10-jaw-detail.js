@@ -38,7 +38,7 @@ EYX.N.mandible=['Mandible',c=>{
  [-.3,.3].forEach(x=>sp(x,.1,1.52,.1,.07,.08,0xd8cfb4,PM,.97));
  sp(0,.2,1.58,.24,.2,.16,0xe0d8c0,PM,.97);
  lb([['Mental protuberance',[0,-.2,1.9]],['Mental foramen',[1.3,.12,1.5]],['Oblique line',[1.9,1.2,.6]],['Alveolar process',[-.8,1.35,1.6]],['Mylohyoid line',[-1.5,.1,.2]],['Angle',[2.35,-.15,-.9]],['Ramus',[2.4,1.0,-.2]],['Coronoid process',[2.0,2.55,0]],['Condylar process (TMJ)',[2.1,2.6,-1.0]],['Mandibular foramen + lingula',[-2.35,1.2,-.35]],['Lower teeth',[0,1.5,1.7]]]);
- txt('Mandible: Kenhub-style landmarks. Condylar process par tap > TMJ cross-section');
+ txt('Mandible: Kenhub-style landmarks. Select the condylar process to open the TMJ cross-section.');
  return {t:'Mandible: landmarks',s:'Body, ramus, angle, foramina, lines | condylar process > TMJ',rd:8.5,rm:12,cam:[.7,.4],tg:[0,.9,.3]}}];
 
 /* ---------- TMJ: sagittal cross-section, anterior = LEFT ---------- */

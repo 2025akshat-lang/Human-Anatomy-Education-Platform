@@ -39,7 +39,7 @@ EYX.N.lids=['Eyelids + conjunctiva',c=>{
   G.forEach(o=>o.m.position.y=o.y-1.15*ph);
   txt(bt>=0?'Blink: orbicularis oculi (CN VII) closes, levator (CN III) relaxes; spreads tears + clears debris':'Palpebral fissure ~30 x 10 mm. Blink ~15-20/min spreads the tear film')});
  lb([['Eyebrow',[-1.5,2.25,0]],['Upper eyelid',[2.4,1.2,0]],['Lower eyelid',[2.4,-1.4,0]],['Eyelashes',[1.3,.95,0]],['Lid margin',[-1.0,-.95,0]],['Medial canthus',[-2.5,.4,0]],['Lateral canthus',[2.5,.3,0]],['Bulbar conjunctiva',[1.3,-.45,0]],['Limbus',[.62,.1,0]],['Iris + pupil',[0,-.12,0]]]);
- return {t:'Eyelids, conjunctiva + front of the eye',s:'Blink button: lids band hote hain | part par tap karein',rd:7,rm:12,cam:[0,.05],tg:[0,0,0],ex:'<button id="eybl" class="on">Blink</button>'}}];
+ return {t:'Eyelids, conjunctiva + front of the eye',s:'Blink button: eyelids close | Select a part to inspect it',rd:7,rm:12,cam:[0,.05],tg:[0,0,0],ex:'<button id="eybl" class="on">Blink</button>'}}];
 
 /* ---------- LIMBUS: cornea-sclera junction ---------- */
 EYX.N.limbus=['Limbus',c=>{
@@ -64,7 +64,7 @@ EYX.N.limbus=['Limbus',c=>{
  sp(.1,-.38,0,.25,.22,.28,0xd9a441,PTm,.95);sp(.4,-.35,0,.1,.07,.1,0x2f6fe0,PSl,.95);tb([[-2.6,-.5,0],[-.3,-.5,0],[-.05,-.4,0]],.03,0xf2e6a0,PDm,.95);
  bx(-1.3,-.7,0,2.6,.3,.8,0xbfe8ff,PAq,.25);
  lb([['Cornea (no vessels)',[-1.8,.9,0]],['Sclera',[1.9,-.25,0]],['Limbal stem cells',[-.1,1.1,0]],['Palisades of Vogt',[-.6,.1,0]],['Conjunctiva',[2.0,1.0,0]],['Episclera',[2.0,.4,0]],['Limbal vessels',[1.2,1.2,0]],['Trabecular meshwork',[-.45,-.85,0]],['Schlemm canal',[.9,-.55,0]],['Descemet ends',[-1.8,-.5,0]]]);
- return {t:'Limbus: cornea meets sclera',s:'Stem cells, vessels, conjunctiva aur drainage angle | part par tap karein',rd:6,rm:10,cam:[0,.1],tg:[0,.1,0]}}];
+ return {t:'Limbus: cornea meets sclera',s:'Stem cells, vessels, conjunctiva, and drainage angle | Select a part to inspect it',rd:6,rm:10,cam:[0,.1],tg:[0,.1,0]}}];
 
 /* ---------- NEAR RESPONSE: accommodation + convergence + miosis ---------- */
 EYX.N.near=['Near response',c=>{
@@ -128,7 +128,7 @@ EYX.N.antdis=['Anterior segment diseases',c=>{
  EYX.dx=EYX.dx||0;const nm=()=>C[EYX.dx].name+' >';
  EYX.btn.eydx=b=>{EYX.dx=(EYX.dx+1)%C.length;b.textContent=nm()};EYX.btn.eydp=()=>{EYX.dx=(EYX.dx+C.length-1)%C.length;const e=document.getElementById('eydx');if(e)e.textContent=nm()};
  fx.push(s=>{C.forEach((g,i)=>g.ms.forEach(m=>m.visible=i==EYX.dx));txt(C[EYX.dx].sum)});
- return {t:'Anterior segment diseases',s:'Next/Prev: 12 conditions | affected part par tap karein',rd:7,rm:12,cam:[0,.05],tg:[0,0,0],ex:'<button id="eydp">&lt; Prev</button><button id="eydx" class="on">'+nm()+'</button>'}}];
+ return {t:'Anterior segment diseases',s:'Next/Prev: 12 conditions | Select the affected area',rd:7,rm:12,cam:[0,.05],tg:[0,0,0],ex:'<button id="eydp">&lt; Prev</button><button id="eydx" class="on">'+nm()+'</button>'}}];
 
 /* ---------- CATARACT TYPES (view through the dilated pupil) ---------- */
 EYX.N.cataract=['Cataract types',c=>{
@@ -178,7 +178,7 @@ EYX.N.cornea=['Cornea',c=>{
  tb([[1.7,.8,.1],[.9,.9,.1],[.2,1.2,.1]],.025,0xf2e08a,P7,.95);tb([[.2,1.2,.1],[.2,1.5,.1],[.2,1.85,.1]],.02,0xf2e08a,P7,.95);tb([[-1.4,1.47,.1],[1.4,1.47,.1]],.015,0xf2e08a,P7,.9);
  bx(1.7,.85,0,.22,2.6,1.2,0xd9a441,P8,.5);sp(0,2.35,0,.12,.12,.12,0xd05050,P9,1);
  lb([['Tear film',[-1.9,2.05,0]],['Epithelium',[-1.9,1.7,0]],['Bowman',[-1.9,1.4,0]],['Stroma',[-1.9,.8,0]],['Descemet',[-1.9,.05,0]],['Endothelium',[-1.9,-.12,.3]],['Aqueous',[-1.9,-.45,0]],['Limbus',[1.95,2.2,0]],['Corneal diseases',[0,2.65,0]]]);
- return {t:'Cornea: 5 layers',s:'Epithelium > Bowman > Stroma > Descemet > Endothelium | Stroma par tap = transparency',rd:5.6,rm:9,cam:[.35,.2],tg:[0,.9,0]}}];
+ return {t:'Cornea: 5 layers',s:'Epithelium > Bowman > Stroma > Descemet > Endothelium | Select the stroma to view transparency',rd:5.6,rm:9,cam:[.35,.2],tg:[0,.9,0]}}];
 
 /* ---------- STROMA: collagen lattice, why it is transparent ---------- */
 EYX.N.stroma=['Stroma',c=>{
@@ -197,7 +197,7 @@ EYX.N.stroma=['Stroma',c=>{
   D.forEach(d=>{d.x+=dt*d.sp;if(d.x>2.3){d.x=-2.4;d.y=-1.3+Math.random()*2.6;d.vy=0}if(u>.5&&Math.abs(d.x%.8)<.04)d.vy+=(Math.random()-.5)*.6;d.y+=d.vy*dt;d.m.position.set(d.x,d.y,.15)});
   c.txt(ed()?'Oedema: lattice disordered, light scatters in all directions = cloudy cornea':'Regular lattice: scattered waves cancel, light passes straight = transparent')});
  c.lb([['Collagen fibril (end-on)',[-1.5,1.65,0]],['Keratocyte',[-.9,.35,0]],['Proteoglycan',[-1.3,-1.7,0]],['Light',[-2.1,1.1,0]]]);
- return {t:'Stroma: why the cornea is clear',s:'Collagen lattice end-on | Oedema button se scatter dekhein',rd:5.6,rm:9,cam:[0,.05],tg:[0,0,0],ex:'<button id="eyed">Oedema: OFF</button>'}}];
+ return {t:'Stroma: why the cornea is clear',s:'Collagen lattice end-on | Use the oedema button to view light scattering',rd:5.6,rm:9,cam:[0,.05],tg:[0,0,0],ex:'<button id="eyed">Oedema: OFF</button>'}}];
 
 /* ---------- IRIS: muscles + pupil size ---------- */
 EYX.N.iris=['Iris + pupil',c=>{
@@ -221,7 +221,7 @@ EYX.N.iris=['Iris + pupil',c=>{
   txt(EYX.br?'Bright light: sphincter contracts (CN III) > pupil ~2 mm (miosis)':'Dark: dilator contracts (sympathetic) > pupil up to 8 mm (mydriasis)')});
  EYX.btn.eybr=b=>{EYX.br=!EYX.br;b.textContent=EYX.br?'Bright':'Dark'};
  lb([['Pupil',[0,0,.2]],['Sphincter',[.0,.95,.1]],['Dilator (radial)',[-1.0,-.4,.1]],['Collarette',[.95,-.3,.1]],['Sclera',[1.25,-.95,0]],['Parasympathetic',[-.55,1.45,0]],['Sympathetic',[.9,-1.2,0]]]);
- return {t:'Iris + pupil muscles',s:'Bright/Dark button: sphincter vs dilator | part par tap karein',rd:3.4,rm:5.4,cam:[0,.08],tg:[0,0,0],ex:'<button id="eybr" class="on">'+(EYX.br?'Bright':'Dark')+'</button>'}}];
+ return {t:'Iris + pupil muscles',s:'Bright/Dark button: sphincter vs dilator | Select a part to inspect it',rd:3.4,rm:5.4,cam:[0,.08],tg:[0,0,0],ex:'<button id="eybr" class="on">'+(EYX.br?'Bright':'Dark')+'</button>'}}];
 
 /* ---------- PLR: pupillary light reflex pathway ---------- */
 EYX.N.plr=['Light reflex',c=>{
@@ -246,7 +246,7 @@ EYX.N.plr=['Light reflex',c=>{
   eff.forEach(a=>a.d.forEach((d,j)=>d.position.copy(a.cp.getPointAt((s*.25+j/5)%1))));p+=(.2-p)*.04;eyes.forEach(e=>e.pu.scale.set(.2,.2,1));
   txt('Light in '+(EYX.side>0?'right':'left')+' eye > afferent CN II > both pretectal nuclei > both E-W nuclei > CN III > BOTH pupils constrict')});
  lb([['Retina / CN II',[-2.0,-1.0,0]],['Optic chiasma',[0,-.9,0]],['Pretectal nucleus',[-1.05,.45,0]],['Edinger-Westphal',[0,1.85,0]],['CN III',[2.15,.5,0]],['Ciliary ganglion',[2.1,-1.05,0]],['Pupil (both)',[0,-2.5,0]]]);
- return {t:'Pupillary light reflex',s:'Ek aankh me roshni > dono pupils sikudte hain (direct + consensual)',rd:7,rm:11,cam:[0,.05],tg:[0,-.2,0],ex:'<button id="eysd" class="on">Light on: right eye</button>'}}];
+ return {t:'Pupillary light reflex',s:'Light in one eye constricts both pupils (direct and consensual reflexes)',rd:7,rm:11,cam:[0,.05],tg:[0,-.2,0],ex:'<button id="eysd" class="on">Light on: right eye</button>'}}];
 
 /* ---------- LENS: accommodation ---------- */
 EYX.N.lens=['Lens',c=>{

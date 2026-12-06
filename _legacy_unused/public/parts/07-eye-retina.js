@@ -27,9 +27,9 @@ EYX.N.retina=['Retina',c=>{
  for(let i=0;i<8;i++){bx(-1.15+i*.33,-1.2,0,.31,.2,.4,0x8a5a3a,PRp,.92);sp(-1.15+i*.33,-1.12,.2,.025,.025,.025,0x2b1a10,PRp,1)}
  bx(0,-1.2,0,2.7,.02,.3,0xd0c0a0,PRp,.9);
  const D=[];for(let k=0;k<14;k++)D.push(dc(new T.SphereGeometry(.04,8,6),0xffe36a,-1.2+(k%7)*.4,0,0,{op:1}));
- fx.push(s=>{D.forEach((d,k)=>{const u=((s*.25+k/14)%1);d.position.y=3.5-u*4.3;d.position.x=-1.2+(k%7)*.4+Math.sin(s*2+k)*.04});txt('Light neeche se nahi, UPAR se aata hai: sab layers cross karke rods/cones tak (inverted retina)')});
+ fx.push(s=>{D.forEach((d,k)=>{const u=((s*.25+k/14)%1);d.position.y=3.5-u*4.3;d.position.x=-1.2+(k%7)*.4+Math.sin(s*2+k)*.04});txt('Light enters from above and passes through all retinal layers to reach the rods and cones (inverted retina).')});
  lb(L.filter((a,i)=>i!=7).map(a=>[a[0],[-1.55,a[1],.05]]));
- return {t:'Retina: 10 layers',s:'Rod/Cone > Bipolar > Ganglion | part par tap karein',rd:6.5,rm:10.5,cam:[0,.03],tg:[0,.9,0]}}];
+ return {t:'Retina: 10 layers',s:'Rod/Cone > Bipolar > Ganglion | Select a part to inspect it',rd:6.5,rm:10.5,cam:[0,.03],tg:[0,.9,0]}}];
 
 /* ---------- PHOTO: rod cell, dark vs light ---------- */
 EYX.N.photo=['Rod cell',c=>{
@@ -59,7 +59,7 @@ EYX.N.photo=['Rod cell',c=>{
   const h=.5+.95*v;gauge.scale.y=h;gauge.position.y=-.3+h/2;gauge.material.color.setHex(v>.5?0x4a9fe8:0xffb060);
   txt(EYX.pl?'LIGHT: rhodopsin > transducin > PDE6, cGMP falls, channels close, Vm -65 mV, glutamate DOWN':'DARK: cGMP high, CNG open, Na+/Ca2+ IN (dark current), Vm -40 mV, glutamate released continuously')});
  lb([['Synaptic spherule',[1.0,3.1,0]],['Nucleus',[.9,2.0,0]],['Inner segment',[.95,.8,0]],['Connecting cilium',[1.2,.1,0]],['Outer segment',[-1.05,-1.2,0]],['Dark current',[-1.15,-.5,0]],['Vm',[1.5,-1.0,0]]]);
- return {t:'Rod photoreceptor',s:'Dark / Light button: dark current + glutamate | part par tap karein',rd:8.5,rm:13,cam:[0,.03],tg:[.2,.55,0],ex:'<button id="eypl">Dark state</button>'}}];
+ return {t:'Rod photoreceptor',s:'Dark / Light button: dark current + glutamate | Select a part to inspect it',rd:8.5,rm:13,cam:[0,.03],tg:[.2,.55,0],ex:'<button id="eypl">Dark state</button>'}}];
 
 /* ---------- CASCADE: rhodopsin > transducin > PDE6 ---------- */
 EYX.N.cascade=['Phototransduction',c=>{
@@ -125,7 +125,7 @@ EYX.N.onoff=['ON/OFF circuit',c=>{
   sk.forEach(k=>{const u=((s*.7+k.o)%1);k.a.visible=v>.5;k.b.visible=v<.5;k.a.position.copy(ax.getPointAt(u));k.b.position.copy(ax2.getPointAt(u))});
   txt(EYX.ls?'LIGHT: cone hyperpolarised, less glutamate > ON bipolar DEPOLARISES > ON ganglion FIRES; OFF bipolar hyperpolarises, OFF ganglion quiet':'DARK: cone releases glutamate > ON bipolar hyperpolarised (mGluR6), OFF bipolar depolarised (AMPA) > OFF ganglion fires')});
  lb([['Cone terminal',[-1.2,-1.8,0]],['Horizontal cell',[1.0,-1.0,0]],['ON bipolar (mGluR6)',[-1.1,.1,0]],['OFF bipolar (AMPA)',[1.1,.1,0]],['Sublamina a (OFF)',[1.3,1.4,0]],['Sublamina b (ON)',[-1.3,1.95,0]],['ON ganglion',[-1.15,2.65,0]],['OFF ganglion',[1.15,2.65,0]]]);
- return {t:'ON / OFF signal processing',s:'Light button: ON pathway vs OFF pathway | part par tap karein',rd:9,rm:14,cam:[0,.03],tg:[0,.7,0],ex:'<button id="eyls">Light: OFF</button>'}}];
+ return {t:'ON / OFF signal processing',s:'Light button: ON pathway vs OFF pathway | Select a part to inspect it',rd:9,rm:14,cam:[0,.03],tg:[0,.7,0],ex:'<button id="eyls">Light: OFF</button>'}}];
 
 /* ---------- FUNDUS: optic disc, macula, blind spot ---------- */
 EYX.N.fundus=['Fundus + optic disc',c=>{
@@ -147,7 +147,7 @@ EYX.N.fundus=['Fundus + optic disc',c=>{
  bx(0,-2.6,0,2.8,.55,.02,0xf8f8f8,P7,.98);bx(-1.05,-2.6,.02,.3,.04,.01,0x111111,P7,1);bx(-1.05,-2.6,.02,.04,.3,.01,0x111111,P7,1);ad(new T.CircleGeometry(.12,24),0x111111,.9,-2.6,.02,{op:1},P7);
  fx.push(s=>{const u=EYX.cup?.24:.14;cup.scale.x+=(u-cup.scale.x)*.08;cup.scale.y=cup.scale.x;txt(EYX.cup?'Glaucomatous cupping: cup:disc ~0.8, rim thinned, vessels bayonet over the edge':'Normal disc: cup:disc ~0.3. No photoreceptors on the disc = blind spot')});
  lb([['Optic disc',[1.2,.45,0]],['Cup',[.75,-.55,0]],['Macula / fovea',[-.5,-.55,0]],['Artery',[-.4,1.2,0]],['Vein',[.1,-1.2,0]],['Blind-spot test',[0,-3.0,0]]]);
- return {t:'Fundus: disc, macula, blind spot',s:'Left-eye fundus | cup button = glaucoma | disc par tap = visual pathway',rd:5.8,rm:10,cam:[0,.03],tg:[0,-.5,0],ex:'<button id="eycp">Cup:disc 0.3</button>'}}];
+ return {t:'Fundus: disc, macula, blind spot',s:'Left-eye fundus | cup button = glaucoma | select the disc to view the visual pathway',rd:5.8,rm:10,cam:[0,.03],tg:[0,-.5,0],ex:'<button id="eycp">Cup:disc 0.3</button>'}}];
 
 /* ---------- NERVE: visual pathway ---------- */
 EYX.N.nerve=['Visual pathway',c=>{

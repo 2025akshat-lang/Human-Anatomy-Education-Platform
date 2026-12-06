@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs"
 
 const catalogue = JSON.parse(
-  readFileSync("public/data/feature-catalogue.json", "utf8"),
+  readFileSync("scripts/data/feature-catalogue.json", "utf8"),
 )
 const rows = catalogue.features.filter(
   (feature) => feature.domain === "Reproductive system",
@@ -125,7 +125,8 @@ const evidence = {
     micro: "independent",
     relationships: "partial",
     neurovascular: "partial",
-    evidence: "Separate pregnancy-state placenta with plates and villous-tree geometry",
+    evidence:
+      "Separate pregnancy-state placenta with plates and villous-tree geometry",
   },
   "Prostate zones": {
     gross: "independent",
@@ -171,7 +172,8 @@ const evidence = {
     detail: "independent",
     relationships: "partial",
     neurovascular: "partial",
-    evidence: "Ligament and ovarian-vessel relation shown but share grouped parts",
+    evidence:
+      "Ligament and ovarian-vessel relation shown but share grouped parts",
   },
   Testis: {
     gross: "independent",
@@ -183,7 +185,8 @@ const evidence = {
   "Tunica albuginea": {
     gross: "independent",
     detail: "independent",
-    evidence: "Mentioned and represented within combined tunica/testis or penis parts",
+    evidence:
+      "Mentioned and represented within combined tunica/testis or penis parts",
   },
   "Tunica vaginalis": {
     gross: "independent",
@@ -195,7 +198,8 @@ const evidence = {
     detail: "independent",
     relationships: "partial",
     neurovascular: "partial",
-    evidence: "Separate pregnancy-state cord with Wharton-jelly sheath and three vessels",
+    evidence:
+      "Separate pregnancy-state cord with Wharton-jelly sheath and three vessels",
   },
   "Uterine tube": {
     gross: "independent",
@@ -220,7 +224,8 @@ const evidence = {
     gross: "independent",
     detail: "independent",
     relationships: "partial",
-    evidence: "Labia majora/minora, vestibule, clitoris, bulbs and greater vestibular glands are separated",
+    evidence:
+      "Labia majora/minora, vestibule, clitoris, bulbs and greater vestibular glands are separated",
   },
 }
 
@@ -239,7 +244,8 @@ const structures = [...new Set(rows.map((row) => row.structure))]
       neurovascular: record.neurovascular ?? "missing",
       lymphatics: record.lymphatics ?? "missing",
       validation: "pending",
-      evidence: record.evidence ?? "No reviewed implementation evidence recorded",
+      evidence:
+        record.evidence ?? "No reviewed implementation evidence recorded",
     }
   })
 
@@ -330,7 +336,9 @@ ${table}
 - Partial lymphatic coverage: **${counts.lymphatics.partial ?? 0}/${structures.length}**
 - Anatomically validated structures: **0/${structures.length}**
 
-Completely unevidenced structures: **${missing.length ? missing.join(", ") : "None"}**.
+Completely unevidenced structures: **${
+  missing.length ? missing.join(", ") : "None"
+}**.
 
 ## P0 implementation backlog
 

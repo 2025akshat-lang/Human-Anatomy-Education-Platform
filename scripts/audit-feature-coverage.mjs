@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs"
 
 const catalogue = JSON.parse(
-  readFileSync("public/data/feature-catalogue.json", "utf8"),
+  readFileSync("scripts/data/feature-catalogue.json", "utf8"),
 )
 const viewer = readFileSync("public/human-atlas-3d.html", "utf8")
 
@@ -68,13 +68,12 @@ const structures = [...grouped.values()].map((record) => {
 })
 
 const counts = structures.reduce((result, structure) => {
-  result[structure.evidenceStatus] =
-    (result[structure.evidenceStatus] ?? 0) + 1
+  result[structure.evidenceStatus] = (result[structure.evidenceStatus] ?? 0) + 1
   return result
 }, {})
 
 const output = {
-  generatedFrom: "public/data/feature-catalogue.json",
+  generatedFrom: "scripts/data/feature-catalogue.json",
   sourceFeatureRows: catalogue.features.length,
   uniqueStructures: structures.length,
   method:

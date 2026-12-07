@@ -21,9 +21,7 @@ const D=[
 ["b16-tentorium-cerebelli","Tentorium cerebelli","dural fold",0xd0a860,"e",[0,0.3,1.3,1.5,0.03,0.9],0.35,1,[0,0.37,1.3]],
 ["b16-diaphragma-sellae","Diaphragma sellae","dural fold",0xf26a5a,"e",[0,-0.85,-0.55,0.25,0.02,0.2],0.92,0,0],
 ["b16-arachnoid-granulations","Arachnoid granulations","CSF drainage",0xf2f2f2,"e",[0,1.9,-0.3,0.08,0.07,0.2],0.92,1,[0,2.01,-0.3]],
-[null,"Pituitary (context)","sella",0x9a6fd0,"e",[0,-0.95,-0.55,0.12,0.1,0.14],0.92,0,0],
-["b16-basilar-venous-plexus","Basilar venous plexus","venous plexus",0xc058d6,"t",[[[0,-0.85,-0.1],[0,-1.1,0.5]]],0.95,0,0,0.05],
-["b16-marginal-sinus","Marginal sinus","dural venous sinus",0x6a7be8,"e",[0,-1.15,1.75,0.14,0.1,0.12],0.92,0,0]
+["b16-basilar-venous-plexus","Basilar venous plexus","venous plexus",0xc058d6,"t",[[[0,-0.85,-0.1],[0,-1.1,0.5]]],0.95,0,0,0.05]
 ];
 EYX.N.bssinus=['Dural folds and venous sinuses',c=>{
  const {sp,tb,dc,lb}=c;
@@ -37,5 +35,5 @@ EYX.N.bssinus=['Dural folds and venous sinuses',c=>{
  EYX.btn.bdshb=b=>{EYX.bdsh=!EYX.bdsh;shell.material.opacity=EYX.bdsh?.06:.01;b.textContent=EYX.bdsh?'Outline: ON':'Outline: OFF';b.classList.toggle('on',EYX.bdsh)};
  return {t:'Dural folds and venous sinuses',s:'Right side, anterior left | blue shades = sinuses | tan/grey sheets = falx and tentorium',rd:8.5,rm:12,cam:[-1.2, 0.3],tg:[0, 0.5, 0.3],ex:'<button id="bdshb" class="on">Outline: ON</button>'}}];
 if(EYX.libAdd)EYX.libAdd('Dural folds and venous sinuses (schematic)','bssinus',0x3a6fd0,'Falx, tentorium, superior sagittal, straight, transverse, sigmoid, petrosal and cavernous sinuses');
-try{if(window.BrainReg&&window.BrainReg.define){window.BrainReg.define(["b16-arachnoid-granulations", "b16-basilar-venous-plexus", "b16-cavernous-sinus", "b16-confluence-of-sinuses", "b16-diaphragma-sellae", "b16-falx-cerebri", "b16-inferior-petrosal-sinus", "b16-inferior-sagittal-sinus", "b16-intercavernous-sinus", "b16-marginal-sinus", "b16-sigmoid-sinus", "b16-straight-sinus", "b16-superior-petrosal-sinus", "b16-superior-sagittal-sinus", "b16-tentorium-cerebelli", "b16-transverse-sinus", "b16-vein-of-galen"].map(id=>({id:id,status:'m',node:'bssinus'})))}}catch(e){console.warn('s16-dura-sinuses-3d.js define failed',e)}
+try{if(window.BrainReg&&window.BrainReg.define){window.BrainReg.define(["b16-arachnoid-granulations", "b16-basilar-venous-plexus", "b16-cavernous-sinus", "b16-confluence-of-sinuses", "b16-diaphragma-sellae", "b16-falx-cerebri", "b16-inferior-petrosal-sinus", "b16-inferior-sagittal-sinus", "b16-intercavernous-sinus", "b16-sigmoid-sinus", "b16-straight-sinus", "b16-superior-petrosal-sinus", "b16-superior-sagittal-sinus", "b16-tentorium-cerebelli", "b16-transverse-sinus", "b16-vein-of-galen"].map(id=>({id:id,status:'m',node:'bssinus'})))}}catch(e){console.warn('s16-dura-sinuses-3d.js define failed',e)}
 })();

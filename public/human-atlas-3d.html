@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HUMAN ATLAS — Interactive 3D Anatomy</title>
 <link rel="stylesheet" href="./styles/anatomy-viewer.css">
+<link rel="icon" href="data:,">
 <script>
 (()=>{const reportFailure=()=>{if(window.parent!==window)window.parent.postMessage({type:'human-atlas:viewer-error'},location.origin)};
 window.addEventListener('error',reportFailure);window.addEventListener('unhandledrejection',reportFailure)})();
@@ -10,7 +11,7 @@ window.addEventListener('error',reportFailure);window.addEventListener('unhandle
 </head><body>
 <canvas id="c"></canvas>
 <div class="top"><b>HUMAN ATLAS</b>
-<div class="seg" id="md"><button data-m="3D" class="on">3D</button><button data-m="4D">4D</button></div></div>
+<div class="seg" id="md"><button data-m="3D" title="Model" class="on">3D</button><button data-m="4D" title="Inside">4D</button><button data-m="5D" title="Function">5D</button></div></div>
 
 <div class="ban dg" id="ban"></div>
 <div class="card" id="card" hidden><button id="zout" class="x" aria-label="Close details">×</button><h3 id="nm" class="dg"></h3><p id="in"></p><button id="detail">Open cutaway</button></div>
@@ -44,6 +45,7 @@ window.addEventListener('error',reportFailure);window.addEventListener('unhandle
 <script src="./js/anatomy-layers.js"></script>
 <script src="./js/camera-views.js"></script>
 <script src="./js/zoom-pan.js"></script>
+<script src="./js/modes.js"></script>
 <script>
 const T=THREE,$=s=>document.querySelector(s),el=$('#c');
 let viewerReadyRequested=false,viewerFirstFrameRendered=false;
@@ -517,9 +519,9 @@ function view(v){if(v=='reset'){clr();return}
  const th={front:0,side:Math.PI/2,back:Math.PI}[v];
  if(v=='top'){W.el=1.45}else{W.th=V.th+wrap(th-V.th);W.el=.1}}
 function ban(msg){const b=$('#ban');b.style.display=msg?'block':'none';b.textContent=msg||''}
-function setMode(m){mode=m;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==m));
- if(m=='4D'){L.bones=true;L.organs=true;L.vessels=true;L.skin=false}
- applyL();clr();ban(m=='4D'&&CAP?LIVE:'')}
+function setMode(m){AtlasModes.set(m);mode=AtlasModes.get();document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==mode));
+ if(mode=='5D'){L.bones=true;L.organs=true;L.vessels=true;L.skin=false}
+ applyL();clr();ban(AtlasModes.info(mode).desc+(AtlasModes.isLive()?' '+LIVE:''))}
 /* ---- INPUT ---- */
 const RC=new T.Raycaster();
 function tap(e){const r=el.getBoundingClientRect();
@@ -527,14 +529,14 @@ function tap(e){const r=el.getBoundingClientRect();
  const h=RC.intersectObjects(pick.filter(m=>{let o=m,ok=true;while(o){if(!o.visible)ok=false;o=o.parent}return ok}));
  if(!h.length){if(selm)clr();return}
  const m=(h.find(x=>/^Gallbladder/.test(x.object.userData.name))||h[0]).object;
- if(m===selm||!CAP||mode=='4D'){if(m.parent===G.vessels)openMV(m.userData.name,/vein|vena|jugular|saphenous/i.test(m.userData.name)?'v':'a');else openDV(m,mode=='4D');return}
+ if(AtlasModes.canOpenDetail()&&(m===selm||!CAP||mode!='3D')){openDV(m,AtlasModes.isLive());return}
  sel(m)}
 /* ---- UI ---- */
 $('#md').onclick=e=>e.target.dataset.m&&setMode(e.target.dataset.m);
 HumanAtlasCameraViews.bind($('.studio-dock'),view);
 $('#zi').onclick=()=>zm(.75,innerWidth/2,innerHeight/2);$('#zo').onclick=()=>zm(1.3,innerWidth/2,innerHeight/2);
 $('#zout').onclick=()=>clr();
-$('#detail').onclick=()=>{if(selm)openDV(selm,false)};
+$('#detail').onclick=()=>{if(!AtlasModes.canOpenDetail()){ban('3D shows the model only. Switch to 4D (Inside) or 5D (Function) to open this structure.');return}if(selm)openDV(selm,AtlasModes.isLive())};
 HumanAtlasLayers.bind($('#ch'),k=>{L[k]=!L[k];applyL()});
 let panEnabled=false;
 $('#pan-toggle').onclick=event=>{panEnabled=!panEnabled;event.currentTarget.setAttribute('aria-pressed',String(panEnabled));event.currentTarget.classList.toggle('on',panEnabled)};
@@ -2745,7 +2747,9 @@ EYX.N.rtime=['Urine formation timeline',c=>{
 /* ---- CAPTION + DRAG ---- */
 let CAP=true;const DET='Detail mode: internal composition and flow relationships.',LIVE='Live: Heart 72 bpm, Lungs 15/min. Muscles ON: biceps contracts, triceps relaxes';
 function capUI(){if(selm)$('#in').textContent=CAP?selm.userData.info:DET}
-$('#cp').onclick=()=>{if(selm)openDV(selm,mode=='4D');else ban('Select a structure, then tap Details or tap the structure again')};
+const _openDVWithModeBadge=window.openDV;
+window.openDV=(m,live)=>{const result=_openDVWithModeBadge(m,live),title=$('#dtt');if(title)title.insertAdjacentHTML('afterbegin',AtlasModes.badge());return result};
+$('#cp').onclick=()=>{if(!AtlasModes.canOpenDetail()){ban('3D shows the model only. Switch to 4D (Inside) or 5D (Function) to open this structure.');return}if(selm)openDV(selm,AtlasModes.isLive());else ban('Select a structure, then tap Details or tap the structure again')};
 
 function drag(h,box){let sx=0,sy=0,ox=0,oy=0,dn=false;
  h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;dn=true;sx=e.clientX-ox;sy=e.clientY-oy;h.setPointerCapture(e.pointerId);e.stopPropagation()});
@@ -2819,7 +2823,7 @@ const clk=new T.Clock();
 (function loop(){requestAnimationFrame(loop);const t=clk.getElapsedTime(),nw=performance.now(),dt=Math.min(.05,(nw-(loop.l||nw))/1000),f=1-Math.exp(-dt*10);loop.l=nw;
  V.th+=(W.th-V.th)*f;V.el+=(W.el-V.el)*f;V.r+=(W.r-V.r)*f;V.t.lerp(W.t,f);
  C.position.set(V.t.x+V.r*Math.sin(V.th)*Math.cos(V.el),V.t.y+V.r*Math.sin(V.el),V.t.z+V.r*Math.cos(V.th)*Math.cos(V.el));C.lookAt(V.t);
- const a=mode=='4D',p=(t*1.2)%1,hb=a&&p<.15?Math.sin(p/.15*Math.PI):0,br=a?(Math.sin(t*Math.PI*.5)+1)/2:0;
+ const a=mode=='5D',p=(t*1.2)%1,hb=a&&p<.15?Math.sin(p/.15*Math.PI):0,br=a?(Math.sin(t*Math.PI*.5)+1)/2:0;
  heart.scale.copy(heart.userData.bs).multiplyScalar(1+.15*hb);
  lungs.forEach(l=>l.scale.set(l.userData.bs.x*(1+.07*br),l.userData.bs.y*(1+.1*br),l.userData.bs.z*(1+.07*br)));
  RG.scale.setScalar(1+.03*br);xanim(a,t,hb);
@@ -2841,10 +2845,12 @@ applyL();
 <script src="./js/eye/eye-retina.js"></script>
 <script src="./js/eye/eye-orbit.js"></script>
 <script src="./js/eye/eye-clinical.js"></script>
+<script src="./js/eye/eye-modes.js"></script>
 <script src="./js/eye/eye-lab.js"></script>
 <script src="./js/brain/brain-catalogue.js"></script>
 <script src="./js/brain/brain-core.js"></script>
 <script src="./js/brain/brain-hub.js"></script>
 <script src="./js/brain/categories/index.js"></script>
 <script src="./js/brain/brain-sections.js"></script>
+<script src="./js/brain/brain-modes.js"></script>
 <script src="./js/brain/brain-lab.js"></script></body></html>

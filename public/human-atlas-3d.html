@@ -10,7 +10,7 @@ window.addEventListener('error',reportFailure);window.addEventListener('unhandle
 </head><body>
 <canvas id="c"></canvas>
 <div class="top"><b>HUMAN ATLAS</b>
-<div class="seg" id="md"><button data-m="3D" class="on">3D</button><button data-m="4D">4D</button><button data-m="5D">Bones</button></div></div>
+<div class="seg" id="md"><button data-m="3D" class="on">3D</button><button data-m="4D">4D</button></div></div>
 
 <div class="ban dg" id="ban"></div>
 <div class="card" id="card" hidden><button id="zout" class="x" aria-label="Close details">×</button><h3 id="nm" class="dg"></h3><p id="in"></p><button id="detail">Open cutaway</button></div>
@@ -517,11 +517,8 @@ function view(v){if(v=='reset'){clr();return}
  const th={front:0,side:Math.PI/2,back:Math.PI}[v];
  if(v=='top'){W.el=1.45}else{W.th=V.th+wrap(th-V.th);W.el=.1}}
 function ban(msg){const b=$('#ban');b.style.display=msg?'block':'none';b.textContent=msg||''}
-const bonesViewLayers={};
-function setMode(m){const previousMode=mode;if(m=='5D'&&previousMode!='5D')Object.assign(bonesViewLayers,L);
- if(m!='5D'&&previousMode=='5D')Object.assign(L,bonesViewLayers);
- mode=m;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==m));
- if(m=='4D'){L.bones=true;L.organs=true;L.vessels=true;L.skin=false}if(m=='5D'){L.bones=true;L.organs=false;L.vessels=false;L.nerves=false;L.skin=false;L.muscles=false}
+function setMode(m){mode=m;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==m));
+ if(m=='4D'){L.bones=true;L.organs=true;L.vessels=true;L.skin=false}
  applyL();clr();ban(m=='4D'&&CAP?LIVE:'')}
 /* ---- INPUT ---- */
 const RC=new T.Raycaster();

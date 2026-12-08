@@ -74,7 +74,7 @@ export default function App() {
     <path d="M6 33H20L24 25L30 42L35 29L38 33H58" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 </span>
-            </span>
+            
             <span>
               HUMAN <b>ATLAS</b>
             </span>

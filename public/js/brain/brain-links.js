@@ -90,5 +90,8 @@ const SCENES=/^bs(lobes|brod|layers|thal|hypo|bg|hipp|comm|proj|asc|cereb|stem|s
 const libAdd=EYX.libAdd;
 if(typeof libAdd==='function')EYX.libAdd=function(title,id,col,blurb){if(SCENES.test(id))return;return libAdd.call(this,title,id,col,blurb)};
 
+/* 3) one clear way in: the brain cross-section (use the Plane button: axial, coronal, sagittal) */
+if(typeof EYX.libAdd==='function')EYX.libAdd('Brain: explore inside','brain',0xc87872,'Cross-sections. Tap a part, then Open inside, to go deeper. Plane button: Sagittal shows hypothalamus, thalamus, brainstem.');
+
 window.BrainLinks={table:L,version:1};
 })();

@@ -120,7 +120,7 @@ EYX.N.vcycle=['Visual cycle',c=>{
  POS.forEach((p,i)=>sp(p[0],p[1],0,.14,.14,.14,SC[i],PP[i],1));sp(2.9,-1.9,0,.12,.12,.12,0xffa040,PVA,1);tb([[2.9,-1.9,0],[2.5,-1.4,0],[1.2,-1.15,0]],.02,0xffa040,PVA,.8);
  const cp=poly([...POS.map(p=>[p[0],p[1],.05]),[POS[0][0],POS[0][1],.05]]),DT=[];for(let k=0;k<12;k++)DT.push(dc(new T.SphereGeometry(.05,8,6),0xffffff,0,0,0,{op:1}));
  bx(3.5,.2,0,.3,2.4,.2,0x555555,PGa,.6);const fill=bx(3.5,-1,0,.3,1,.2,0x4a9fe8,PGa,.95);
- let r=1,u0=0,t0=0;fx.push(s=>{const dt=Math.min(.1,s-t0);t0=s,st=EYX.vc,bl=[0,.14,.14][st],su=[1,1,.12][st],rg=.09*su*(1-r);r=k01(r+(-bl*r+rg)*dt);u0=(u0+dt*(.03+(bl*r+rg)*1.6))%1;
+ let r=1,u0=0,t0=0;fx.push(s=>{const dt=Math.min(.1,s-t0);t0=s;const st=EYX.vc,bl=[0,.14,.14][st],su=[1,1,.12][st],rg=.09*su*(1-r);r=k01(r+(-bl*r+rg)*dt);u0=(u0+dt*(.03+(bl*r+rg)*1.6))%1;
   DT.forEach((d,k)=>{const u=(u0+k/12)%1;d.position.copy(cp.getPointAt(Math.min(.999,u)));d.material.color.setHex(SC[Math.floor(u*6)%6])});
   fill.scale.y=Math.max(.02,r*2.4);fill.position.y=-1+fill.scale.y/2;fill.material.color.setHex(r>.5?0x4a9fe8:0xe0402f);
   txt(['Dark: unbleached rhodopsin is rebuilt; 11-cis retinal supply is plentiful, full recovery ~30-45 min','Bright light: rhodopsin bleaches faster than the cycle can rebuild it: rods saturate (cones take over)','Vitamin A deficiency: not enough retinol to rebuild rhodopsin = NIGHT BLINDNESS (nyctalopia), then Bitot spots + xerophthalmia'][st])});

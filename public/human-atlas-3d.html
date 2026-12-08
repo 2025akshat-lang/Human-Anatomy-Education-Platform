@@ -521,7 +521,7 @@ function clr(){selm=null;$('#card').hidden=true;W.t.copy(cameraHome.t);W.r=camer
 function view(v){if(v=='reset'){clr();return}
  const th={front:0,side:Math.PI/2,back:Math.PI}[v];
  if(v=='top'){W.el=1.45}else{W.th=V.th+wrap(th-V.th);W.el=.1}}
-function ban(msg){const b=$('#ban');b.style.display=msg?'block':'none';b.textContent=msg||''}
+function ban(msg){const b=$('#ban');b.style.display=msg?'block':'none';b.textContent=msg||'';if(msg){const x=document.createElement('button');x.type='button';x.id='banx';x.setAttribute('aria-label','Hide tip');x.textContent='×';x.style.cssText='margin-left:10px;padding:0 8px;min-height:22px;line-height:1';x.onclick=e=>{e.stopPropagation();b.style.display='none'};b.appendChild(x)}}
 function setMode(m){if($('#dv')?.classList.contains('open'))window.closeDetailView();$('#card').hidden=true;selm=null;ban('');
  const was5D=mode=='5D';if(!was5D&&m=='5D')pre5DLayers={...L};AtlasModes.set(m);mode=AtlasModes.get();
  if(was5D&&mode!='5D'&&pre5DLayers){Object.assign(L,pre5DLayers);pre5DLayers=null}

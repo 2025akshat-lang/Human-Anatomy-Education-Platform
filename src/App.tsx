@@ -69,12 +69,11 @@ export default function App() {
         <header className="lab-header">
           <div className="lab-brand">
             <span className="lab-brand__mark" aria-hidden="true">
-  <svg viewBox="0 0 64 64" width="26" height="26">
-    <path d="M32 50C14 38 10 29 10 22.5C10 16.5 14.5 13 19.5 13C24.5 13 29.5 16 32 21C34.5 16 39.5 13 44.5 13C49.5 13 54 16.5 54 22.5C54 29 50 38 32 50Z" fill="#ef4444" />
-    <path d="M6 33H20L24 25L30 42L35 29L38 33H58" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-</span>
-            
+              <svg viewBox="0 0 64 64" width="26" height="26">
+                <path className="lab-heart" d="M32 50C14 38 10 29 10 22.5C10 16.5 14.5 13 19.5 13C24.5 13 29.5 16 32 21C34.5 16 39.5 13 44.5 13C49.5 13 54 16.5 54 22.5C54 29 50 38 32 50Z" fill="#ef4444" />
+                <path className="lab-ecg" pathLength={100} d="M6 33H20L24 25L30 42L35 29L38 33H58" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
             <span>
               HUMAN <b>ATLAS</b>
             </span>

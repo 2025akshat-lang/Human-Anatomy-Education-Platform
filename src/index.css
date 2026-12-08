@@ -389,3 +389,30 @@ button:disabled {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Header logo: heartbeat + ECG trace */
+.lab-heart {
+  transform-origin: 32px 30px;
+  animation: lab-beat 1.2s ease-in-out infinite;
+}
+
+.lab-ecg {
+  stroke-dasharray: 100;
+  animation: lab-ecg 2.4s linear infinite;
+}
+
+@keyframes lab-beat {
+  0%, 35%, 100% { transform: scale(1); }
+  12% { transform: scale(1.1); }
+  24% { transform: scale(1.04); }
+}
+
+@keyframes lab-ecg {
+  0% { stroke-dashoffset: 100; }
+  45%, 80% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -100; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-heart, .lab-ecg { animation: none; }
+}

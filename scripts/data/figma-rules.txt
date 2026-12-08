@@ -1,0 +1,31 @@
+You are generating DATA FILES for an existing three.js human-anatomy atlas (Heart module). This is NOT a UI task.
+Do not redesign anything and do not build a heart viewer. The only output I need is plain JavaScript files with exact content.
+If the tool insists on an app, make a minimal page that lists each generated file name with its full text and a Copy button, nothing else.
+
+SCOPE: {{SCOPE}}
+
+FILE FORMAT (plain browser JS, no imports/exports, no TypeScript, no markdown fences inside the file):
+
+/* Human Atlas - HEART category NN: <category name>. Educational schematic, validation pending. */
+(function(){
+if(!window.HeartReg)return console.warn('cNN: HeartReg missing (load heart-core.js first)');
+HeartReg.define([
+{"id":"h03-right-atrial-chamber","status":"i","info":"Receives O2-poor blood from the SVC, IVC and coronary sinus and passes it through the tricuspid valve to the right ventricle.","tags":["chamber","right-heart"],"parent":"h03-right-atrial-wall"},
+{"id":"h03-right-auricle","status":"i","info":"Small ear-shaped pouch of the right atrium that overlaps the root of the aorta; its wall carries pectinate muscles.","tags":["chamber","auricle"]}
+]);
+})();
+
+RULES (every rule is mandatory):
+1. One object per id listed below, each id exactly once, in the same order. Copy ids EXACTLY. Never invent, rename or add ids.
+2. Lines marked "ALREADY BUILT" or "ALIAS" are skipped: do not output them.
+3. "status" is always "i". "info" is 1-2 plain study-English sentences, 90-280 characters: where it is, what it relates to, what it does. No clinical numbers unless they are standard textbook values. If you are not sure of a fact, write a more general true sentence instead of guessing. No quizzes, questions, scores or tests.
+4. "tags" = 2-4 lowercase kebab-case words (e.g. "valve","right-heart","microscopic").
+5. "parent" is optional and, when used, must be another id from the list below (the structure it is part of, e.g. a leaflet's parent is its valve). Omit it when no id fits.
+6. Valid JavaScript only: double-quoted strings, no trailing commas, no comments inside the array, no duplicate keys.
+7. Keep each file separate; do not merge categories.
+8. Do not use the words "quiz", "test", "flashcard" or "score" anywhere.
+
+IDS FOR THIS RUN (format: id | name | note):
+{{IDS}}
+
+When finished, print the list of file names generated and the number of objects in each.

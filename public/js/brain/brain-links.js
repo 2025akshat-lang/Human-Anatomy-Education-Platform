@@ -93,5 +93,22 @@ if(typeof libAdd==='function')EYX.libAdd=function(title,id,col,blurb){if(SCENES.
 /* 3) one clear way in: the brain cross-section (use the Plane button: axial, coronal, sagittal) */
 if(typeof EYX.libAdd==='function')EYX.libAdd('Brain: explore inside','brain',0xc87872,'Cross-sections. Tap a part, then Open inside, to go deeper. Plane button: Sagittal shows hypothalamus, thalamus, brainstem.');
 
+/* 4) quick-jump buttons under the brain cross-section, so small structures can be reached with one tap */
+const JUMPS=[['Cortex','bslobes'],['Thalamus','bsthal'],['Hypothalamus','bshypo'],['Basal ganglia','bsbg'],['Hippocampus','bshipp'],
+ ['Brainstem','bsstem'],['Cerebellum','bscereb'],['Ventricles','bsvent'],['Vessels','bscow']];
+window.addEventListener('load',function(){
+ const n=EYX.N&&EYX.N.brain;
+ if(!n||typeof n[1]!=='function')return;
+ const build=n[1];
+ n[1]=function(c){
+  const r=build.apply(this,arguments);
+  if(r&&typeof r==='object'){
+   JUMPS.forEach(function(j){EYX.btn['bj_'+j[1]]=function(){EYX.go(j[1])}});
+   r.ex=(r.ex||'')+JUMPS.map(function(j){return '<button id="bj_'+j[1]+'">'+j[0]+' \u25B8</button>'}).join('');
+  }
+  return r;
+ };
+});
+
 window.BrainLinks={table:L,version:1};
 })();

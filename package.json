@@ -8,6 +8,8 @@
     "audit:features": "node scripts/audit-feature-coverage.mjs",
     "audit:reproductive": "node scripts/audit-reproductive-anatomy.mjs",
     "audit:brain": "node scripts/audit-brain-catalogue.mjs",
+        "audit:heart": "node scripts/audit-heart-catalogue.mjs",
+    "generate:heart": "python3 scripts/generate-heart-catalogue.py",
     "audit:eye": "node scripts/audit-eye-modules.mjs",
     "audit:viewer": "node scripts/audit-viewer-handshake.mjs",
     "dev": "vite",

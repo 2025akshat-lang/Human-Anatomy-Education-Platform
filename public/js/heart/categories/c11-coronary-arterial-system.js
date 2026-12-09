@@ -1,10 +1,31 @@
-/* Human Atlas - HEART category 11: Coronary arterial system (blueprint no. 211-235).
-   Fill HeartReg.define([...]) with one object per catalogue id of category 11:
-   {"id":"h11-...","status":"i","info":"1-2 plain English sentences","tags":["..."],"parent":"<existing heart id>"}
-   status 'i' only when a real description is written. Never add ids that are not in heart-catalogue.js.
-   Educational schematic, validation pending. */
+/* Human Atlas - HEART category 11: Coronary arterial system. Educational schematic, validation pending. */
 (function(){
 if(!window.HeartReg)return console.warn('c11: HeartReg missing (load heart-core.js first)');
 HeartReg.define([
+{"id":"h11-left-coronary-artery","status":"i","info":"The artery arising from the left aortic sinus that supplies most of the left ventricle, the left atrium and the front of the septum.","tags":["coronary","artery"],"parent":"h11-coronary-ostia"},
+{"id":"h11-right-coronary-artery","status":"i","info":"The artery from the right aortic sinus that runs in the coronary sulcus and supplies the right ventricle, most of the right atrium and usually the SA node.","tags":["coronary","artery"],"parent":"h11-coronary-ostia"},
+{"id":"h11-left-main-coronary-trunk","status":"i","info":"The short common stem of the left coronary artery between the aortic sinus and its division into the anterior interventricular and circumflex arteries.","tags":["coronary","artery"],"parent":"h11-left-coronary-artery"},
+{"id":"h11-anterior-interventricular-artery","status":"i","info":"The artery running down the front interventricular sulcus toward the apex, supplying the front of both ventricles and much of the septum.","tags":["coronary","artery"],"parent":"h11-left-main-coronary-trunk"},
+{"id":"h11-left-anterior-descending-artery","status":"i","info":"Another name for the anterior interventricular artery, so called because it descends on the front of the heart toward the apex.","tags":["coronary","artery"],"parent":"h11-anterior-interventricular-artery"},
+{"id":"h11-circumflex-artery","status":"i","info":"The branch of the left coronary artery that runs around the left side in the coronary sulcus, supplying the left atrium and the lateral left ventricle.","tags":["coronary","artery"],"parent":"h11-left-main-coronary-trunk"},
+{"id":"h11-first-diagonal-branch","status":"i","info":"The first large branch of the anterior interventricular artery, running diagonally over the front of the left ventricle.","tags":["coronary","branch"],"parent":"h11-anterior-interventricular-artery"},
+{"id":"h11-second-diagonal-branch","status":"i","info":"A further diagonal branch of the anterior interventricular artery, supplying the anterolateral wall of the left ventricle.","tags":["coronary","branch"],"parent":"h11-anterior-interventricular-artery"},
+{"id":"h11-septal-perforators","status":"i","info":"Small branches that pass from the anterior interventricular artery into the septum to supply its front two thirds.","tags":["coronary","branch"],"parent":"h11-anterior-interventricular-artery"},
+{"id":"h11-obtuse-marginal-branches","status":"i","info":"Branches of the circumflex artery running down the obtuse margin to supply the lateral wall of the left ventricle.","tags":["coronary","branch"],"parent":"h11-circumflex-artery"},
+{"id":"h11-right-marginal-artery","status":"i","info":"A branch of the right coronary artery running along the acute margin of the right ventricle toward the apex.","tags":["coronary","branch"],"parent":"h11-right-coronary-artery"},
+{"id":"h11-posterior-interventricular-artery","status":"i","info":"The artery in the posterior interventricular sulcus, usually a branch of the right coronary artery, supplying the back of the septum and both ventricles.","tags":["coronary","artery"],"parent":"h11-right-coronary-artery"},
+{"id":"h11-sa-nodal-artery","status":"i","info":"A small branch, usually from the right coronary artery, supplying the sinuatrial node near the junction of the superior vena cava and right atrium.","tags":["coronary","branch"],"parent":"h11-right-coronary-artery"},
+{"id":"h11-av-nodal-artery","status":"i","info":"A small branch, usually from the right coronary artery near the crux, supplying the atrioventricular node.","tags":["coronary","branch"],"parent":"h11-right-coronary-artery"},
+{"id":"h11-conus-branch","status":"i","info":"A branch from the right coronary artery to the right ventricular outflow tract, which connects with a similar branch of the left coronary artery.","tags":["coronary","branch"],"parent":"h11-right-coronary-artery"},
+{"id":"h11-acute-marginal-branch","status":"i","info":"Another name for the right marginal artery, given because it follows the acute margin between the front and lower surfaces of the heart.","tags":["coronary","branch"],"parent":"h11-right-marginal-artery"},
+{"id":"h11-posterolateral-branches","status":"i","info":"Branches from the right coronary artery or the circumflex artery that supply the posterolateral wall of the left ventricle.","tags":["coronary","branch"],"parent":"h11-right-coronary-artery"},
+{"id":"h11-coronary-ostia","status":"i","info":"The two openings of the coronary arteries in the aortic sinuses just above the cusps; blood enters them mainly during diastole.","tags":["coronary","ostium"],"parent":"h09-aortic-root"},
+{"id":"h11-coronary-artery-dominance","status":"i","info":"The naming of the artery that gives the posterior interventricular artery: right dominant in most hearts and left dominant in a minority.","tags":["coronary","variation"]},
+{"id":"h11-coronary-arterial-anastomoses","status":"i","info":"Small connections between branches of the coronary arteries that exist in everyone but are usually too small to supply much extra blood.","tags":["coronary","anastomosis"]},
+{"id":"h11-epicardial-coronary-arteries","status":"i","info":"The main coronary arteries and their large branches, which run on the surface of the heart under the epicardium.","tags":["coronary","epicardial"]},
+{"id":"h11-intramyocardial-arteries","status":"i","info":"Branches of the coronary arteries that dip into the heart muscle, where they are squeezed during contraction.","tags":["coronary","microscopic"],"parent":"h11-epicardial-coronary-arteries"},
+{"id":"h11-subendocardial-vessels","status":"i","info":"The finest arterial branches lying just under the endocardium, the region most vulnerable to a poor blood supply.","tags":["coronary","microscopic"],"parent":"h11-intramyocardial-arteries"},
+{"id":"h11-coronary-microcirculation","status":"i","info":"The small arteries, arterioles and capillaries inside the heart muscle that deliver oxygen to the cardiomyocytes.","tags":["coronary","microscopic"],"parent":"h11-intramyocardial-arteries"},
+{"id":"h11-coronary-perfusion-territories","status":"i","info":"The regions each artery supplies: the left coronary artery serves the left ventricle and front septum, while the right serves the right ventricle and inferior wall.","tags":["coronary","territory"]}
 ]);
 })();

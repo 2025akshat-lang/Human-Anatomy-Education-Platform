@@ -1,10 +1,25 @@
-/* Human Atlas - HEART category 04: Left atrium (blueprint no. 76-95).
-   Fill HeartReg.define([...]) with one object per catalogue id of category 04:
-   {"id":"h04-...","status":"i","info":"1-2 plain English sentences","tags":["..."],"parent":"<existing heart id>"}
-   status 'i' only when a real description is written. Never add ids that are not in heart-catalogue.js.
-   Educational schematic, validation pending. */
+/* Human Atlas - HEART category 04: Left atrium. Educational schematic, validation pending. */
 (function(){
 if(!window.HeartReg)return console.warn('c04: HeartReg missing (load heart-core.js first)');
 HeartReg.define([
+{"id":"h04-left-auricle","status":"i","info":"The small ear-shaped pouch of the left atrium that projects forward beside the pulmonary trunk, with a thin wall ridged inside.","tags":["chamber","auricle"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-left-atrial-appendage","status":"i","info":"The narrow, hooked pouch of the left atrium lying next to the left pulmonary artery, with a ridged inner surface that favours blood stasis.","tags":["chamber","appendage"],"parent":"h04-left-auricle"},
+{"id":"h04-left-atrial-roof","status":"i","info":"The upper wall of the left atrium, related above to the pulmonary artery and behind to the oblique pericardial sinus.","tags":["wall","left-heart"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-left-atrial-floor","status":"i","info":"The lower part of the left atrium that leads down to the mitral opening and borders the region above the atrioventricular septum.","tags":["wall","left-heart"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-left-atrial-septal-surface","status":"i","info":"The smooth left-sided surface of the interatrial septum, which shows a shallow depression and a flap-like fold left by the fetal foramen ovale.","tags":["septum","left-heart"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-left-atrial-posterior-wall","status":"i","info":"The back wall of the left atrium, which lies closest to the esophagus and descending aorta and is the thinnest part of the atrial wall.","tags":["wall","posterior"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-left-atrial-anterior-wall","status":"i","info":"The front wall of the left atrium, continuous with the left auricle and lying behind the aortic root and ascending aorta.","tags":["wall","anterior"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-right-superior-pulmonary-vein-opening","status":"i","info":"One of the four openings in the back wall of the left atrium; it admits oxygen-rich blood from the right superior pulmonary vein and has no valve.","tags":["opening","vein"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-right-inferior-pulmonary-vein-opening","status":"i","info":"The opening of the right inferior pulmonary vein in the back wall of the left atrium, below and behind the right superior opening.","tags":["opening","vein"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-left-superior-pulmonary-vein-opening","status":"i","info":"The opening of the left superior pulmonary vein in the back wall of the left atrium, close to the left auricle and the left atrial appendage.","tags":["opening","vein"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-left-inferior-pulmonary-vein-opening","status":"i","info":"The opening of the left inferior pulmonary vein in the back wall of the left atrium, the lowest of the four pulmonary vein openings.","tags":["opening","vein"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-pulmonary-venous-vestibule","status":"i","info":"The slightly wider part of the left atrial wall around the four pulmonary vein openings, where the muscle fibres become irregular and thinner.","tags":["wall","vein"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-left-atrial-pectinate-muscles","status":"i","info":"Muscular ridges found mainly in the left auricle and appendage, giving them a comb-like inner surface.","tags":["muscle","auricle"],"parent":"h04-left-auricle"},
+{"id":"h04-left-atrial-endocardium","status":"i","info":"The smooth inner lining of the left atrium, continuous with the lining of the pulmonary veins and with the mitral valve.","tags":["endocardium","left-heart"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-left-atrial-myocardium","status":"i","info":"The muscle layer of the left atrium, thinner than that of the left ventricle and arranged in inner and outer sets of fibres.","tags":["myocardium","left-heart"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-left-atrial-epicardium","status":"i","info":"The outer coat of the left atrium, part of the visceral pericardium, on which the coronary sinus and the oblique vein run.","tags":["epicardium","left-heart"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-left-atrioventricular-opening","status":"i","info":"The opening between the left atrium and left ventricle, guarded by the mitral valve and lying below and in front of the pulmonary vein openings.","tags":["opening","valve"],"parent":"h04-left-atrial-chamber"},
+{"id":"h04-left-atrial-appendage-trabeculae","status":"i","info":"The fine muscular ridges inside the left atrial appendage, more numerous than in the left auricle and forming a network.","tags":["muscle","appendage"],"parent":"h04-left-atrial-appendage"},
+{"id":"h04-interatrial-septal-relationship","status":"i","info":"The septum lies obliquely between the atria, so the right atrium is in front and to the right while the left atrium lies behind and to the left.","tags":["septum","relations"],"parent":"h04-left-atrial-chamber"}
 ]);
 })();

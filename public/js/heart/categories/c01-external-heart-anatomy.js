@@ -1,10 +1,41 @@
-/* Human Atlas - HEART category 01: External heart anatomy (blueprint no. 1-35).
-   Fill HeartReg.define([...]) with one object per catalogue id of category 01:
-   {"id":"h01-...","status":"i","info":"1-2 plain English sentences","tags":["..."],"parent":"<existing heart id>"}
-   status 'i' only when a real description is written. Never add ids that are not in heart-catalogue.js.
-   Educational schematic, validation pending. */
+/* Human Atlas - HEART category 01: External heart anatomy. Educational schematic, validation pending. */
 (function(){
 if(!window.HeartReg)return console.warn('c01: HeartReg missing (load heart-core.js first)');
 HeartReg.define([
+{"id":"h01-base-of-heart","status":"i","info":"The flattened upper part of the heart, formed mainly by the two atria and the great vessels entering and leaving it; it faces upward, backward and to the right.","tags":["surface","orientation"]},
+{"id":"h01-apex-of-heart","status":"i","info":"The rounded lower tip of the heart, formed by the left ventricle, lying in the left fifth intercostal space just medial to the midclavicular line.","tags":["surface","apex"]},
+{"id":"h01-sternocostal-surface","status":"i","info":"The front surface of the heart facing the sternum and ribs, formed mostly by the right ventricle with part of the right atrium and left ventricle.","tags":["surface","anterior"]},
+{"id":"h01-diaphragmatic-surface","status":"i","info":"The underside of the heart resting on the central tendon of the diaphragm, formed mainly by the left ventricle with part of the right ventricle.","tags":["surface","inferior"]},
+{"id":"h01-right-pulmonary-surface","status":"i","info":"The convex right side of the heart that lies against the medial surface of the right lung, formed largely by the right atrium.","tags":["surface","lateral"]},
+{"id":"h01-left-pulmonary-surface","status":"i","info":"The left side of the heart facing the left lung, formed mainly by the left ventricle, and covered by pericardium over most of its extent.","tags":["surface","lateral"]},
+{"id":"h01-superior-border","status":"i","info":"The upper border of the heart, formed by both atria and the roots of the great vessels, lying behind the sternum at the level of the second costal cartilage.","tags":["border","orientation"]},
+{"id":"h01-inferior-border","status":"i","info":"The lower border of the heart, formed mainly by the right ventricle with the acute margin at its right end, resting on the diaphragm.","tags":["border","inferior"]},
+{"id":"h01-right-border","status":"i","info":"The right border of the heart, formed by the right atrium, running from the superior vena cava above to the inferior vena cava below.","tags":["border","right-heart"]},
+{"id":"h01-left-border","status":"i","info":"The left border of the heart, formed mainly by the left ventricle with a small upper part from the left auricle, running down to the apex.","tags":["border","left-heart"]},
+{"id":"h01-acute-margin","status":"i","info":"The sharp lower edge of the heart between the sternocostal and diaphragmatic surfaces, formed by the right ventricle.","tags":["border","right-ventricle"]},
+{"id":"h01-obtuse-margin","status":"i","info":"The rounded left edge of the heart between the sternocostal and left pulmonary surfaces, formed by the left ventricle and the left auricle.","tags":["border","left-ventricle"]},
+{"id":"h01-coronary-sulcus","status":"i","info":"The groove that circles the heart between the atria and ventricles; it carries the right coronary artery, the circumflex artery and the coronary sinus.","tags":["groove","surface"]},
+{"id":"h01-anterior-interventricular-sulcus","status":"i","info":"The groove on the front of the heart between the two ventricles, containing the anterior interventricular artery and the great cardiac vein.","tags":["groove","anterior"]},
+{"id":"h01-posterior-interventricular-sulcus","status":"i","info":"The groove on the back of the heart between the ventricles, running from the coronary sulcus toward the apex and holding the posterior interventricular vessels.","tags":["groove","posterior"]},
+{"id":"h01-atrioventricular-groove","status":"i","info":"Another name for the coronary sulcus, the ring-like groove that separates the atria above from the ventricles below and carries the main coronary vessels.","tags":["groove","surface"]},
+{"id":"h01-crux-of-heart","status":"i","info":"The point on the back of the heart where the coronary sulcus meets the posterior interventricular sulcus, overlying the junction of all four chambers.","tags":["landmark","posterior"]},
+{"id":"h01-cardiac-silhouette","status":"i","info":"The outline of the heart on a frontal chest radiograph, with a right border from the right atrium and a left border from the auricle and left ventricle.","tags":["imaging","contour"]},
+{"id":"h01-anatomical-orientation","status":"i","info":"In the body the heart sits obliquely, so its base points up, back and to the right while the apex points down, forward and to the left.","tags":["orientation","surface"]},
+{"id":"h01-cardiac-axis","status":"i","info":"The long axis of the heart, running from the middle of the base to the apex and directed downward, forward and to the left.","tags":["orientation","axis"]},
+{"id":"h01-pericardial-attachment","status":"i","info":"The heart lies inside the fibrous pericardium, which blends with the outer coats of the great vessels at the base and is fixed below to the diaphragm.","tags":["relations","pericardium"]},
+{"id":"h01-cardiac-notch-relationship","status":"i","info":"The cardiac notch is the concave area of the left lung that accommodates the heart, so the left lung lies against the left pulmonary surface of the heart.","tags":["relations","surface"]},
+{"id":"h01-apex-position","status":"i","info":"The apex lies in the left fifth intercostal space about 9 cm from the midline, behind the cardiac notch of the left lung.","tags":["landmark","apex"]},
+{"id":"h01-base-orientation","status":"i","info":"The base of the heart faces upward, backward and to the right, and is formed by the atria, chiefly the left atrium, with the great vessels.","tags":["orientation","atrium"]},
+{"id":"h01-heart-mediastinal-position","status":"i","info":"The heart lies in the middle mediastinum inside the pericardium, with about two thirds of its mass to the left of the midline.","tags":["relations","orientation"]},
+{"id":"h01-cardiac-inclination","status":"i","info":"The heart is tilted so that its long axis runs obliquely; a more vertical heart is often seen in tall, thin people and a more transverse one in short, stout people.","tags":["orientation","axis"]},
+{"id":"h01-cardiac-rotation","status":"i","info":"The heart is described as rotated because the right ventricle lies most anteriorly and the left atrium most posteriorly, giving atrial and ventricular borders on the two sides.","tags":["orientation","relations"]},
+{"id":"h01-right-cardiac-contour","status":"i","info":"On a frontal radiograph the right heart border is formed by the right atrium, with the superior vena cava above it and the inferior vena cava below.","tags":["imaging","contour"]},
+{"id":"h01-left-cardiac-contour","status":"i","info":"The left heart border on a frontal radiograph is formed, from above down, by the aortic knuckle, the pulmonary trunk, the left auricle and the left ventricle.","tags":["imaging","contour"]},
+{"id":"h01-superior-cardiac-contour","status":"i","info":"The upper part of the cardiac shadow is made by the great vessels at the base, chiefly the superior vena cava on the right and the aorta on the left.","tags":["imaging","contour"]},
+{"id":"h01-inferior-cardiac-contour","status":"i","info":"The lower border of the cardiac shadow rests on the diaphragm and is formed mostly by the right ventricle, with the apex at its left end.","tags":["imaging","contour"]},
+{"id":"h01-anterior-cardiac-relations","status":"i","info":"In front, the heart relates to the sternum, the costal cartilages and both pleurae; only a small part of the right ventricle lies directly behind the sternum.","tags":["relations","anterior"]},
+{"id":"h01-posterior-cardiac-relations","status":"i","info":"Behind the heart lie the esophagus, the descending thoracic aorta, the thoracic duct and the vertebral column, with the left atrium nearest to them.","tags":["relations","posterior"]},
+{"id":"h01-cardiac-surface-landmarks","status":"i","info":"The grooves and borders of the heart mark the chambers beneath them, so the sulci are used to find the coronary vessels and the chamber junctions.","tags":["landmark","surface"]},
+{"id":"h01-external-anatomical-segmentation","status":"i","info":"The surface of the heart is divided by its sulci into atrial and ventricular parts, and the ventricles are further separated by the interventricular grooves.","tags":["surface","segmentation"]}
 ]);
 })();

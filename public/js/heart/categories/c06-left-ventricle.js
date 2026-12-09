@@ -1,10 +1,24 @@
-/* Human Atlas - HEART category 06: Left ventricle (blueprint no. 116-135).
-   Fill HeartReg.define([...]) with one object per catalogue id of category 06:
-   {"id":"h06-...","status":"i","info":"1-2 plain English sentences","tags":["..."],"parent":"<existing heart id>"}
-   status 'i' only when a real description is written. Never add ids that are not in heart-catalogue.js.
-   Educational schematic, validation pending. */
+/* Human Atlas - HEART category 06: Left ventricle. Educational schematic, validation pending. */
 (function(){
 if(!window.HeartReg)return console.warn('c06: HeartReg missing (load heart-core.js first)');
 HeartReg.define([
+{"id":"h06-left-ventricular-inlet","status":"i","info":"The inflow part of the left ventricle below the mitral valve, smooth-walled above the papillary muscles.","tags":["ventricle","inflow"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-left-ventricular-outlet","status":"i","info":"The smooth upper part of the left ventricle that leads to the aortic valve, bounded in front by the interventricular septum.","tags":["ventricle","outflow"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-aortic-vestibule","status":"i","info":"The smooth-walled part of the left ventricle just below the aortic valve, also called the aortic outflow portion.","tags":["ventricle","outflow"],"parent":"h06-left-ventricular-outlet"},
+{"id":"h06-anterior-papillary-muscle-left-ventricle","status":"i","info":"A papillary muscle on the anterior wall of the left ventricle that anchors chordae to both mitral leaflets.","tags":["muscle","papillary"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-posterior-papillary-muscle-left-ventricle","status":"i","info":"A papillary muscle on the inferior wall of the left ventricle, often with two heads, anchoring chordae to the mitral leaflets.","tags":["muscle","papillary"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-chordae-tendineae-left-ventricle","status":"i","info":"Strong tendinous cords from the left ventricular papillary muscles to the mitral leaflets, thicker than those on the right side.","tags":["valve","left-heart"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-trabeculae-carneae-left-ventricle","status":"i","info":"Fine muscular ridges on the inner wall of the left ventricle, forming a close network that is finer than in the right ventricle.","tags":["muscle","trabeculae"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-left-ventricular-apex","status":"i","info":"The pointed lower end of the left ventricle, which forms the true apex of the heart and has the thickest wall in it.","tags":["ventricle","apex"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-left-ventricular-free-wall","status":"i","info":"The outer wall of the left ventricle, made of thick spirally arranged muscle that generates the pressure for the systemic circulation.","tags":["wall","left-ventricle"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-left-ventricular-posterior-wall","status":"i","info":"The inferior and posterior part of the left ventricular wall, supplied mainly by the circumflex and right coronary arteries.","tags":["wall","posterior"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-left-ventricular-anterior-wall","status":"i","info":"The front wall of the left ventricle, supplied by branches of the left anterior descending artery.","tags":["wall","anterior"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-left-ventricular-lateral-wall","status":"i","info":"The side wall of the left ventricle facing the left lung, supplied mainly by obtuse marginal branches of the circumflex artery.","tags":["wall","lateral"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-left-ventricular-myocardium","status":"i","info":"The muscle of the left ventricle, the thickest in the heart, with fibres running in a spiral that twists the apex during contraction.","tags":["myocardium","left-ventricle"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-left-ventricular-endocardium","status":"i","info":"The smooth lining of the left ventricle, continuous with the mitral and aortic valves and with the endocardium of the left atrium.","tags":["endocardium","left-ventricle"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-left-ventricular-epicardium","status":"i","info":"The outer serous covering of the left ventricle, which carries coronary vessels and fat in its connective tissue.","tags":["epicardium","left-ventricle"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-left-ventricular-outflow-tract","status":"i","info":"The path from the left ventricular cavity to the aortic valve, lying between the septum and the anterior mitral leaflet.","tags":["ventricle","outflow"],"parent":"h06-left-ventricular-cavity"},
+{"id":"h06-aortic-mitral-continuity","status":"i","info":"The fibrous continuity between the aortic and mitral valves, so that the anterior mitral leaflet lies directly below the aortic root.","tags":["valve","fibrous-skeleton"],"parent":"h06-left-ventricular-outflow-tract"},
+{"id":"h06-left-ventricular-trabecular-architecture","status":"i","info":"The arrangement of muscular ridges and clefts in the left ventricular wall, which is complex and varies between people.","tags":["muscle","trabeculae"],"parent":"h06-left-ventricular-cavity"}
 ]);
 })();

@@ -1,10 +1,25 @@
-/* Human Atlas - HEART category 05: Right ventricle (blueprint no. 96-115).
-   Fill HeartReg.define([...]) with one object per catalogue id of category 05:
-   {"id":"h05-...","status":"i","info":"1-2 plain English sentences","tags":["..."],"parent":"<existing heart id>"}
-   status 'i' only when a real description is written. Never add ids that are not in heart-catalogue.js.
-   Educational schematic, validation pending. */
+/* Human Atlas - HEART category 05: Right ventricle. Educational schematic, validation pending. */
 (function(){
 if(!window.HeartReg)return console.warn('c05: HeartReg missing (load heart-core.js first)');
 HeartReg.define([
+{"id":"h05-inlet-portion","status":"i","info":"The smooth inflow part of the right ventricle just below the tricuspid valve, where blood enters from the right atrium.","tags":["ventricle","inflow"],"parent":"h05-right-ventricular-cavity"},
+{"id":"h05-trabeculated-portion","status":"i","info":"The middle part of the right ventricle, whose wall is raised into muscular ridges and bands giving it a rough inner surface.","tags":["ventricle","trabeculae"],"parent":"h05-right-ventricular-cavity"},
+{"id":"h05-outlet-portion","status":"i","info":"The smooth funnel-shaped upper part of the right ventricle that leads to the pulmonary valve and carries no trabeculae.","tags":["ventricle","outflow"],"parent":"h05-right-ventricular-cavity"},
+{"id":"h05-infundibulum","status":"i","info":"The funnel-shaped smooth outflow part of the right ventricle that supports the pulmonary valve.","tags":["ventricle","outflow"],"parent":"h05-outlet-portion"},
+{"id":"h05-conus-arteriosus","status":"i","info":"The conical upper end of the right ventricular outflow tract, just below the pulmonary valve.","tags":["ventricle","outflow"],"parent":"h05-infundibulum"},
+{"id":"h05-supraventricular-crest","status":"i","info":"The thick muscular ridge that separates the inflow and outflow parts of the right ventricle, above the septal band.","tags":["muscle","right-ventricle"],"parent":"h05-right-ventricular-cavity"},
+{"id":"h05-septomarginal-trabecula","status":"i","info":"A muscular bundle running from the septum to the anterior wall of the right ventricle, of which the moderator band forms the lower part.","tags":["muscle","trabeculae"],"parent":"h05-right-ventricular-cavity"},
+{"id":"h05-moderator-band","status":"i","info":"A muscular band crossing the right ventricular cavity from the septum to the anterior wall, carrying part of the right bundle branch.","tags":["muscle","conduction"],"parent":"h05-septomarginal-trabecula"},
+{"id":"h05-trabeculae-carneae-right-ventricle","status":"i","info":"Irregular muscular ridges and columns projecting from the inner wall of the right ventricle, coarser and more numerous than on the left.","tags":["muscle","trabeculae"],"parent":"h05-right-ventricular-cavity"},
+{"id":"h05-anterior-papillary-muscle-right-ventricle","status":"i","info":"The largest papillary muscle of the right ventricle, arising from the anterior wall and sending chordae to the tricuspid leaflets.","tags":["muscle","papillary"],"parent":"h05-right-ventricular-cavity"},
+{"id":"h05-posterior-papillary-muscle-right-ventricle","status":"i","info":"A papillary muscle on the inferior wall of the right ventricle that anchors chordae to the posterior and septal tricuspid leaflets.","tags":["muscle","papillary"],"parent":"h05-right-ventricular-cavity"},
+{"id":"h05-septal-papillary-muscle","status":"i","info":"Small or multiple papillary muscles on the septal wall of the right ventricle, sometimes absent, that hold the septal tricuspid leaflet.","tags":["muscle","papillary"],"parent":"h05-right-ventricular-septal-wall"},
+{"id":"h05-chordae-tendineae-right-ventricle","status":"i","info":"Tendinous cords from the right ventricular papillary muscles that attach to the tricuspid leaflets and stop them turning back.","tags":["valve","right-heart"],"parent":"h05-right-ventricular-cavity"},
+{"id":"h05-right-ventricular-apex","status":"i","info":"The lowest part of the right ventricle, which usually does not reach the true apex of the heart because the left ventricle forms it.","tags":["ventricle","apex"],"parent":"h05-right-ventricular-cavity"},
+{"id":"h05-right-ventricular-outflow-tract","status":"i","info":"The route from the right ventricle to the pulmonary trunk, smooth-walled and bounded by the septum and the supraventricular crest.","tags":["ventricle","outflow"],"parent":"h05-right-ventricular-cavity"},
+{"id":"h05-right-ventricular-inlet","status":"i","info":"The part of the right ventricle that receives blood through the tricuspid valve, lying below and behind the outflow tract.","tags":["ventricle","inflow"],"parent":"h05-right-ventricular-cavity"},
+{"id":"h05-right-ventricular-septal-wall","status":"i","info":"The medial wall of the right ventricle, formed by the interventricular septum, which bulges into the cavity and carries conducting fibres.","tags":["wall","septum"],"parent":"h05-right-ventricular-cavity"},
+{"id":"h05-right-ventricular-free-wall","status":"i","info":"The anterior and inferior wall of the right ventricle, thinner than the left ventricular wall and lined by coarse trabeculae.","tags":["wall","right-ventricle"],"parent":"h05-right-ventricular-cavity"},
+{"id":"h05-right-ventricular-myocardium","status":"i","info":"The muscle of the right ventricle, about a third as thick as the left, arranged in two layers that spiral around the cavity.","tags":["myocardium","right-ventricle"],"parent":"h05-right-ventricular-cavity"}
 ]);
 })();

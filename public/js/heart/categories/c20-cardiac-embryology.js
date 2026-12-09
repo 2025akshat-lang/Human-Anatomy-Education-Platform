@@ -1,10 +1,36 @@
-/* Human Atlas - HEART category 20: Cardiac embryology (blueprint no. 371-400).
-   Fill HeartReg.define([...]) with one object per catalogue id of category 20:
-   {"id":"h20-...","status":"i","info":"1-2 plain English sentences","tags":["..."],"parent":"<existing heart id>"}
-   status 'i' only when a real description is written. Never add ids that are not in heart-catalogue.js.
-   Educational schematic, validation pending. */
+/* Human Atlas - HEART category 20: Cardiac embryology. Educational schematic, validation pending. */
 (function(){
 if(!window.HeartReg)return console.warn('c20: HeartReg missing (load heart-core.js first)');
 HeartReg.define([
+{"id":"h20-cardiogenic-mesoderm","status":"i","info":"The part of the splanchnic mesoderm in the embryo that gives rise to the heart, first appearing as paired regions.","tags":["embryology","mesoderm"]},
+{"id":"h20-primary-heart-field","status":"i","info":"The first group of mesodermal cells, on both sides of the embryo, that forms the early heart tube.","tags":["embryology","mesoderm"],"parent":"h20-cardiogenic-mesoderm"},
+{"id":"h20-secondary-heart-field","status":"i","info":"A second group of cells behind the primary field that adds to the outflow tract and the right ventricle.","tags":["embryology","mesoderm"],"parent":"h20-cardiogenic-mesoderm"},
+{"id":"h20-cardiogenic-cords","status":"i","info":"Paired cords of cells that form in the cardiogenic mesoderm before they hollow out to make tubes.","tags":["embryology","structure"],"parent":"h20-cardiogenic-mesoderm"},
+{"id":"h20-endocardial-tubes","status":"i","info":"The paired tubes formed when the cardiogenic cords hollow out; they later fuse to make a single heart tube.","tags":["embryology","structure"],"parent":"h20-cardiogenic-cords"},
+{"id":"h20-primitive-heart-tube","status":"i","info":"The single straight tube formed by fusion of the endocardial tubes, with the future chambers arranged in series along it.","tags":["embryology","structure"],"parent":"h20-endocardial-tubes"},
+{"id":"h20-cardiac-looping","status":"i","info":"The bending and twisting of the straight heart tube that brings the chambers into their final relative positions.","tags":["embryology","process"],"parent":"h20-primitive-heart-tube"},
+{"id":"h20-bulbus-cordis","status":"i","info":"The upper part of the early heart tube that gives rise to the right ventricle and the outflow tract.","tags":["embryology","structure"],"parent":"h20-primitive-heart-tube"},
+{"id":"h20-primitive-ventricle","status":"i","info":"The middle chamber of the early heart tube; it enlarges and becomes the left ventricle of the mature heart.","tags":["embryology","structure"],"parent":"h20-primitive-heart-tube"},
+{"id":"h20-primitive-atrium","status":"i","info":"The chamber behind the primitive ventricle in the early heart tube, which develops into both atria.","tags":["embryology","structure"],"parent":"h20-primitive-heart-tube"},
+{"id":"h20-sinus-venosus","status":"i","info":"The collecting chamber at the venous end of the early heart tube, which becomes part of the right atrium and the coronary sinus.","tags":["embryology","structure"],"parent":"h20-primitive-heart-tube"},
+{"id":"h20-truncus-arteriosus","status":"i","info":"The most distal part of the early heart tube, divided by the aorticopulmonary septum into the aorta and the pulmonary trunk.","tags":["embryology","structure"],"parent":"h20-bulbus-cordis"},
+{"id":"h20-conotruncal-region","status":"i","info":"The outflow part of the developing heart, made of the conus and truncus, which is divided into two separate vessels.","tags":["embryology","outflow"],"parent":"h20-truncus-arteriosus"},
+{"id":"h20-aortic-sac","status":"i","info":"The widened end of the truncus arteriosus from which the aortic arch and its branches develop.","tags":["embryology","vessel"],"parent":"h20-truncus-arteriosus"},
+{"id":"h20-dorsal-aortae","status":"i","info":"The paired arteries running along the embryo that fuse and remodel to form parts of the aorta.","tags":["embryology","vessel"],"parent":"h20-aortic-sac"},
+{"id":"h20-atrioventricular-canal","status":"i","info":"The narrow channel between the primitive atrium and ventricle, later divided into the two atrioventricular openings.","tags":["embryology","structure"],"parent":"h20-primitive-heart-tube"},
+{"id":"h20-endocardial-cushions","status":"i","info":"Swollen pads of tissue in the atrioventricular canal and outflow tract that fuse to divide these channels and help form the valves.","tags":["embryology","structure"],"parent":"h20-atrioventricular-canal"},
+{"id":"h20-atrial-septation","status":"i","info":"The formation of the interatrial septum by two overlapping partitions, which leaves the foramen ovale open before birth.","tags":["embryology","septation"],"parent":"h20-primitive-atrium"},
+{"id":"h20-ventricular-septation","status":"i","info":"Formation of the interventricular septum by a muscular ridge growing up from the apex, with a membranous part closing the top.","tags":["embryology","septation"],"parent":"h20-primitive-ventricle"},
+{"id":"h20-outflow-tract-septation","status":"i","info":"The division of the common outflow tract into the aorta and the pulmonary trunk by the spiral aorticopulmonary septum.","tags":["embryology","septation"],"parent":"h20-conotruncal-region"},
+{"id":"h20-aorticopulmonary-septum","status":"i","info":"The spiral partition in the truncus arteriosus that separates aortic from pulmonary blood flow.","tags":["embryology","septum"],"parent":"h20-truncus-arteriosus"},
+{"id":"h20-foramen-ovale-development","status":"i","info":"The opening between the atria before birth, formed by the overlap of the septum primum and septum secundum, letting blood bypass the lungs.","tags":["embryology","septation"],"parent":"h20-atrial-septation"},
+{"id":"h20-ductus-arteriosus","status":"i","info":"The fetal vessel joining the pulmonary trunk to the descending aorta, letting blood bypass the lungs; it becomes the ligamentum arteriosum.","tags":["embryology","fetal"],"parent":"h20-conotruncal-region"},
+{"id":"h20-ductus-venosus","status":"i","info":"The fetal vessel carrying oxygen-rich blood from the umbilical vein to the inferior vena cava, bypassing the liver.","tags":["embryology","fetal"]},
+{"id":"h20-fetal-circulation","status":"i","info":"The pattern of blood flow before birth, in which the placenta supplies oxygen and the lungs, liver and heart are partly bypassed by shunts.","tags":["embryology","fetal"]},
+{"id":"h20-postnatal-circulation-transition","status":"i","info":"At birth the shunts close, pulmonary blood flow rises and the circulation changes from placental to pulmonary.","tags":["embryology","fetal"],"parent":"h20-fetal-circulation"},
+{"id":"h20-coronary-artery-development","status":"i","info":"The coronary arteries grow from vessels on the surface of the heart and connect to the aorta as the aortic root forms.","tags":["embryology","vessel"]},
+{"id":"h20-coronary-vein-development","status":"i","info":"The cardiac veins develop from the sinus venosus and from veins on the heart surface, forming the coronary sinus system.","tags":["embryology","vessel"]},
+{"id":"h20-cardiac-conduction-development","status":"i","info":"The conduction system develops from specialised heart muscle cells that are set aside early in the heart tube.","tags":["embryology","conduction"],"parent":"h20-primitive-heart-tube"},
+{"id":"h20-heart-valve-development","status":"i","info":"The valves form from the endocardial cushions and from tissue that is remodelled at the atrioventricular canal and outflow tract.","tags":["embryology","valve"],"parent":"h20-endocardial-cushions"}
 ]);
 })();

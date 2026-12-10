@@ -28,7 +28,6 @@ window.addEventListener('error',reportFailure);window.addEventListener('unhandle
     <button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button data-v="reset">Reset</button>
   </div>
   <span class="dock-divider" aria-hidden="true"></span>
-  <button id="pan-toggle" aria-pressed="false">Pan</button>
   <button id="cp">Details</button>
   <button id="lst">Tracker</button>
 </nav>
@@ -514,8 +513,10 @@ addEventListener('resize',resize);resize();V.r=W.r;
 function paint(){pick.forEach(m=>{const o=m.userData.op||((isB(m)&&L.organs)?.4:/lung/.test(m.userData.name)?.86:1);
  m.material.opacity=selm&&m!==selm?Math.min(o,.22):o;m.material.emissive.setHex(m===selm?0x6bc8c2:0);m.material.depthWrite=m.material.opacity>.9})}
 function applyL(){Object.keys(L).forEach(k=>G[k].visible=L[k]);G.female.visible=(currentSex==='female'||currentSex==='pregnancy')&&L.organs;G.male.visible=currentSex==='male'&&L.organs;G.pregnancy.visible=currentSex==='pregnancy'&&L.organs;HumanAtlasLayers.sync($('#ch'),L);paint();if(mode=='3D')ban(L.muscles&&CAP?'Muscle types: Skeletal = red, striated, voluntary | Cardiac = dark red, branched | Smooth = pale, spindle':'')}
-function sel(m){selm=m;const bb=new T.Box3();pick.forEach(part=>{if(part.userData.name!==m.userData.name)return;for(let parent=part;parent;parent=parent.parent)if(!parent.visible)return;bb.expandByObject(part)});if(bb.isEmpty())bb.setFromObject(m);W.t.copy(bb.getCenter(new T.Vector3()));
- W.r=clamp(bb.getSize(new T.Vector3()).length()*2.6+1.5,2.6,12);
+function sel(m){selm=m;const bb=new T.Box3();pick.forEach(part=>{if(part.userData.name!==m.userData.name)return;for(let parent=part;parent;parent=parent.parent)if(!parent.visible)return;bb.expandByObject(part)});if(bb.isEmpty())bb.setFromObject(m);
+ const center=bb.getCenter(new T.Vector3()),size=bb.getSize(new T.Vector3()),halfWidth=Math.abs(center.x)+size.x/2;
+ W.t.x=0;W.t.z=0;W.t.y=clamp(center.y,.3,9.2);
+ W.r=clamp(Math.max(size.length()*2.6+1.5,halfWidth/(Math.tan(C.fov*Math.PI/360)*C.aspect)*1.2),2.6,12);
  $('#nm').textContent=m.userData.name;capUI();$('#card').hidden=false;paint()}
 function clr(){selm=null;$('#card').hidden=true;W.t.copy(cameraHome.t);W.r=cameraHome.r;W.th=V.th+wrap(cameraHome.th-V.th);W.el=cameraHome.el;paint()}
 function view(v){if(v=='reset'){clr();return}
@@ -530,10 +531,12 @@ function setMode(m){if($('#dv')?.classList.contains('open'))window.closeDetailVi
  applyL();clr();ban(AtlasModes.info(mode).desc+(AtlasModes.isLive()?' '+LIVE:''))}
 /* ---- INPUT ---- */
 const RC=new T.Raycaster();
+let lastEmptyTap=null;
 function tap(e){const r=el.getBoundingClientRect();
  RC.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),C);
  const h=RC.intersectObjects(pick.filter(m=>{let o=m,ok=true;while(o){if(!o.visible)ok=false;o=o.parent}return ok}));
- if(!h.length){if(selm)clr();return}
+ if(!h.length){const now=Date.now();if(selm||(lastEmptyTap&&now-lastEmptyTap.time<350&&Math.hypot(e.clientX-lastEmptyTap.x,e.clientY-lastEmptyTap.y)<24))clr();lastEmptyTap={time:now,x:e.clientX,y:e.clientY};return}
+ lastEmptyTap=null;
  const m=(h.find(x=>/^Gallbladder/.test(x.object.userData.name))||h[0]).object;
  if(AtlasModes.canOpenDetail()&&(m===selm||!CAP||mode!='3D')){openDV(m,AtlasModes.isLive());return}
  sel(m)}
@@ -544,8 +547,6 @@ $('#zi').onclick=()=>zm(.75,innerWidth/2,innerHeight/2);$('#zo').onclick=()=>zm(
 $('#zout').onclick=()=>clr();
 $('#detail').onclick=()=>{if(!AtlasModes.canOpenDetail()){ban('3D shows the model only. Switch to 4D (Inside) or 5D (Function) to open this structure.');return}if(selm)openDV(selm,AtlasModes.isLive())};
 HumanAtlasLayers.bind($('#ch'),k=>{L[k]=!L[k];applyL()});
-let panEnabled=false;
-$('#pan-toggle').onclick=event=>{panEnabled=!panEnabled;event.currentTarget.setAttribute('aria-pressed',String(panEnabled));event.currentTarget.classList.toggle('on',panEnabled)};
 const layersToggle=$('#layers-toggle'),layersPanel=$('#layers-panel');
 layersToggle.onclick=()=>{const open=layersPanel.hidden;layersPanel.hidden=!open;layersToggle.setAttribute('aria-expanded',String(open))};
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){layersPanel.hidden=true;layersToggle.setAttribute('aria-expanded','false')}});
@@ -2763,11 +2764,9 @@ function drag(h,box){let sx=0,sy=0,ox=0,oy=0,dn=false;
  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
 drag($('#nm'),$('#card'));drag($('#ban'),$('#ban'));
 /* ---- LOOP ---- */
-const RZ=new T.Raycaster(),vis=m=>{for(let o=m;o;o=o.parent)if(!o.visible)return false;return true};
-const hit=(cx,cy)=>{const rect=el.getBoundingClientRect();RZ.setFromCamera(new T.Vector2((cx-rect.left)/rect.width*2-1,-(cy-rect.top)/rect.height*2+1),C);const hs=RZ.intersectObjects(pick.filter(vis)),h=hs.find(x=>/^Gallbladder/.test(x.object.userData.name))||hs[0];return h?h.point.clone():null};
-function zm(f,cx,cy){const anchor=hit(cx,cy),old=W.r;W.r=clamp(old*f,.4,30);if(anchor)W.t.addScaledVector(anchor.clone().sub(W.t),1-W.r/old)}
-function pan(dx,dy){const scale=2*V.r*Math.tan(C.fov*Math.PI/360)/Math.max(innerHeight,1),right=new T.Vector3().setFromMatrixColumn(C.matrix,0),up=new T.Vector3().setFromMatrixColumn(C.matrix,1);W.t.addScaledVector(right,-dx*scale).addScaledVector(up,dy*scale)}
-HumanAtlasZoomPan.bind({viewport:el,onTap:tap,onRotate:(dx,dy)=>{W.th-=dx*.008;W.el=clamp(W.el+dy*.008,-1.3,1.45)},onPan:pan,onZoom:zm,panMode:()=>panEnabled});
+function zm(f){W.r=clamp(W.r*f,.4,30);W.t.x=0;W.t.z=0}
+function pan(dx,dy){const scale=2*V.r*Math.tan(C.fov*Math.PI/360)/Math.max(innerHeight,1);W.t.y=clamp(W.t.y+dy*scale,.3,9.2);W.t.x=0;W.t.z=0}
+HumanAtlasZoomPan.bind({viewport:el,onTap:tap,onRotate:(dx,dy)=>{W.th-=dx*.008;const scale=2*V.r*Math.tan(C.fov*Math.PI/360)/Math.max(innerHeight,1);W.t.y=clamp(W.t.y+dy*scale,.3,9.2);W.t.x=0;W.t.z=0},onPan:pan,onZoom:zm});
 /* ---- v3: nerves + signals, fine vessels, scalp hair ---- */
 G.nerves=new T.Group();S.add(G.nerves);(()=>{const NV=0xf2e08a,nvi='Nerve: motor signals go brain > muscle (yellow pulses), sensory signals skin > brain (cyan pulses). Action potentials travel 1-120 m/s.',nvp=[],nerveTube=(pts,n,i,r,c)=>{const m=tb(G.nerves,pts,c||NV,r||.008,n,i||nvi);m.material.emissive.setHex(c||NV);m.material.emissiveIntensity=.12;return m};
 const nvT=(pts,n,i,r)=>{nerveTube(pts,n,i,r||.012);const c=new T.CatmullRomCurve3(pts.map(V3));for(let k=0;k<4;k++){const m=new T.Mesh(new T.SphereGeometry(.03,10,8),new T.MeshBasicMaterial({color:k%2?0x6fe0ff:0xffee44}));G.nerves.add(m);nvp.push({c,m,k})}};
@@ -2826,7 +2825,8 @@ const hg=new T.BufferGeometry();hg.setAttribute('position',new T.Float32BufferAt
 
 const clk=new T.Clock();
 (function loop(){requestAnimationFrame(loop);const t=clk.getElapsedTime(),nw=performance.now(),dt=Math.min(.05,(nw-(loop.l||nw))/1000),f=1-Math.exp(-dt*10);loop.l=nw;
- V.th+=(W.th-V.th)*f;V.el+=(W.el-V.el)*f;V.r+=(W.r-V.r)*f;V.t.lerp(W.t,f);
+ W.t.x=0;W.t.z=0;V.t.x=0;V.t.z=0;
+ V.th+=(W.th-V.th)*f;V.el+=(W.el-V.el)*f;V.r+=(W.r-V.r)*f;V.t.lerp(W.t,f);V.t.x=0;V.t.z=0;
  C.position.set(V.t.x+V.r*Math.sin(V.th)*Math.cos(V.el),V.t.y+V.r*Math.sin(V.el),V.t.z+V.r*Math.cos(V.th)*Math.cos(V.el));C.lookAt(V.t);
  const a=mode=='5D',p=(t*1.2)%1,hb=a&&p<.15?Math.sin(p/.15*Math.PI):0,br=a?(Math.sin(t*Math.PI*.5)+1)/2:0;
  heart.scale.copy(heart.userData.bs).multiplyScalar(1+.15*hb);

@@ -506,12 +506,14 @@ pick.forEach(m=>{const d=m.userData;if(d.info[0]=='[')return;
  else if(m.parent!==G.muscles){const y=SY.find(x=>x[0].test(d.name));if(y)d.info='['+y[1]+'] '+d.info}});
 function xanim(on,t,hb){const c=on?(Math.sin(t*2)+1)/2:0;MUL.forEach(m=>{const k=on?(m.userData.act=='bi'?c:1-c):0,b=m.userData.bs;m.scale.set(b.x*(1+.22*k),b.y*(1-.1*k),b.z*(1+.22*k))});if(CM)CM.scale.copy(CM.userData.bs).multiplyScalar(1+.15*hb)}
 const baseR=()=>C.aspect<.8?24:16;
-const V={th:0,el:.1,r:16,t:new T.Vector3(0,4.6,0)},W={th:0,el:.1,r:16,t:new T.Vector3(0,4.6,0)};
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const initialOrientation=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-.1);
+const V={q:initialOrientation.clone(),r:16,t:new T.Vector3(0,4.6,0)},W={q:initialOrientation.clone(),r:16,t:new T.Vector3(0,4.6,0)};
+const cameraOffset=new T.Vector3();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let mode='3D',selm=null,pre5DLayers=null,focusMode='Off',columnFocus=false,isolatedVisibility=null;
 try{const savedFocus=localStorage.getItem('atlas.focus');if(['Off','Dim','Isolate'].includes(savedFocus))focusMode=savedFocus}catch(e){}
 $('#focusbtn').textContent='Focus: '+focusMode;
-let cameraHome={th:0,el:.1,r:baseR(),t:new T.Vector3(0,4.6,0)};
+let cameraHome={q:initialOrientation.clone(),r:baseR(),t:new T.Vector3(0,4.6,0)};
 function homeRadius(){return currentSex==='female'?(C.aspect<.8?10:6.8):currentSex==='male'?(C.aspect<.8?7:4.6):currentSex==='pregnancy'?(C.aspect<.8?8:5.4):baseR()}
 function resize(){const wasHome=Math.abs(W.r-cameraHome.r)<1e-3;R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.near=.05;C.updateProjectionMatrix();cameraHome.r=homeRadius();if(!selm&&wasHome)W.r=cameraHome.r}
 addEventListener('resize',resize);resize();V.r=W.r;
@@ -524,15 +526,16 @@ function paint(){pick.forEach(m=>{const o=m.userData.op||((isB(m)&&L.organs)?.4:
  m.material.opacity=dimmed?Math.min(o,focusMode==='Dim' ? 0.06 : 0.22):o;m.material.emissive.setHex(m===selm?0x6bc8c2:0);m.material.depthWrite=m.material.opacity>.9})}
 function applyL(){Object.keys(L).forEach(k=>G[k].visible=L[k]);G.female.visible=(currentSex==='female'||currentSex==='pregnancy')&&L.organs;G.male.visible=currentSex==='male'&&L.organs;G.pregnancy.visible=currentSex==='pregnancy'&&L.organs;HumanAtlasLayers.sync($('#ch'),L);paint();if(mode=='3D')ban(L.muscles&&CAP?'Muscle types: Skeletal = red, striated, voluntary | Cardiac = dark red, branched | Smooth = pale, spindle':'')}
 function sel(m){restoreIsolated();if(columnFocus)ban('');columnFocus=false;selm=m;const bb=new T.Box3();pick.forEach(part=>{if(part.userData.name!==m.userData.name)return;for(let parent=part;parent;parent=parent.parent)if(!parent.visible)return;bb.expandByObject(part)});if(bb.isEmpty())bb.setFromObject(m);
- const center=bb.getCenter(new T.Vector3()),size=bb.getSize(new T.Vector3()),halfWidth=Math.abs(center.x)+size.x/2;
- W.t.x=0;W.t.z=0;W.t.y=clamp(center.y,.3,9.2);
- W.r=clamp(Math.max(size.length()*2.6+1.5,halfWidth/(Math.tan(C.fov*Math.PI/360)*C.aspect)*1.2),2.6,12);
+ const center=bb.getCenter(new T.Vector3()),size=bb.getSize(new T.Vector3());
+ W.t.set(0,clamp(center.y,.3,9.2),0);
+ const boundsRadius=size.length()/2+new T.Vector3(center.x,center.y-W.t.y,center.z).length(),halfFov=C.fov*Math.PI/360,horizontalHalfFov=Math.atan(Math.tan(halfFov)*C.aspect);
+ W.r=clamp(boundsRadius/Math.sin(Math.min(halfFov,horizontalHalfFov))*1.12,2.6,30);
  $('#nm').textContent=m.userData.name;capUI();$('#card').hidden=false;applyFocusVisibility();paint()}
 function focusColumn(){restoreIsolated();selm=null;columnFocus=true;$('#card').hidden=true;W.t.set(0,6,0);W.r=10.5;applyFocusVisibility();paint();ban('Vertebral column - tap a vertebra to open it')}
-function clr(){restoreIsolated();selm=null;columnFocus=false;$('#card').hidden=true;W.t.copy(cameraHome.t);W.r=cameraHome.r;W.th=V.th+wrap(cameraHome.th-V.th);W.el=cameraHome.el;paint()}
+function clr(){restoreIsolated();selm=null;columnFocus=false;$('#card').hidden=true;W.t.set(0,cameraHome.t.y,0);W.r=cameraHome.r;W.q.copy(cameraHome.q);paint()}
 function view(v){if(v=='reset'){clr();return}
- const th={front:0,side:Math.PI/2,back:Math.PI}[v];
- if(v=='top'){W.el=1.45}else{W.th=V.th+wrap(th-V.th);W.el=.1}}
+ const yaw={front:0,side:Math.PI/2,back:Math.PI,top:0}[v],pitch=v=='top'?-Math.PI/2:-.1;
+ if(yaw!==undefined){const turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw);W.q.setFromAxisAngle(new T.Vector3(1,0,0),pitch).premultiply(turn)}}
 function ban(msg){const b=$('#ban');b.style.display=msg?'block':'none';b.textContent=msg||'';if(msg){const x=document.createElement('button');x.type='button';x.id='banx';x.setAttribute('aria-label','Hide tip');x.textContent='×';x.style.cssText='margin-left:10px;padding:0 8px;min-height:22px;line-height:1';x.onclick=e=>{e.stopPropagation();b.style.display='none'};b.appendChild(x)}}
 function setMode(m){if($('#dv')?.classList.contains('open'))window.closeDetailView();restoreIsolated();$('#card').hidden=true;selm=null;columnFocus=false;ban('');
  const was5D=mode=='5D';if(!was5D&&m=='5D')pre5DLayers={...L};AtlasModes.set(m);mode=AtlasModes.get();
@@ -2782,7 +2785,10 @@ drag($('#nm'),$('#card'));drag($('#ban'),$('#ban'));
 /* ---- LOOP ---- */
 function zm(f){W.r=clamp(W.r*f,.4,30);W.t.x=0;W.t.z=0}
 function pan(dx,dy){const scale=2*V.r*Math.tan(C.fov*Math.PI/360)/Math.max(innerHeight,1);W.t.y=clamp(W.t.y+dy*scale,.3,9.2);W.t.x=0;W.t.z=0}
-HumanAtlasZoomPan.bind({viewport:el,onTap:tap,onRotate:(dx,dy)=>{W.th-=dx*.008;const scale=2*V.r*Math.tan(C.fov*Math.PI/360)/Math.max(innerHeight,1);W.t.y=clamp(W.t.y+dy*scale,.3,9.2);W.t.x=0;W.t.z=0},onPan:pan,onZoom:zm});
+function rotate(dx,dy){const yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-dx*.008);W.q.premultiply(yaw);
+ const right=new T.Vector3(1,0,0).applyQuaternion(W.q),pitch=new T.Quaternion().setFromAxisAngle(right,dy*.008);W.q.premultiply(pitch).normalize()}
+function roll(angle){const axis=new T.Vector3(0,0,1).applyQuaternion(W.q),turn=new T.Quaternion().setFromAxisAngle(axis,angle);W.q.premultiply(turn).normalize()}
+HumanAtlasZoomPan.bind({viewport:el,onTap:tap,onRotate:rotate,onPan:pan,onRoll:roll,onZoom:zm});
 /* ---- v3: nerves + signals, fine vessels, scalp hair ---- */
 G.nerves=new T.Group();S.add(G.nerves);(()=>{const NV=0xf2e08a,nvi='Nerve: motor signals go brain > muscle (yellow pulses), sensory signals skin > brain (cyan pulses). Action potentials travel 1-120 m/s.',nvp=[],nerveTube=(pts,n,i,r,c)=>{const m=tb(G.nerves,pts,c||NV,r||.008,n,i||nvi);m.material.emissive.setHex(c||NV);m.material.emissiveIntensity=.12;return m};
 const nvT=(pts,n,i,r)=>{nerveTube(pts,n,i,r||.012);const c=new T.CatmullRomCurve3(pts.map(V3));for(let k=0;k<4;k++){const m=new T.Mesh(new T.SphereGeometry(.03,10,8),new T.MeshBasicMaterial({color:k%2?0x6fe0ff:0xffee44}));G.nerves.add(m);nvp.push({c,m,k})}};
@@ -2842,8 +2848,8 @@ const hg=new T.BufferGeometry();hg.setAttribute('position',new T.Float32BufferAt
 const clk=new T.Clock();
 (function loop(){requestAnimationFrame(loop);const t=clk.getElapsedTime(),nw=performance.now(),dt=Math.min(.05,(nw-(loop.l||nw))/1000),f=1-Math.exp(-dt*10);loop.l=nw;
  W.t.x=0;W.t.z=0;V.t.x=0;V.t.z=0;
- V.th+=(W.th-V.th)*f;V.el+=(W.el-V.el)*f;V.r+=(W.r-V.r)*f;V.t.lerp(W.t,f);V.t.x=0;V.t.z=0;
- C.position.set(V.t.x+V.r*Math.sin(V.th)*Math.cos(V.el),V.t.y+V.r*Math.sin(V.el),V.t.z+V.r*Math.cos(V.th)*Math.cos(V.el));C.lookAt(V.t);
+ V.q.slerp(W.q,f).normalize();V.r+=(W.r-V.r)*f;V.t.lerp(W.t,f);V.t.x=0;V.t.z=0;
+ C.position.copy(cameraOffset.set(0,0,V.r).applyQuaternion(V.q).add(V.t));C.up.set(0,1,0).applyQuaternion(V.q);C.lookAt(V.t);
  const a=mode=='5D',p=(t*1.2)%1,hb=a&&p<.15?Math.sin(p/.15*Math.PI):0,br=a?(Math.sin(t*Math.PI*.5)+1)/2:0;
  heart.scale.copy(heart.userData.bs).multiplyScalar(1+.15*hb);
  lungs.forEach(l=>l.scale.set(l.userData.bs.x*(1+.07*br),l.userData.bs.y*(1+.1*br),l.userData.bs.z*(1+.07*br)));
@@ -2854,8 +2860,8 @@ function setSexMorphology(sex){window.closeDetailView?.();currentSex=sex;if(sex!
  if(sex==='female'||sex==='pregnancy'){if(/Hip bone|Hip joint|Sacroiliac|Pubic symphysis/.test(n)){m.position.x*=1.1;m.scale.x*=1.08}if(/Clavicle|Scapula|Shoulder joint/.test(n))m.position.x*=.96}
  if(sex==='male'){if(/Hip bone|Hip joint|Sacroiliac|Pubic symphysis/.test(n)){m.position.x*=.96;m.scale.x*=.97}if(/Clavicle|Scapula|Shoulder joint/.test(n))m.position.x*=1.06}});
  applyL();
- const centers={general:[0,4.6,0],female:[0,4.45,.1],male:[0,3.15,.15],pregnancy:[0,4.1,.15]};
- cameraHome={th:0,el:.08,r:homeRadius(),t:new T.Vector3(...centers[sex])};
+ const centers={general:[0,4.6,0],female:[0,4.45,0],male:[0,3.15,0],pregnancy:[0,4.1,0]};
+ cameraHome={q:new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-.08),r:homeRadius(),t:new T.Vector3(0,centers[sex][1],0)};
  clr();
  ban(sex==='general'?'General model — sex-specific reproductive anatomy hidden':sex==='female'?'Female model focused — breast and pelvic structures visible; tap twice for detail':sex==='male'?'Male model focused — pelvic and external structures visible; tap twice for detail':'Pregnancy state focused — placenta and cord shown separately · procedural educational geometry')}
 addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='human-atlas:set-sex')return;if(['general','female','male','pregnancy'].includes(e.data.sex))setSexMorphology(e.data.sex)});

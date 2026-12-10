@@ -43,7 +43,7 @@ Object.keys(HINGE).forEach(id=>{const H=HINGE[id];
   for(let k=0;k<=N;k++){const a=H.rom*k/N,v=Math.exp(-Math.pow((a-H.peak)/H.wide,2));cur.push([gx+gw*k/N,gy+gh*v,0])}
   tb(cur,.03,0xf2d24a,PG,.95);
   const mark=sp(gx,gy,0,.09,.09,.09,0xff5a4a,PG,1);
-  lb([[H.upper[0],[.55,H.top*.6,0]],['Joint axis',[.45,.0,0]],[H.fl.n,[H.fl.side*1.2,1.9,0]],[H.ex.n,[H.ex.side*1.2,1.3,0]],['Torque available',[gx+gw/2,gy+gh+.35,0]],['Joint angle (deg)',[gx+gw/2,gy-.3,0]]]);
+  lb([[H.upper[0],[.55,H.top*.6+(H.unit==='Knee'?0.15:0),0]],['Joint axis',[.45,.0,0]],[H.fl.n,[H.fl.side*1.2,1.9,0]],[H.ex.n,[H.ex.side*1.2,1.3,0]],['Torque available',[gx+gw/2,gy+gh+.35,0]],['Joint angle (deg)',[gx+gw/2,gy-.3,0]]]);
   let t0=0,ang=0,dir=1,run=true,li=0,hold=0;
   EYX.btn.fnpl=b=>{run=!run;b.textContent=run?'Pause':'Play';b.classList.toggle('on',run)};
   EYX.btn.fnld=b=>{li=(li+1)%H.loads.length;b.textContent='Load: '+H.loads[li]+' kg'};

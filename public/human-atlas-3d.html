@@ -13,6 +13,7 @@ window.addEventListener('error',reportFailure);window.addEventListener('unhandle
 <canvas id="c"></canvas>
 <div class="top"><b>HUMAN ATLAS</b>
 <div class="seg" id="md"><button data-m="3D" title="Model" class="on">3D</button><button data-m="4D" title="Inside">4D</button><button data-m="5D" title="Function">5D</button></div></div>
+<button id="focusbtn" type="button" style="position:fixed;left:10px;top:176px;z-index:8;padding:9px 13px;border-radius:12px;font-weight:700;background:#0f2a44;color:#7fe0f0;border:1px solid #37d4e8">Focus: Off</button>
 
 <div class="ban dg" id="ban"></div>
 <div class="card" id="card" hidden><button id="zout" class="x" aria-label="Close details">×</button><h3 id="nm" class="dg"></h3><p id="in"></p><button id="detail">Open cutaway</button></div>
@@ -507,25 +508,33 @@ function xanim(on,t,hb){const c=on?(Math.sin(t*2)+1)/2:0;MUL.forEach(m=>{const k
 const baseR=()=>C.aspect<.8?24:16;
 const V={th:0,el:.1,r:16,t:new T.Vector3(0,4.6,0)},W={th:0,el:.1,r:16,t:new T.Vector3(0,4.6,0)};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-let mode='3D',selm=null,pre5DLayers=null;
+let mode='3D',selm=null,pre5DLayers=null,focusMode='Off',columnFocus=false,isolatedVisibility=null;
+try{const savedFocus=localStorage.getItem('atlas.focus');if(['Off','Dim','Isolate'].includes(savedFocus))focusMode=savedFocus}catch(e){}
+$('#focusbtn').textContent='Focus: '+focusMode;
 let cameraHome={th:0,el:.1,r:baseR(),t:new T.Vector3(0,4.6,0)};
 function homeRadius(){return currentSex==='female'?(C.aspect<.8?10:6.8):currentSex==='male'?(C.aspect<.8?7:4.6):currentSex==='pregnancy'?(C.aspect<.8?8:5.4):baseR()}
 function resize(){const wasHome=Math.abs(W.r-cameraHome.r)<1e-3;R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.near=.05;C.updateProjectionMatrix();cameraHome.r=homeRadius();if(!selm&&wasHome)W.r=cameraHome.r}
 addEventListener('resize',resize);resize();V.r=W.r;
+const isVertebraName=n=>/^(Cervical C\d|Thoracic T\d+|Lumbar L\d|Sacrum|Coccyx|Intervertebral disc)/.test(n);
+function restoreIsolated(){if(!isolatedVisibility)return;isolatedVisibility.forEach((visible,m)=>{m.visible=visible});isolatedVisibility=null}
+function isFocusedMesh(m){return columnFocus?isVertebraName(m.userData.name):!!selm&&m.userData.name===selm.userData.name}
+function applyFocusVisibility(){restoreIsolated();if(focusMode==='Isolate'&&(selm||columnFocus)){isolatedVisibility=new Map();pick.forEach(m=>{isolatedVisibility.set(m,m.visible);if(!isFocusedMesh(m))m.visible=false})}}
 function paint(){pick.forEach(m=>{const o=m.userData.op||((isB(m)&&L.organs)?.4:/lung/.test(m.userData.name)?.86:1);
- m.material.opacity=selm&&m!==selm?Math.min(o,.22):o;m.material.emissive.setHex(m===selm?0x6bc8c2:0);m.material.depthWrite=m.material.opacity>.9})}
+ const dimmed=focusMode==='Off'?selm&&m!==selm:(selm||columnFocus)&&!isFocusedMesh(m);
+ m.material.opacity=dimmed?Math.min(o,focusMode==='Dim' ? 0.06 : 0.22):o;m.material.emissive.setHex(m===selm?0x6bc8c2:0);m.material.depthWrite=m.material.opacity>.9})}
 function applyL(){Object.keys(L).forEach(k=>G[k].visible=L[k]);G.female.visible=(currentSex==='female'||currentSex==='pregnancy')&&L.organs;G.male.visible=currentSex==='male'&&L.organs;G.pregnancy.visible=currentSex==='pregnancy'&&L.organs;HumanAtlasLayers.sync($('#ch'),L);paint();if(mode=='3D')ban(L.muscles&&CAP?'Muscle types: Skeletal = red, striated, voluntary | Cardiac = dark red, branched | Smooth = pale, spindle':'')}
-function sel(m){selm=m;const bb=new T.Box3();pick.forEach(part=>{if(part.userData.name!==m.userData.name)return;for(let parent=part;parent;parent=parent.parent)if(!parent.visible)return;bb.expandByObject(part)});if(bb.isEmpty())bb.setFromObject(m);
+function sel(m){restoreIsolated();if(columnFocus)ban('');columnFocus=false;selm=m;const bb=new T.Box3();pick.forEach(part=>{if(part.userData.name!==m.userData.name)return;for(let parent=part;parent;parent=parent.parent)if(!parent.visible)return;bb.expandByObject(part)});if(bb.isEmpty())bb.setFromObject(m);
  const center=bb.getCenter(new T.Vector3()),size=bb.getSize(new T.Vector3()),halfWidth=Math.abs(center.x)+size.x/2;
  W.t.x=0;W.t.z=0;W.t.y=clamp(center.y,.3,9.2);
  W.r=clamp(Math.max(size.length()*2.6+1.5,halfWidth/(Math.tan(C.fov*Math.PI/360)*C.aspect)*1.2),2.6,12);
- $('#nm').textContent=m.userData.name;capUI();$('#card').hidden=false;paint()}
-function clr(){selm=null;$('#card').hidden=true;W.t.copy(cameraHome.t);W.r=cameraHome.r;W.th=V.th+wrap(cameraHome.th-V.th);W.el=cameraHome.el;paint()}
+ $('#nm').textContent=m.userData.name;capUI();$('#card').hidden=false;applyFocusVisibility();paint()}
+function focusColumn(){restoreIsolated();selm=null;columnFocus=true;$('#card').hidden=true;W.t.set(0,6,0);W.r=10.5;applyFocusVisibility();paint();ban('Vertebral column - tap a vertebra to open it')}
+function clr(){restoreIsolated();selm=null;columnFocus=false;$('#card').hidden=true;W.t.copy(cameraHome.t);W.r=cameraHome.r;W.th=V.th+wrap(cameraHome.th-V.th);W.el=cameraHome.el;paint()}
 function view(v){if(v=='reset'){clr();return}
  const th={front:0,side:Math.PI/2,back:Math.PI}[v];
  if(v=='top'){W.el=1.45}else{W.th=V.th+wrap(th-V.th);W.el=.1}}
 function ban(msg){const b=$('#ban');b.style.display=msg?'block':'none';b.textContent=msg||'';if(msg){const x=document.createElement('button');x.type='button';x.id='banx';x.setAttribute('aria-label','Hide tip');x.textContent='×';x.style.cssText='margin-left:10px;padding:0 8px;min-height:22px;line-height:1';x.onclick=e=>{e.stopPropagation();b.style.display='none'};b.appendChild(x)}}
-function setMode(m){if($('#dv')?.classList.contains('open'))window.closeDetailView();$('#card').hidden=true;selm=null;ban('');
+function setMode(m){if($('#dv')?.classList.contains('open'))window.closeDetailView();restoreIsolated();$('#card').hidden=true;selm=null;columnFocus=false;ban('');
  const was5D=mode=='5D';if(!was5D&&m=='5D')pre5DLayers={...L};AtlasModes.set(m);mode=AtlasModes.get();
  if(was5D&&mode!='5D'&&pre5DLayers){Object.assign(L,pre5DLayers);pre5DLayers=null}
  document.documentElement.dataset.mode=mode;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==mode));
@@ -537,13 +546,19 @@ let lastEmptyTap=null;
 function tap(e){const r=el.getBoundingClientRect();
  RC.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),C);
  const h=RC.intersectObjects(pick.filter(m=>{let o=m,ok=true;while(o){if(!o.visible)ok=false;o=o.parent}return ok}));
- if(!h.length){const now=Date.now();if(selm||(lastEmptyTap&&now-lastEmptyTap.time<350&&Math.hypot(e.clientX-lastEmptyTap.x,e.clientY-lastEmptyTap.y)<24))clr();lastEmptyTap={time:now,x:e.clientX,y:e.clientY};return}
+ if(!h.length){const now=Date.now();if(selm||columnFocus||(lastEmptyTap&&now-lastEmptyTap.time<350&&Math.hypot(e.clientX-lastEmptyTap.x,e.clientY-lastEmptyTap.y)<24))clr();lastEmptyTap={time:now,x:e.clientX,y:e.clientY};return}
  lastEmptyTap=null;
  const m=(h.find(x=>/^Gallbladder/.test(x.object.userData.name))||h[0]).object;
+ if(focusMode!=='Off'){
+  if(isVertebraName(m.userData.name)&&!columnFocus&&!(selm&&isVertebraName(selm.userData.name))){focusColumn();return}
+  if(m===selm){if(AtlasModes.canOpenDetail())openDV(m,AtlasModes.isLive());return}
+  sel(m);return
+ }
  if(AtlasModes.canOpenDetail()&&(m===selm||!CAP||mode!='3D')){openDV(m,AtlasModes.isLive());return}
  sel(m)}
 /* ---- UI ---- */
 $('#md').onclick=e=>e.target.dataset.m&&setMode(e.target.dataset.m);
+$('#focusbtn').onclick=()=>{const modes=['Off','Dim','Isolate'];focusMode=modes[(modes.indexOf(focusMode)+1)%modes.length];try{localStorage.setItem('atlas.focus',focusMode)}catch(e){}$('#focusbtn').textContent='Focus: '+focusMode;if(focusMode==='Off'&&columnFocus){columnFocus=false;ban('')}applyFocusVisibility();paint()};
 HumanAtlasCameraViews.bind($('.studio-dock'),view);
 $('#zi').onclick=()=>zm(.75,innerWidth/2,innerHeight/2);$('#zo').onclick=()=>zm(1.3,innerWidth/2,innerHeight/2);
 $('#zout').onclick=()=>clr();
@@ -1252,7 +1267,7 @@ window.openDV=(m,lv)=>{init();cur=m;live=!!lv;ret=null;reset();
  const n=m.userData.name,h=/^(Heart|Right (ventricle|atrium|auricle)|Left (ventricle|atrium|auricle)|Coronary|Cardiac vein|Myocardium)/.test(n);
  const sp=$('#scalePath');if(sp)sp.textContent='BODY / '+n+' / INTERNAL ANATOMY';
  const lg=/lung|Trachea|ronch/i.test(n),kd=/kidney|Renal pelvis|Ureter/i.test(n),lv2=/^(Liver|Gallbladder|Bile duct)/.test(n),kj=/^(Knee joint)$|meniscus|cruciate ligament|collateral ligament|tibial articular cartilage|Patellar ligament/i.test(n),jn=JD[n],sk=/Frontal bone|Parietal bone|Temporal bone|Occipital bone|[Ss]phenoid|Ethmoid|Orbit|Zygomatic arch|Mastoid process|Supraorbital|Infraorbital|Foramen magnum|Occipital condyle|Lacrimal bone|Palatine bone|Vomer|Pterygoid process|Brow ridge/.test(n),brt=/mammary|Nipple and areola/i.test(n),prg=/Gravid uterus|Placenta|Umbilical cord|Fetus \(conceptual context\)/i.test(n),fr=!prg&&/Uterus|Cervix|Vagina|uterine tube|ovary|External female genitalia|Clitoris|pelvic fascia|ovarian ligament|round ligament|suspensory ligament|broad ligament|labium|vestibular|Vaginal vestibule/i.test(n),mr=/Prostate|seminal vesicle|testis|epididymis|ductus deferens|Penis|Glans penis|tunica|scrotal|Corpus cavern|Corpus spongiosum|bulbourethral|pampiniform|Ejaculatory|testicular artery/i.test(n);const nxk=/^(Stomach|Esoph)/.test(n)?'s':/^(Small intestine|Intestinal muscularis|Duodenum)/.test(n)?'si':/colon|Caecum|Rectum|appendix/i.test(n)?'li':/^(Cerebrum|Cerebellum|Brainstem)/.test(n)?'br':n=='Eye'?'ey':NX2(n);if(nxk)NXB[nxk]();else if(h)heart();else if(lg)lungs();else if(kd){kidney();nephX()}else if(lv2)liver();else if(kj)knee();else if(jn)jointDV(n);else if(sk)skullDV();else if(brt)breastDV();else if(prg)pregnancyDV();else if(fr)femaleRepDV();else if(mr)maleRepDV();else if(isB(m))boneDV2(m);else generic(m);
- $('#dtt').innerHTML=h?(live?'Heart: live pumping<small id="ph"></small>':'Heart: internal anatomy<small>Blue = low oxygen | Red = oxygen-rich | Select a part to inspect it</small>'):lg?(live?'Lungs: live breathing<small id="ph"></small>':'Lungs: internal anatomy<small>Blue = low oxygen | Red = oxygen-rich | Select a part to inspect it</small>'):lv2?(live?'Liver: live function<small id="ph"></small>':'Liver: internal anatomy<small>Cut section | Select a part to inspect it</small>'):kd?(live?'Kidney: live filtration<small id="ph"></small>':'Kidney: internal anatomy<small>Cut section | Select a part to inspect it</small>'):kj?(live?'Knee joint: conceptual flexion<small id="ph">Independent structures · schematic kinematics</small>':'Knee joint<small>Bones · cartilage · menisci · ligaments · capsule · synovium · bursae · neurovascular relations</small>'):jn?n+'<small>Dedicated procedural cross-section · independently selectable components · validation pending</small>':sk?'Skull and cranial base<small>Color-coded procedural atlas geometry · sutures · vault · fossae · foramina</small>':brt?'Breast cross-section<small>Lobules · ducts · stroma · fascia · vessels · lymphatics</small>':prg?'Pregnancy anatomy<small>Placenta · villi · cord vessels · membranes · maternal/fetal circulation</small>':fr?'Female reproductive anatomy<small>Uterus · tubes · ovaries · vagina · vulva · supports · pelvic floor</small>':mr?'Male reproductive system — anterior educational plate<small>Bladder · ureters · accessory glands · testis · penis | procedural geometry, not diagnostic</small>':isB(m)?n+'<small>'+boneSubtitle(m.userData.name)+'</small>':n+'<small>A detailed cutaway for this organ is not yet available</small>';
+ $('#dtt').innerHTML=h?(live?'Heart: live pumping<small id="ph"></small>':'Heart: internal anatomy<small>Blue = low oxygen | Red = oxygen-rich | Select a part to inspect it</small>'):lg?(live?'Lungs: live breathing<small id="ph"></small>':'Lungs: internal anatomy<small>Blue = low oxygen | Red = oxygen-rich | Select a part to inspect it</small>'):lv2?(live?'Liver: live function<small id="ph"></small>':'Liver: internal anatomy<small>Cut section | Select a part to inspect it</small>'):kd?(live?'Kidney: live filtration<small id="ph"></small>':'Kidney: internal anatomy<small>Cut section | Select a part to inspect it</small>'):kj?(live?'Knee joint: conceptual flexion<small id="ph">Independent structures · schematic kinematics</small>':'Knee joint<small>Bones · cartilage · menisci · ligaments · capsule · synovium · bursae · neurovascular relations</small>'):jn?n+'<small>Dedicated procedural cross-section · independently selectable components · validation pending</small>':sk?'Skull and cranial base<small>Solid skull · tap a bone, the jaw or an eye socket · Colour button toggles bone colours</small>':brt?'Breast cross-section<small>Lobules · ducts · stroma · fascia · vessels · lymphatics</small>':prg?'Pregnancy anatomy<small>Placenta · villi · cord vessels · membranes · maternal/fetal circulation</small>':fr?'Female reproductive anatomy<small>Uterus · tubes · ovaries · vagina · vulva · supports · pelvic floor</small>':mr?'Male reproductive system — anterior educational plate<small>Bladder · ureters · accessory glands · testis · penis | procedural geometry, not diagnostic</small>':isB(m)?n+'<small>'+boneSubtitle(m.userData.name)+'</small>':n+'<small>A detailed cutaway for this organ is not yet available</small>';
  $('#dl').innerHTML=parts.filter(p=>p.chip).map(p=>'<button data-i="'+parts.indexOf(p)+'">'+p.n+'</button>').join('')+(flows.length?'<button id="fb" class="on">'+(kind=='l'?'Air flow':'Blood flow')+'</button>':'')+(shell?'<button id="ol" class="on">Outer layer</button><button id="cw" class="on">Cutaway</button>':'')+(tgs.length?'<button id="lb2" class="on">Labels</button>':'');
  $('#dn').hidden=true;tg.set(0,h?.2:0,0);tth=th=mr?0:sk?.2:.5;tel=el=mr?0:sk?.35:.1;r=tr=innerWidth/innerHeight<.8?(h?6.4:lg?9.5:kd?8:lv2?9:kj||jn||sk||brt||fr||mr||prg?8:5):(h?4.6:lg?6:kd?5.5:lv2?6:kj||jn||sk||brt||fr||mr||prg?5.4:3.6);
  if(isB(m)&&innerWidth/innerHeight<.8&&['Long bone','Flat bone'].includes(boneType(n)))r=tr=10;
@@ -2508,7 +2523,6 @@ EYX.N.lib=['Atlas library',c=>{
  L.forEach((q,i)=>{const P=part(q[0],q[3],1,'E:'+q[1]),x=(i%2?.9:-.9),y=((rows-1)/2-Math.floor(i/2))*.62;bx(x,y,0,1.7,.5,.06,q[2],P,.95)});
  lb(L.map((q,i)=>[q[0],[(i%2?.9:-.9),((rows-1)/2-Math.floor(i/2))*.62,.1]]),'#ffffff');txt('Library: each card opens a separate detailed scene. Select a card, then choose "Open inside".');
  return {t:'Atlas library',s:'Muscles, cross-sections, and clinical anatomy | Select a card to inspect it',rd:7,rm:9.5,cam:[0,.05],tg:[0,0,0]}}];
-if(!document.getElementById('libbtn')){const b=document.createElement('button');b.id='libbtn';b.textContent='Library';b.style.cssText='position:fixed;left:10px;top:176px;z-index:8;padding:9px 13px;border-radius:12px;font-weight:700;background:#0f2a44;color:#7fe0f0;border:1px solid #37d4e8';b.onclick=()=>{init();cur={userData:{name:'Library'}};EYX.st=['lib'];EYX.show('lib')};(document.body||document.documentElement).appendChild(b)}
 }
 /* ---- v11: KIDNEY PHYSIOLOGY: hub > rtrans | rtypes | rvasa | rjga | rhorm | rgfr | rsecr | rgf | rreab | rcounter | rinnerv | rflow | rtime ----
    Shared schematic nephron (cortex top, medulla bottom). Numbers are standard textbook values (approximate, they vary between people). */
@@ -2870,5 +2884,4 @@ applyL();
 <script src="./js/heart/heart-modes.js"></script>
 <script src="./js/function/function-router.js"></script>
 <script src="./js/function/fn-biomech.js"></script>
-<script src="./vendor/earcut.min.js"></script>
-<script src="./js/skull/skull-section.js"></script></body></html></body></html>
+<script src="./js/skull/skull-section.js"></script></body></html>

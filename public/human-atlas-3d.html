@@ -81,13 +81,15 @@ const spZ=y=>-.12+.08*Math.exp(-Math.pow((y-7.4)/.55,2))-.06*Math.exp(-Math.pow(
 const spTilt=y=>Math.atan((spZ(y+.05)-spZ(y-.05))/.1)*2.2;
 const spR=y=>{const c=t=>Math.max(0,Math.min(1,t));return .1+.03*c((7.0-y)/.4)+.04*c((5.1-y)/.4)};
 const canalZ=y=>spZ(y)-(.8*spR(y)+.055);
+/* Vertebral-body and disc proportions are approximate. */
+const bodyH=i=>i<7?.09:i<19?.115:.125;
 for(let i=0;i<24;i++){
  const y=i<7?7.75-i*.12:i<19?6.85-(i-7)*.15:4.95-(i-19)*.17,r=i<7?.1:i<19?.13:.17;
  const n=i<7?'Cervical C'+(i+1):i<19?'Thoracic T'+(i-6):'Lumbar L'+(i-18);
  const inf=i==0?'Atlas: no body, no spinous process; carries the skull.':i==1?'Axis: has dens (odontoid process); head rotates here.':i==6?'Vertebra prominens (C7), palpable at neck base.':i<7?'Cervical: 7 vertebrae, transverse foramen present.':i<19?'Thoracic: 12 vertebrae, costal facets for ribs.':'Lumbar: 5 vertebrae, largest bodies, no costal facets.';
  const z=spZ(y),th=spTilt(y),zc=canalZ(y),cer=i<7,tho=i>=7&&i<19;
  /* C1 has no body; its ring and lateral processes support the skull. */
- if(i>0)bn(new T.CylinderGeometry(r,r*.95,.1,18),0,y,z,n,inf,{s:[1.1,1,.8],r:[th,0,0]});
+ if(i>0)bn(new T.CylinderGeometry(r,r*.95,bodyH(i),18),0,y,z,n,inf,{s:[1.1,1,.8],r:[th,0,0]});
  /* neural arch ring around the canal (cord passes through it) */
  bn(new T.TorusGeometry(.075,.02,6,16),0,y,zc,n,inf,{r:[Math.PI/2+th,0,0]});
  /* spinous process: short/horizontal cervical, long + steeply down thoracic, stout horizontal lumbar */
@@ -482,7 +484,7 @@ tb(G.organs,[[-.45,3.4,.15],[-.4,3.25,.2],[-.36,3.18,.15]],0xb8795a,.018,'Vermif
 const cordPath=[[0,8.18,-.1]].concat([7.7,7.05,6.35,5.65,5.05].map(y=>[0,y,canalZ(y)])),cordZ=y=>{for(let i=0;i<cordPath.length-1;i++){const a=cordPath[i],b=cordPath[i+1];if(y<=a[1]&&y>=b[1])return a[2]+(b[2]-a[2])*(a[1]-y)/(a[1]-b[1])}return cordPath[cordPath.length-1][2]},SCM=tb(G.organs,cordPath,0xf3e8c8,.035,'Spinal cord','Follows the natural sagittal curvature of the vertebral canal from medulla to conus at L1-L2; 31 pairs of roots emerge segmentally.');SCM.material.emissive.setHex(0x6fc8ff);SCM.material.emissiveIntensity=.28;
 for(let k=0;k<8;k++)tb(G.organs,[[0,5.05,cordZ(5.05)],[(k-3.5)*.012,4.55,-.21+(k%2)*.01],[(k-3.5)*.035,3.8,-.18+(k%3)*.015]],0xf3e8c8,.006,'Cauda equina','Horse-tail bundle of lumbar + sacral nerve roots continuous with the conus below L1-L2; lumbar puncture is done at L3-L4.');
 const xY=i=>i<7?7.75-i*.12:i<19?6.85-(i-7)*.15:4.95-(i-19)*.17;
-for(let i=1;i<24;i++){const ym=i<23?(xY(i)+xY(i+1))/2:4.12;mk(G.bones,cy((i<7?.1:i<19?.13:.17)*1.12,.035),0x8fb8d0,0,ym,spZ(ym),'Intervertebral disc','Fibrocartilage: tough annulus fibrosus + gel-like nucleus pulposus; shock absorber. 23 discs (none between C1-C2). Slipped disc presses on spinal nerves.',{s:[1.1,1,.8],r:[spTilt(ym),0,0]})}
+for(let i=1;i<24;i++){const y1=xY(i),y2=xY(i+1),ym=(y1+y2)/2,z1=spZ(y1),z2=spZ(y2),zm=(z1+z2)/2,d=Math.hypot(y2-y1,z2-z1),h=(bodyH(i)+bodyH(i+1))/2;mk(G.bones,cy((i<7?.1:i<19?.13:.17)*1.12,d-h),0x8fb8d0,0,ym,zm,'Intervertebral disc','Fibrocartilage: tough annulus fibrosus + gel-like nucleus pulposus; shock absorber. 23 discs (none between C1-C2). Slipped disc presses on spinal nerves.',{s:[1.1,1,.8],r:[spTilt(ym),0,0]})}
 /* cardiac + smooth muscle layers */
 CM=new T.Mesh(HM.geometry,xm('ca',3));CM.position.copy(HM.position);CM.rotation.copy(HM.rotation);CM.scale.setScalar(1.07);
 xa(CM,'Myocardium (cardiac muscle)','Thick muscular wall of the heart (left ventricle thickest). Branched, interconnected cells let the heart contract as one unit; own pacemaker (SA node). Beats ~72/min for life.','ca',.55);

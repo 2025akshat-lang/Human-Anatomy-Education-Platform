@@ -1,8 +1,9 @@
 window.HumanAtlasZoomPan = {
-  bind({ viewport, onTap, onRotate, onPan, onZoom, panMode }) {
+  bind({ viewport, onTap, onRotate, onPan, onRoll, onZoom }) {
     const pointers = new Map()
     let pinchDistance = 0
     let previousCenter = null
+    let previousAngle = 0
     let moved = 0
     let startedAt = 0
 
@@ -22,20 +23,22 @@ window.HumanAtlasZoomPan = {
       return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0
     }
 
+    const angle = () => {
+      const [a, b] = [...pointers.values()]
+      return a && b ? Math.atan2(b.y - a.y, b.x - a.x) : 0
+    }
+
     viewport.addEventListener("pointerdown", (event) => {
       if (event.button !== 0 && event.button !== 1 && event.button !== 2) return
       viewport.setPointerCapture(event.pointerId)
-      pointers.set(event.pointerId, {
-        x: event.clientX,
-        y: event.clientY,
-        pan: event.button !== 0 || event.shiftKey || panMode?.(),
-      })
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
       if (pointers.size === 1) {
         moved = 0
         startedAt = Date.now()
       } else if (pointers.size === 2) {
         pinchDistance = distance()
         previousCenter = center()
+        previousAngle = angle()
       }
     })
 
@@ -49,24 +52,32 @@ window.HumanAtlasZoomPan = {
       moved += Math.abs(dx) + Math.abs(dy)
 
       if (pointers.size === 1) {
-        if (pointer.pan) onPan(dx, dy)
-        else onRotate(dx, dy)
+        onRotate(dx, dy)
         return
       }
 
       if (pointers.size >= 2) {
         const nextCenter = center()
         const nextDistance = distance()
+        const nextAngle = angle()
         if (previousCenter)
           onPan(
             nextCenter.x - previousCenter.x,
             nextCenter.y - previousCenter.y,
           )
+        if (pointers.size === 2 && onRoll) {
+          const angleDelta = Math.atan2(
+            Math.sin(nextAngle - previousAngle),
+            Math.cos(nextAngle - previousAngle),
+          )
+          onRoll(angleDelta)
+        }
         if (pinchDistance && nextDistance) {
           onZoom(pinchDistance / nextDistance, nextCenter.x, nextCenter.y, true)
         }
         pinchDistance = nextDistance
         previousCenter = nextCenter
+        previousAngle = nextAngle
       }
     })
 

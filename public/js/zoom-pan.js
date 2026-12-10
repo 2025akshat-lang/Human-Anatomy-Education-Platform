@@ -28,7 +28,7 @@ window.HumanAtlasZoomPan = {
       pointers.set(event.pointerId, {
         x: event.clientX,
         y: event.clientY,
-        pan: event.button !== 0 || event.shiftKey || panMode(),
+        pan: event.button !== 0 || event.shiftKey || panMode?.(),
       })
       if (pointers.size === 1) {
         moved = 0

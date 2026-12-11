@@ -25,6 +25,13 @@ window.addEventListener('error',reportFailure);window.addEventListener('unhandle
     <button data-v="front">Front</button><button data-v="side">Side</button><button data-v="back">Back</button><button data-v="top">Top</button>
   </div>
   <span class="dock-divider" aria-hidden="true"></span>
+  <div class="movement-locks" aria-label="Movement locks">
+    <button data-lock="rotation" aria-label="Lock rotation" aria-pressed="false" title="Lock rotation">Rotation</button>
+    <button data-lock="tilt" aria-label="Lock tilt" aria-pressed="false" title="Lock tilt">Tilt</button>
+    <button data-lock="pan" aria-label="Lock pan" aria-pressed="false" title="Lock pan">Pan</button>
+    <button data-lock="zoom" aria-label="Lock zoom" aria-pressed="false" title="Lock zoom">Zoom</button>
+  </div>
+  <span class="dock-divider" aria-hidden="true"></span>
   <div class="zoom-controls" aria-label="Zoom controls">
     <button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button data-v="reset">Reset</button>
   </div>
@@ -535,11 +542,12 @@ pick.forEach(m=>{const d=m.userData;if(d.info[0]=='[')return;
  if(isB(m)){const t=(XB.find(x=>x[0].test(d.name))||[0,'Bone'])[1];d.info='['+t+'] '+d.info;if(t!='Cartilage'&&t!='Fibrous joint'){m.material.map=XT.bn;m.material.roughness=.85}}
  else if(m.parent!==G.muscles){const y=SY.find(x=>x[0].test(d.name));if(y)d.info='['+y[1]+'] '+d.info}});
 function xanim(on,t,hb){const c=on?(Math.sin(t*2)+1)/2:0;MUL.forEach(m=>{const k=on?(m.userData.act=='bi'?c:1-c):0,b=m.userData.bs;m.scale.set(b.x*(1+.22*k),b.y*(1-.1*k),b.z*(1+.22*k))});if(CM)CM.scale.copy(CM.userData.bs).multiplyScalar(1+.15*hb)}
-const baseR=()=>C.aspect<.8?24:16;
+const baseR=()=>C.aspect<.8?20:13;
 const initialOrientation=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-.1);
-const V={q:initialOrientation.clone(),r:16,t:new T.Vector3(0,4.6,0)},W={q:initialOrientation.clone(),r:16,t:new T.Vector3(0,4.6,0)};
+const V={q:initialOrientation.clone(),r:baseR(),t:new T.Vector3(0,4.6,0)},W={q:initialOrientation.clone(),r:baseR(),t:new T.Vector3(0,4.6,0)};
 const cameraOffset=new T.Vector3();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const interactionLocks={rotation:false,tilt:false,pan:false,zoom:false};
 let mode='3D',selm=null,pre5DLayers=null,focusMode='Off',columnFocus=false,isolatedVisibility=null;
 try{const savedFocus=localStorage.getItem('atlas.focus');if(['Off','Dim','Isolate'].includes(savedFocus))focusMode=savedFocus}catch(e){}
 $('#focusbtn').textContent='Focus: '+focusMode;
@@ -594,6 +602,7 @@ $('#md').onclick=e=>e.target.dataset.m&&setMode(e.target.dataset.m);
 $('#focusbtn').onclick=()=>{const modes=['Off','Dim','Isolate'];focusMode=modes[(modes.indexOf(focusMode)+1)%modes.length];try{localStorage.setItem('atlas.focus',focusMode)}catch(e){}$('#focusbtn').textContent='Focus: '+focusMode;if(focusMode==='Off'&&columnFocus){columnFocus=false;ban('')}applyFocusVisibility();paint()};
 HumanAtlasCameraViews.bind($('.studio-dock'),view);
 $('#zi').onclick=()=>zm(.75,innerWidth/2,innerHeight/2);$('#zo').onclick=()=>zm(1.3,innerWidth/2,innerHeight/2);
+document.querySelectorAll('[data-lock]').forEach(button=>{button.onclick=()=>{const control=button.dataset.lock,locked=button.getAttribute('aria-pressed')!=='true';interactionLocks[control]=locked;button.setAttribute('aria-pressed',String(locked));button.classList.toggle('on',locked);button.textContent=button.dataset.lock[0].toUpperCase()+button.dataset.lock.slice(1)+(locked?' locked':'');button.setAttribute('aria-label',(locked?'Unlock ':'Lock ')+control);button.title=(locked?'Unlock ':'Lock ')+control}});
 $('#zout').onclick=()=>clr();
 $('#detail').onclick=()=>{if(!AtlasModes.canOpenDetail()){ban('3D shows the model only. Switch to 4D (Inside) or 5D (Function) to open this structure.');return}if(selm)openDV(selm,AtlasModes.isLive())};
 HumanAtlasLayers.bind($('#ch'),k=>{L[k]=!L[k];applyL()});
@@ -2813,11 +2822,11 @@ function drag(h,box){let sx=0,sy=0,ox=0,oy=0,dn=false;
  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
 drag($('#nm'),$('#card'));drag($('#ban'),$('#ban'));
 /* ---- LOOP ---- */
-function zm(f){W.r=clamp(W.r*f,.4,30);W.t.x=0;W.t.z=0}
-function pan(dx,dy){const scale=2*V.r*Math.tan(C.fov*Math.PI/360)/Math.max(innerHeight,1);W.t.y=clamp(W.t.y+dy*scale,.3,9.2);W.t.x=0;W.t.z=0}
-function rotate(dx,dy){const yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-dx*.008);W.q.premultiply(yaw);
- const right=new T.Vector3(1,0,0).applyQuaternion(W.q),pitch=new T.Quaternion().setFromAxisAngle(right,dy*.008);W.q.premultiply(pitch).normalize()}
-function roll(angle){const axis=new T.Vector3(0,0,1).applyQuaternion(W.q),turn=new T.Quaternion().setFromAxisAngle(axis,angle);W.q.premultiply(turn).normalize()}
+function zm(f){if(interactionLocks.zoom)return;W.r=clamp(W.r*f,.4,30);W.t.x=0;W.t.z=0}
+function pan(dx,dy){if(interactionLocks.pan)return;const scale=2*V.r*Math.tan(C.fov*Math.PI/360)/Math.max(innerHeight,1);W.t.y=clamp(W.t.y+dy*scale,.3,9.2);W.t.x=0;W.t.z=0}
+function rotate(dx,dy){if(!interactionLocks.rotation){const yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-dx*.008);W.q.premultiply(yaw)}
+ if(!interactionLocks.tilt){const right=new T.Vector3(1,0,0).applyQuaternion(W.q),pitch=new T.Quaternion().setFromAxisAngle(right,dy*.008);W.q.premultiply(pitch).normalize()}}
+function roll(angle){if(interactionLocks.rotation)return;const axis=new T.Vector3(0,0,1).applyQuaternion(W.q),turn=new T.Quaternion().setFromAxisAngle(axis,angle);W.q.premultiply(turn).normalize()}
 HumanAtlasZoomPan.bind({viewport:el,onTap:tap,onRotate:rotate,onPan:pan,onRoll:roll,onZoom:zm});
 /* ---- v3: nerves + signals, fine vessels, scalp hair ---- */
 G.nerves=new T.Group();S.add(G.nerves);(()=>{const NV=0xf2e08a,nvi='Nerve: motor signals go brain > muscle (yellow pulses), sensory signals skin > brain (cyan pulses). Action potentials travel 1-120 m/s.',nvp=[],nerveTube=(pts,n,i,r,c)=>{const m=tb(G.nerves,pts,c||NV,r||.008,n,i||nvi);m.material.emissive.setHex(c||NV);m.material.emissiveIntensity=.12;return m};

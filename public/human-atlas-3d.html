@@ -4,6 +4,7 @@
 <title>HUMAN ATLAS — Interactive 3D Anatomy</title>
 <link rel="stylesheet" href="./styles/anatomy-viewer.css">
 <style>html[data-mode="3D"] #detail,html[data-mode="3D"] #cp{display:none}</style>
+<style>#focusbtn{padding:9px 13px;border-radius:12px;font-weight:700;background:#0f2a44;color:#7fe0f0;border:1px solid #37d4e8}#lockpanel{position:fixed;right:10px;top:62px;z-index:9;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:16px;background:rgba(8,18,26,.94);border:1px solid #1d3b4d}#lockpanel[hidden]{display:none}#lockpanel button{width:50px;height:58px;padding:3px;border-radius:12px;background:transparent;border:1px solid #1d3b4d;color:#7fe0f0}#lockpanel svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#lockpanel button[aria-pressed="true"]{color:#ff8a80;background:rgba(255,138,128,.1)}#lockpanel .sh-open{display:none}#lockpanel [aria-pressed="false"] .sh-open{display:inline}#lockpanel [aria-pressed="false"] .sh-closed{display:none}</style>
 <link rel="icon" href="./favicon.svg">
 <script>
 (()=>{const reportFailure=()=>{if(window.parent!==window)window.parent.postMessage({type:'human-atlas:viewer-error'},location.origin)};
@@ -11,10 +12,9 @@ window.addEventListener('error',reportFailure);window.addEventListener('unhandle
 </script>
 </head><body>
 <canvas id="c"></canvas>
-<div class="top"><b>HUMAN ATLAS</b>
+<div class="top"><button id="focusbtn" type="button">Focus: Off</button>
 <div class="seg" id="md"><button data-m="3D" title="Model" class="on">3D</button><button data-m="4D" title="Inside">4D</button><button data-m="5D" title="Function">5D</button></div></div>
-<button id="focusbtn" type="button" style="position:fixed;left:10px;top:176px;z-index:8;padding:9px 13px;border-radius:12px;font-weight:700;background:#0f2a44;color:#7fe0f0;border:1px solid #37d4e8">Focus: Off</button>
-
+<div id="lockpanel" hidden aria-label="Movement locks"><button type="button" data-lock="rotation" aria-pressed="true" aria-label="Unlock rotation" title="Unlock rotation"><svg viewBox="0 0 48 56" aria-hidden="true"><path class="sh-closed" d="M14 24V16a10 10 0 0 1 20 0v8"/><path class="sh-open" d="M14 24V16a10 10 0 0 1 20 0v3"/><rect x="7" y="24" width="34" height="27" rx="7"/><path d="M30.5 38a6.5 6.5 0 1 1-1.9-4.6"/><path d="M30 29.5v4.2h-4.2"/></svg></button><button type="button" data-lock="tilt" aria-pressed="true" aria-label="Unlock tilt" title="Unlock tilt"><svg viewBox="0 0 48 56" aria-hidden="true"><path class="sh-closed" d="M14 24V16a10 10 0 0 1 20 0v8"/><path class="sh-open" d="M14 24V16a10 10 0 0 1 20 0v3"/><rect x="7" y="24" width="34" height="27" rx="7"/><path d="M16 45h17M16 45l12-11"/><path d="M24 45a8 8 0 0 0-2.3-5.2"/></svg></button><button type="button" data-lock="pan" aria-pressed="true" aria-label="Unlock pan (move up/down)" title="Unlock pan (move up/down)"><svg viewBox="0 0 48 56" aria-hidden="true"><path class="sh-closed" d="M14 24V16a10 10 0 0 1 20 0v8"/><path class="sh-open" d="M14 24V16a10 10 0 0 1 20 0v3"/><rect x="7" y="24" width="34" height="27" rx="7"/><path d="M24 29v18M15 38h18"/><path d="M24 29l-2.8 2.8M24 29l2.8 2.8M24 47l-2.8-2.8M24 47l2.8-2.8M15 38l2.8-2.8M15 38l2.8 2.8M33 38l-2.8-2.8M33 38l-2.8 2.8"/></svg></button><button type="button" data-lock="zoom" aria-pressed="true" aria-label="Unlock zoom" title="Unlock zoom"><svg viewBox="0 0 48 56" aria-hidden="true"><path class="sh-closed" d="M14 24V16a10 10 0 0 1 20 0v8"/><path class="sh-open" d="M14 24V16a10 10 0 0 1 20 0v3"/><rect x="7" y="24" width="34" height="27" rx="7"/><circle cx="22" cy="36" r="6"/><path d="M26.5 40.5l6 6"/></svg></button></div>
 <div class="ban dg" id="ban"></div>
 <div class="card" id="card" hidden><button id="zout" class="x" aria-label="Close details">×</button><h3 id="nm" class="dg"></h3><p id="in"></p><button id="detail">Open cutaway</button></div>
 <nav class="studio-dock" aria-label="Layers and camera controls">
@@ -24,13 +24,7 @@ window.addEventListener('error',reportFailure);window.addEventListener('unhandle
   <div class="camera-views" aria-label="Camera view">
     <button data-v="front">Front</button><button data-v="side">Side</button><button data-v="back">Back</button><button data-v="top">Top</button>
   </div>
-  <span class="dock-divider" aria-hidden="true"></span>
-  <div class="movement-locks" aria-label="Movement locks">
-    <button data-lock="rotation" aria-label="Lock rotation" aria-pressed="false" title="Lock rotation">Rotation</button>
-    <button data-lock="tilt" aria-label="Lock tilt" aria-pressed="false" title="Lock tilt">Tilt</button>
-    <button data-lock="pan" aria-label="Lock pan" aria-pressed="false" title="Lock pan">Pan</button>
-    <button data-lock="zoom" aria-label="Lock zoom" aria-pressed="false" title="Lock zoom">Zoom</button>
-  </div>
+
   <span class="dock-divider" aria-hidden="true"></span>
   <div class="zoom-controls" aria-label="Zoom controls">
     <button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button data-v="reset">Reset</button>
@@ -58,7 +52,7 @@ window.addEventListener('error',reportFailure);window.addEventListener('unhandle
 const T=THREE,$=s=>document.querySelector(s),el=$('#c');
 let viewerReadyRequested=false,viewerFirstFrameRendered=false;
 const reportViewerReady=()=>{if(window.parent!==window)window.parent.postMessage({type:'human-atlas:viewer-ready'},location.origin)};
-addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent)return;if(e.data?.type==='human-atlas:ready-check'){viewerReadyRequested=true;if(viewerFirstFrameRendered)reportViewerReady()}else if(e.data?.type==='human-atlas:open-library')document.getElementById('libbtn')?.click()});
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent)return;if(e.data?.type==='human-atlas:ready-check'){viewerReadyRequested=true;if(viewerFirstFrameRendered)reportViewerReady()}else if(e.data?.type==='human-atlas:open-library'){const lp=document.getElementById('lockpanel');if(lp)lp.hidden=!lp.hidden}});
 const R=new T.WebGLRenderer({canvas:el,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
 const S=new T.Scene(),C=new T.PerspectiveCamera(40,1,.1,100);
 S.add(new T.HemisphereLight(0xffffff,0x667788,.85));
@@ -547,7 +541,7 @@ const initialOrientation=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0
 const V={q:initialOrientation.clone(),r:baseR(),t:new T.Vector3(0,4.6,0)},W={q:initialOrientation.clone(),r:baseR(),t:new T.Vector3(0,4.6,0)};
 const cameraOffset=new T.Vector3();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const interactionLocks={rotation:false,tilt:false,pan:false,zoom:false};
+const interactionLocks={rotation:true,tilt:true,pan:true,zoom:true};
 let mode='3D',selm=null,pre5DLayers=null,focusMode='Off',columnFocus=false,isolatedVisibility=null;
 try{const savedFocus=localStorage.getItem('atlas.focus');if(['Off','Dim','Isolate'].includes(savedFocus))focusMode=savedFocus}catch(e){}
 $('#focusbtn').textContent='Focus: '+focusMode;
@@ -602,7 +596,7 @@ $('#md').onclick=e=>e.target.dataset.m&&setMode(e.target.dataset.m);
 $('#focusbtn').onclick=()=>{const modes=['Off','Dim','Isolate'];focusMode=modes[(modes.indexOf(focusMode)+1)%modes.length];try{localStorage.setItem('atlas.focus',focusMode)}catch(e){}$('#focusbtn').textContent='Focus: '+focusMode;if(focusMode==='Off'&&columnFocus){columnFocus=false;ban('')}applyFocusVisibility();paint()};
 HumanAtlasCameraViews.bind($('.studio-dock'),view);
 $('#zi').onclick=()=>zm(.75,innerWidth/2,innerHeight/2);$('#zo').onclick=()=>zm(1.3,innerWidth/2,innerHeight/2);
-document.querySelectorAll('[data-lock]').forEach(button=>{button.onclick=()=>{const control=button.dataset.lock,locked=button.getAttribute('aria-pressed')!=='true';interactionLocks[control]=locked;button.setAttribute('aria-pressed',String(locked));button.classList.toggle('on',locked);button.textContent=button.dataset.lock[0].toUpperCase()+button.dataset.lock.slice(1)+(locked?' locked':'');button.setAttribute('aria-label',(locked?'Unlock ':'Lock ')+control);button.title=(locked?'Unlock ':'Lock ')+control}});
+document.querySelectorAll('[data-lock]').forEach(button=>{const control=button.dataset.lock;button.onclick=()=>{const locked=button.getAttribute('aria-pressed')!=='true';interactionLocks[control]=locked;button.setAttribute('aria-pressed',String(locked));button.setAttribute('aria-label',(locked?'Unlock ':'Lock ')+control);button.title=(locked?'Unlock ':'Lock ')+control}});
 $('#zout').onclick=()=>clr();
 $('#detail').onclick=()=>{if(!AtlasModes.canOpenDetail()){ban('3D shows the model only. Switch to 4D (Inside) or 5D (Function) to open this structure.');return}if(selm)openDV(selm,AtlasModes.isLive())};
 HumanAtlasLayers.bind($('#ch'),k=>{L[k]=!L[k];applyL()});

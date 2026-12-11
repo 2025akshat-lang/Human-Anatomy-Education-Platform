@@ -540,7 +540,7 @@ const initialOrientation=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0
 const V={q:initialOrientation.clone(),r:16,t:new T.Vector3(0,4.6,0)},W={q:initialOrientation.clone(),r:16,t:new T.Vector3(0,4.6,0)};
 const cameraOffset=new T.Vector3();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let mode='3D',selm=null,pre5DLayers=null,focusMode='Off',focusGroup=null,isolatedVisibility=null;
+let mode='3D',selm=null,pre5DLayers=null,focusMode='Off',columnFocus=false,isolatedVisibility=null;
 try{const savedFocus=localStorage.getItem('atlas.focus');if(['Off','Dim','Isolate'].includes(savedFocus))focusMode=savedFocus}catch(e){}
 $('#focusbtn').textContent='Focus: '+focusMode;
 let cameraHome={q:initialOrientation.clone(),r:baseR(),t:new T.Vector3(0,4.6,0)};
@@ -549,35 +549,25 @@ function resize(){const wasHome=Math.abs(W.r-cameraHome.r)<1e-3;R.setSize(innerW
 addEventListener('resize',resize);resize();V.r=W.r;
 const isVertebraName=n=>/^(Cervical C\d|Thoracic T\d+|Lumbar L\d|Sacrum|Coccyx|Intervertebral disc)/.test(n);
 function restoreIsolated(){if(!isolatedVisibility)return;isolatedVisibility.forEach((visible,m)=>{m.visible=visible});isolatedVisibility=null}
-/* Region focus: first tap shows the whole region (skull / pelvis / column), next tap names one bone, tap again (or Open cutaway) opens it */
-const FOCUS_GROUPS=[
- {id:'skull',label:'Skull',re:/^(Cranium|Face bones|Frontal bone|Parietal bone|Temporal bone|Occipital bone|Ethmoid bone|Sphenoid bone|Greater wing of sphenoid|Pterygoid process|Lacrimal bone|Palatine bone|Vomer|Maxilla|Nasal bone|Zygomatic|Mandible|Orbit|Mastoid process|Brow ridge|Coronal suture|Sagittal suture|Lambdoid suture|Squamous suture|Supraorbital|Infraorbital|Foramen magnum|Occipital condyle|Ear ossicles|Tooth |Temporomandibular joint|Hyoid)/},
- {id:'pelvis',label:'Pelvis',re:/^(Hip bone|Sacrum|Coccyx|Pubic symphysis|Sacroiliac joint)/},
- {id:'column',label:'Vertebral column',re:/^(Cervical C\d|Thoracic T\d+|Lumbar L\d|Sacrum|Coccyx|Intervertebral disc)/}];
-const inBones=m=>{for(let o=m;o;o=o.parent)if(o===G.bones)return true;return false};
-const groupOfMesh=m=>inBones(m)?FOCUS_GROUPS.find(g=>g.re.test(m.userData.name))||null:null;
-const inFocusGroup=m=>!!focusGroup&&inBones(m)&&focusGroup.re.test(m.userData.name);
-function isFocusedMesh(m){return focusGroup?inFocusGroup(m):!!selm&&m.userData.name===selm.userData.name}
-function fitCamera(test,fallback){const bb=new T.Box3();pick.forEach(part=>{if(!test(part))return;for(let parent=part;parent;parent=parent.parent)if(!parent.visible)return;bb.expandByObject(part)});if(bb.isEmpty()&&fallback)bb.setFromObject(fallback);if(bb.isEmpty())return;
- const center=bb.getCenter(new T.Vector3()),size=bb.getSize(new T.Vector3());W.t.set(0,clamp(center.y,.3,9.2),0);
- const boundsRadius=size.length()/2+new T.Vector3(center.x,center.y-W.t.y,center.z).length(),halfFov=C.fov*Math.PI/360,horizontalHalfFov=Math.atan(Math.tan(halfFov)*C.aspect);
- W.r=clamp(boundsRadius/Math.sin(Math.min(halfFov,horizontalHalfFov))*1.12,2.6,30)}
-function applyFocusVisibility(){restoreIsolated();if(focusMode==='Isolate'&&(selm||focusGroup)){isolatedVisibility=new Map();pick.forEach(m=>{isolatedVisibility.set(m,m.visible);if(!isFocusedMesh(m))m.visible=false})}}
+function isFocusedMesh(m){return columnFocus?isVertebraName(m.userData.name):!!selm&&m.userData.name===selm.userData.name}
+function applyFocusVisibility(){restoreIsolated();if(focusMode==='Isolate'&&(selm||columnFocus)){isolatedVisibility=new Map();pick.forEach(m=>{isolatedVisibility.set(m,m.visible);if(!isFocusedMesh(m))m.visible=false})}}
 function paint(){pick.forEach(m=>{const o=m.userData.op||((isB(m)&&L.organs)?.4:/lung/.test(m.userData.name)?.86:1);
- const dimmed=focusMode==='Off'?selm&&m!==selm:(selm||focusGroup)&&!isFocusedMesh(m),
-  soft=focusMode!=='Off'&&focusGroup&&selm&&!dimmed&&m.userData.name!==selm.userData.name;
- m.material.opacity=dimmed?Math.min(o,focusMode==='Dim' ? 0.06 : 0.22):soft?Math.min(o,.3):o;m.material.emissive.setHex(m===selm||(focusGroup&&selm&&m.userData.name===selm.userData.name)?0x6bc8c2:0);m.material.depthWrite=m.material.opacity>.9})}
+ const dimmed=focusMode==='Off'?selm&&m!==selm:(selm||columnFocus)&&!isFocusedMesh(m);
+ m.material.opacity=dimmed?Math.min(o,focusMode==='Dim' ? 0.06 : 0.22):o;m.material.emissive.setHex(m===selm?0x6bc8c2:0);m.material.depthWrite=m.material.opacity>.9})}
 function applyL(){Object.keys(L).forEach(k=>G[k].visible=L[k]);G.female.visible=(currentSex==='female'||currentSex==='pregnancy')&&L.organs;G.male.visible=currentSex==='male'&&L.organs;G.pregnancy.visible=currentSex==='pregnancy'&&L.organs;HumanAtlasLayers.sync($('#ch'),L);paint();if(mode=='3D')ban(L.muscles&&CAP?'Muscle types: Skeletal = red, striated, voluntary | Cardiac = dark red, branched | Smooth = pale, spindle':'')}
-function sel(m){restoreIsolated();if(focusGroup&&!inFocusGroup(m)){focusGroup=null;ban('')}selm=m;
- if(!focusGroup)fitCamera(part=>part.userData.name===m.userData.name,m);
+function sel(m){restoreIsolated();if(columnFocus)ban('');columnFocus=false;selm=m;const bb=new T.Box3();pick.forEach(part=>{if(part.userData.name!==m.userData.name)return;for(let parent=part;parent;parent=parent.parent)if(!parent.visible)return;bb.expandByObject(part)});if(bb.isEmpty())bb.setFromObject(m);
+ const center=bb.getCenter(new T.Vector3()),size=bb.getSize(new T.Vector3());
+ W.t.set(0,clamp(center.y,.3,9.2),0);
+ const boundsRadius=size.length()/2+new T.Vector3(center.x,center.y-W.t.y,center.z).length(),halfFov=C.fov*Math.PI/360,horizontalHalfFov=Math.atan(Math.tan(halfFov)*C.aspect);
+ W.r=clamp(boundsRadius/Math.sin(Math.min(halfFov,horizontalHalfFov))*1.12,2.6,30);
  $('#nm').textContent=m.userData.name;capUI();$('#card').hidden=false;applyFocusVisibility();paint()}
-function focusOnGroup(g){restoreIsolated();selm=null;focusGroup=g;$('#card').hidden=true;fitCamera(inFocusGroup);applyFocusVisibility();paint();ban(g.label+': tap a bone to see its name, tap it again or use Open cutaway to look inside')}
-function clr(){restoreIsolated();selm=null;focusGroup=null;ban('');$('#card').hidden=true;W.t.set(0,cameraHome.t.y,0);W.r=cameraHome.r;W.q.copy(cameraHome.q);paint()}
+function focusColumn(){restoreIsolated();selm=null;columnFocus=true;$('#card').hidden=true;W.t.set(0,6,0);W.r=10.5;applyFocusVisibility();paint();ban('Vertebral column - tap a vertebra to open it')}
+function clr(){restoreIsolated();selm=null;columnFocus=false;$('#card').hidden=true;W.t.set(0,cameraHome.t.y,0);W.r=cameraHome.r;W.q.copy(cameraHome.q);paint()}
 function view(v){if(v=='reset'){clr();return}
  const yaw={front:0,side:Math.PI/2,back:Math.PI,top:0}[v],pitch=v=='top'?-Math.PI/2:-.1;
  if(yaw!==undefined){const turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw);W.q.setFromAxisAngle(new T.Vector3(1,0,0),pitch).premultiply(turn)}}
 function ban(msg){const b=$('#ban');b.style.display=msg?'block':'none';b.textContent=msg||'';if(msg){const x=document.createElement('button');x.type='button';x.id='banx';x.setAttribute('aria-label','Hide tip');x.textContent='×';x.style.cssText='margin-left:10px;padding:0 8px;min-height:22px;line-height:1';x.onclick=e=>{e.stopPropagation();b.style.display='none'};b.appendChild(x)}}
-function setMode(m){if($('#dv')?.classList.contains('open'))window.closeDetailView();restoreIsolated();$('#card').hidden=true;selm=null;focusGroup=null;ban('');
+function setMode(m){if($('#dv')?.classList.contains('open'))window.closeDetailView();restoreIsolated();$('#card').hidden=true;selm=null;columnFocus=false;ban('');
  const was5D=mode=='5D';if(!was5D&&m=='5D')pre5DLayers={...L};AtlasModes.set(m);mode=AtlasModes.get();
  if(was5D&&mode!='5D'&&pre5DLayers){Object.assign(L,pre5DLayers);pre5DLayers=null}
  document.documentElement.dataset.mode=mode;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==mode));
@@ -589,20 +579,19 @@ let lastEmptyTap=null;
 function tap(e){const r=el.getBoundingClientRect();
  RC.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),C);
  const h=RC.intersectObjects(pick.filter(m=>{let o=m,ok=true;while(o){if(!o.visible)ok=false;o=o.parent}return ok}));
- if(!h.length){const now=Date.now();if(selm&&focusGroup){selm=null;$('#card').hidden=true;applyFocusVisibility();paint();lastEmptyTap={time:now,x:e.clientX,y:e.clientY};return}if(selm||focusGroup||(lastEmptyTap&&now-lastEmptyTap.time<350&&Math.hypot(e.clientX-lastEmptyTap.x,e.clientY-lastEmptyTap.y)<24))clr();lastEmptyTap={time:now,x:e.clientX,y:e.clientY};return}
+ if(!h.length){const now=Date.now();if(selm||columnFocus||(lastEmptyTap&&now-lastEmptyTap.time<350&&Math.hypot(e.clientX-lastEmptyTap.x,e.clientY-lastEmptyTap.y)<24))clr();lastEmptyTap={time:now,x:e.clientX,y:e.clientY};return}
  lastEmptyTap=null;
  const m=(h.find(x=>/^Gallbladder/.test(x.object.userData.name))||h[0]).object;
  if(focusMode!=='Off'){
-  const g=groupOfMesh(m);
-  if(g&&!inFocusGroup(m)){focusOnGroup(g);return}
-  if(selm&&m.userData.name===selm.userData.name){if(AtlasModes.canOpenDetail())openDV(selm,AtlasModes.isLive());else ban('3D shows the model only. Switch to 4D (Inside) or 5D (Function) to open this structure.');return}
+  if(isVertebraName(m.userData.name)&&!columnFocus&&!(selm&&isVertebraName(selm.userData.name))){focusColumn();return}
+  if(m===selm){if(AtlasModes.canOpenDetail())openDV(m,AtlasModes.isLive());return}
   sel(m);return
  }
  if(AtlasModes.canOpenDetail()&&(m===selm||!CAP||mode!='3D')){openDV(m,AtlasModes.isLive());return}
  sel(m)}
 /* ---- UI ---- */
 $('#md').onclick=e=>e.target.dataset.m&&setMode(e.target.dataset.m);
-$('#focusbtn').onclick=()=>{const modes=['Off','Dim','Isolate'];focusMode=modes[(modes.indexOf(focusMode)+1)%modes.length];try{localStorage.setItem('atlas.focus',focusMode)}catch(e){}$('#focusbtn').textContent='Focus: '+focusMode;if(focusMode==='Off'&&focusGroup){focusGroup=null;ban('')}applyFocusVisibility();paint()};
+$('#focusbtn').onclick=()=>{const modes=['Off','Dim','Isolate'];focusMode=modes[(modes.indexOf(focusMode)+1)%modes.length];try{localStorage.setItem('atlas.focus',focusMode)}catch(e){}$('#focusbtn').textContent='Focus: '+focusMode;if(focusMode==='Off'&&columnFocus){columnFocus=false;ban('')}applyFocusVisibility();paint()};
 HumanAtlasCameraViews.bind($('.studio-dock'),view);
 $('#zi').onclick=()=>zm(.75,innerWidth/2,innerHeight/2);$('#zo').onclick=()=>zm(1.3,innerWidth/2,innerHeight/2);
 $('#zout').onclick=()=>clr();

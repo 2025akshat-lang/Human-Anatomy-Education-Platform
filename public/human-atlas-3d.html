@@ -100,8 +100,39 @@ for(let i=0;i<24;i++){
  const lt=cer?.13:tho?.22:.24;
  [-1,1].forEach(s=>bn(new T.CylinderGeometry(.014,.02,lt,8),s*(.08+lt/2),y,zc+.02,n,inf,{r:[0,0,Math.PI/2]}));
 }
-bn(new T.ConeGeometry(.28,.7,6),0,3.65,-.12,'Sacrum','5 fused vertebrae (S1-S5), triangular.',{r:[Math.PI,0,0]});
-bn(new T.ConeGeometry(.07,.3,6),0,3.15,-.1,'Coccyx','3-5 fused vertebrae; vestigial tail.',{r:[Math.PI,0,0]});
+/* ---- PELVIS v2: curved sacrum, segmented coccyx, ilium blade + pubis + ischium ---- */
+const SAC_T=y=>(4.17-y)/.5,sacZ=t=>-.08-.28*t+.12*t*t,sacW=t=>.27-.21*t;
+{const sh=new T.Shape();[[-.27,0],[-.2,.03],[-.08,.02],[.08,.02],[.2,.03],[.27,0],[.22,-.18],[.14,-.38],[.06,-.56],[-.06,-.56],[-.14,-.38],[-.22,-.18]].forEach((p,k)=>k?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
+ const g=new T.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:true,bevelThickness:.02,bevelSize:.015,bevelSegments:2,curveSegments:4,steps:1});
+ g.translate(0,0,-.04);const p=g.attributes.position;
+ for(let k=0;k<p.count;k++){const t=-p.getY(k)/.56;p.setXYZ(k,p.getX(k),4.17-.5*t,sacZ(t)+p.getZ(k))}g.computeVertexNormals();
+ bn(g,0,0,0,'Sacrum','5 fused vertebrae (S1-S5): wedge-shaped, concave anteriorly. Base + promontory above, alae laterally, auricular surfaces join the ilia, apex below.')}
+bn(new T.CylinderGeometry(.12,.12,.07,18),0,4.15,-.04,'Sacrum','S1 body and sacral promontory: the anterior lip of S1 marks the back of the pelvic inlet.',{s:[1,1,.75],r:[.35,0,0]});
+[.22,.4,.58,.74].forEach(t=>[-1,1].forEach(s=>mk(G.bones,new T.CircleGeometry(.024-.004*t,12),0x3a3128,s*sacW(t)*.5,4.17-.5*t,sacZ(t)+.066,'Sacrum','Anterior sacral foramina: transmit the ventral rami of S1-S4 (sacral plexus).')));
+[[3.62,-.235,.045],[3.565,-.215,.037],[3.515,-.19,.029],[3.475,-.16,.021]].forEach((c,k)=>bn(sp(c[2]),0,c[0],c[1],'Coccyx','3-5 fused vertebrae curving forward below the sacral apex; attachment for coccygeus, levator ani and gluteus maximus.',{s:[1.3,.8,.9]}));
+/* Ilium blade = a curved surface between the iliac crest and the arcuate line, plus a thick crest rim */
+function pelvisSurf(A,B,bulge,nu=18,nv=8){const ca=new T.CatmullRomCurve3(A.map(V3)),cb=new T.CatmullRomCurve3(B.map(V3)),pos=[],idx=[];
+ for(let i=0;i<=nu;i++){const u=i/nu,a=ca.getPoint(u),b=cb.getPoint(u);for(let j=0;j<=nv;j++){const v=j/nv,q=b.clone().lerp(a,v),w=Math.sin(Math.PI*u)*Math.sin(Math.PI*v);pos.push(q.x+bulge[0]*w,q.y+bulge[1]*w,q.z+bulge[2]*w)}}
+ for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;idx.push(a,b,a+1,b,b+1,a+1)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
+function hipBone(s){const P=a=>a.map(p=>[s*p[0],p[1],p[2]]),HB='Hip bone',dbl=m=>{m.material.side=T.DoubleSide;return m};
+ const crest=P([[.17,4.12,-.3],[.32,4.3,-.25],[.52,4.36,-.12],[.68,4.3,.04],[.66,4.12,.18]]),
+       base=P([[.19,3.92,-.24],[.3,3.86,-.12],[.4,3.86,0],[.55,3.92,.14],[.64,4.06,.18]]);
+ dbl(bn(pelvisSurf(crest,base,[s*.07,0,-.05]),0,0,0,HB+': Ilium','Ilium: wing-like upper part. Iliac fossa (inner, concave), gluteal surface (outer), iliac crest from ASIS to PSIS; auricular surface articulates with the sacrum.'));
+ bn(new T.TubeGeometry(new T.CatmullRomCurve3(crest.map(V3)),40,.028,8),0,0,0,HB+': Ilium','Iliac crest: thick upper rim from anterior superior iliac spine (ASIS) to posterior superior iliac spine (PSIS); highest point at L4 level.');
+ bn(sp(.035),s*.66,4.12,.19,HB+': Ilium','Anterior superior iliac spine (ASIS): origin of sartorius and inguinal ligament.');
+ bn(sp(.03),s*.55,3.92,.16,HB+': Ilium','Anterior inferior iliac spine (AIIS): origin of rectus femoris.');
+ tb(G.bones,P([[.2,3.92,-.2],[.3,3.82,-.06],[.35,3.75,.07]]),0xe9e2cf,.024,HB+': Ilium','Arcuate line: forms part of the pelvic brim between the sacrum and the pubis.');
+ /* acetabulum: open cup around the femoral head, facing lateral, anterior and inferior */
+ const ac=dbl(bn(new T.SphereGeometry(.13,22,12,0,Math.PI*2,0,Math.PI*.55),s*.39,3.73,0,HB+': Acetabulum','Acetabulum: cup formed by ilium (roof), ischium (posterior wall) and pubis (anterior wall); lunate articular surface holds the femoral head.'));
+ ac.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),new T.Vector3(s,-.55,.35).normalize());
+ tb(G.bones,P([[.34,3.77,.09],[.24,3.62,.2],[.13,3.5,.26],[.07,3.46,.27]]),0xe9e2cf,.034,HB+': Pubis','Superior pubic ramus: from the acetabulum to the pubic body; pecten pubis on its upper border.');
+ bn(sp(.055),s*.09,3.42,.265,HB+': Pubis','Pubic body: medial symphyseal surface joins the opposite pubis at the pubic symphysis; pubic tubercle and crest above.',{s:[.8,1.3,.7]});
+ tb(G.bones,P([[.08,3.37,.26],[.13,3.29,.2],[.2,3.26,.1]]),0xe9e2cf,.027,HB+': Pubis','Inferior pubic ramus: joins the ischial ramus to form the ischiopubic ramus.');
+ tb(G.bones,P([[.37,3.66,-.06],[.34,3.5,-.09],[.31,3.37,-.08]]),0xe9e2cf,.05,HB+': Ischium','Ischial body: forms the posterior part of the acetabulum.');
+ tb(G.bones,P([[.2,3.26,.1],[.26,3.27,0],[.3,3.32,-.07]]),0xe9e2cf,.03,HB+': Ischium','Ischial ramus: borders the obturator foramen together with the pubic rami.');
+ bn(sp(.06),s*.31,3.34,-.08,HB+': Ischium','Ischial tuberosity: bears weight in sitting; origin of the hamstrings.',{s:[1,1.3,.9]});
+ bn(new T.ConeGeometry(.025,.09,8),s*.27,3.56,-.16,HB+': Ischium','Ischial spine: separates greater and lesser sciatic notches; attachment of sacrospinous ligament.',{r:[-1.2,0,s*.9]})}
 const RG=new T.Group();RG.position.z=.22;G.bones.add(RG);
 for(let i=0;i<12;i++)[-1,1].forEach(s=>{const y0=6.95-i*.17,rx=.5+.22*Math.sin((i+.5)/12*Math.PI),te=i<7?2.6:i<10?2.35:1.6,pts=[];for(let a=0;a<=14;a++){const th=.1+(te-.1)*a/14;pts.push([s*(.05+rx*Math.sin(th)),y0-.38*Math.pow(th/Math.PI,1.4)*(1+i*.04),-.36*Math.cos(th)])}
  tb(RG,pts,0xe9e2cf,.021-i*.0006,'Rib '+(i+1)+' (pair)',i<7?'True rib (1-7): attach directly to sternum via own costal cartilage. Head, neck, tubercle, angle, shaft; costal groove carries intercostal vessels.':i<10?'False rib (8-10): join via costal cartilage of rib 7.':'Floating rib (11-12): no anterior attachment.');
@@ -116,7 +147,7 @@ bn(bx(.22,1.3,.06),0,6.3,.6,'Sternum','Manubrium + Body + Xiphoid. Sternal angle
  bn(sp(.13),s*1.1,3.75,0,'Carpals (8)','Scaphoid, Lunate, Triquetrum, Pisiform, Trapezium, Trapezoid, Capitate, Hamate. Scaphoid: most fractured.',{s:[1.3,.8,.7]});
  bn(bx(.3,.4,.08),s*1.1,3.45,0,'Metacarpals (5)','Five bones of palm.');
  bn(bx(.3,.5,.06),s*1.1,2.95,0,'Phalanges of hand (14)','Thumb has 2, other 4 fingers have 3 each.');
- bn(sp(.5),s*.5,3.85,0,'Hip bone','Ilium + Ischium + Pubis fuse at acetabulum (Y-shaped cartilage).',{s:[.95,.85,.3],r:[0,s*.6,0]});
+ hipBone(s);
  bn(LB(1.85,.1,.16),s*.5,2.75,0,'Femur','Longest, strongest bone of the body.');
  bn(sp(.1),s*.5,1.8,.15,'Patella','Largest sesamoid bone.');
  bn(LB(1.5,.07,.14),s*.5-.03,1.05,0,'Tibia','Shin bone; weight bearing, medial malleolus.');
@@ -164,7 +195,6 @@ const m=mk(G.bones,bx(t[1]*.95,t[2],t[3]),0xfbf8ee,sd*px,a[1],a[2]+pz,'Tooth '+n
  bn(sp(.1),s*.38,3.72,0,'Femur','Head fits in acetabulum; neck-shaft angle ~125 degrees.');bn(sp(.09),s*.63,3.62,0,'Femur','Greater trochanter: muscle attachment.');
  [-.07,.07].forEach(d=>bn(sp(.095),s*.5+d,1.87,0,'Femur','Medial and lateral condyles form the knee joint.'));
  bn(new T.CylinderGeometry(.17,.14,.06,16),s*.5,1.75,0,'Tibia','Tibial plateau supports femoral condyles.');
- bn(new T.TorusGeometry(.12,.035,8,14),s*.28,3.3,.2,'Hip bone','Obturator foramen between ischium and pubis.');
  const hx=s*1.1;
  ['Scaphoid','Lunate','Triquetrum','Pisiform','Trapezium','Trapezoid','Capitate','Hamate'].forEach((n,k)=>bn(sp(.04),hx+s*[.09,.03,-.03,-.09][k%4],k<4?3.78:3.7,k==3?.05:0,n,'Carpal bone. Mnemonic: Some Lovers Try Positions That They Cant Handle (Scaphoid, Lunate, Triquetrum, Pisiform, Trapezium, Trapezoid, Capitate, Hamate).'));
  const digits=[['thumb',.15,.3,.62,[.2,.16]],['index',.075,.41,.16,[.23,.16,.12]],['middle',0,.45,.03,[.25,.17,.13]],['ring',-.075,.41,-.11,[.23,.16,.12]],['little',-.14,.35,-.23,[.18,.12,.1]]];
@@ -187,7 +217,7 @@ const jointHotspot=(x,y,z,n,i)=>{const m=mk(G.bones,sp(.085),0x55dce5,x,y,z,n,i,
  [.4,3.72,.02,'Hip joint','Acetabulofemoral joint with labrum, capsule, capsular ligaments and ligament of the head.'],
  [.5,1.78,.22,'Knee joint','Tibiofemoral and patellofemoral complex with menisci, cruciate and collateral ligaments.'],
  [.5,.27,.03,'Ankle joint','Talocrural mortise with articular cartilage, capsule, deltoid and lateral ligament complexes.'],
- [.24,3.66,-.18,'Sacroiliac joint','Load-transferring synovial and syndesmotic complex with interosseous and posterior ligaments.'],
+ [.22,3.98,-.22,'Sacroiliac joint','Load-transferring synovial and syndesmotic complex with interosseous and posterior ligaments.'],
  [0,7.83,-.08,'Atlanto-occipital joint','Paired condyloid joints with capsules and anterior/posterior atlanto-occipital membranes.'],
  [0,7.69,-.08,'Atlanto-axial joint','Median pivot and paired lateral plane joints stabilised by the transverse ligament.'],
  [0,4.88,-.1,'Intervertebral symphysis','Motion segment cross-section with annulus, nucleus, endplates, facets and longitudinal ligaments.'],
@@ -478,9 +508,9 @@ sexm(G.pregnancy,sp(.36),0xd48791,0,4.05,.18,'Gravid uterus','Separate conceptua
 sexm(G.pregnancy,new T.CylinderGeometry(.18,.22,.045,28),0x9b4d58,.08,4.1,.48,'Placenta','Discoid fetomaternal exchange organ attached to uterine wall; maternal and fetal blood normally do not mix directly.',{r:[1.57,0,.2],s:[1.3,1,1]});
 tb(G.pregnancy,[[.08,4.08,.45],[.02,4.02,.35],[-.04,3.92,.28]],0xe8d7c2,.025,'Umbilical cord','Two umbilical arteries and one umbilical vein embedded in Wharton jelly connect fetus to placenta.');
 sexm(G.pregnancy,sp(.16),0xe7b6a5,-.05,3.85,.2,'Fetus (conceptual context)','Context-only fetal volume for placental and cord relationships; not a validated fetal surface model.',{s:[.65,1,.55]});
-const levator=new T.Mesh(new T.TorusGeometry(.28,.055,10,30,Math.PI),xm('sk',2));levator.position.set(0,3.15,-.12);levator.rotation.set(1.57,0,0);levator.scale.set(1.3,1,.8);xa(levator,'Levator ani (pelvic floor)','Puborectalis, pubococcygeus and iliococcygeus form the main muscular pelvic diaphragm supporting pelvic viscera and maintaining continence.','sk',.9);
-xms('Coccygeus (right)','Ischial spine to lower sacrum and coccyx; completes posterior pelvic diaphragm.',[-.28,3.32,-.22],[-.08,3.18,-.3],.045,.025,{n:[0,0,-1]});
-xms('Coccygeus (left)','Ischial spine to lower sacrum and coccyx; completes posterior pelvic diaphragm.',[.28,3.32,-.22],[.08,3.18,-.3],.045,.025,{n:[0,0,-1]});
+const levator=new T.Mesh(new T.TorusGeometry(.28,.055,10,30,Math.PI),xm('sk',2));levator.position.set(0,3.4,-.06);levator.rotation.set(1.57,0,0);levator.scale.set(1.05,1,.85);xa(levator,'Levator ani (pelvic floor)','Puborectalis, pubococcygeus and iliococcygeus form the main muscular pelvic diaphragm supporting pelvic viscera and maintaining continence.','sk',.9);
+xms('Coccygeus (right)','Ischial spine to lower sacrum and coccyx; completes posterior pelvic diaphragm.',[-.27,3.56,-.16],[-.05,3.56,-.23],.045,.025,{n:[0,0,-1]});
+xms('Coccygeus (left)','Ischial spine to lower sacrum and coccyx; completes posterior pelvic diaphragm.',[.27,3.56,-.16],[.05,3.56,-.23],.045,.025,{n:[0,0,-1]});
 tb(G.organs,[[-.45,3.4,.15],[-.4,3.25,.2],[-.36,3.18,.15]],0xb8795a,.018,'Vermiform appendix','Narrow blind tube on caecum with lymphoid tissue; appendicitis pain at McBurney point.');
 const cordPath=[[0,8.18,-.1]].concat([7.7,7.05,6.35,5.65,5.05].map(y=>[0,y,canalZ(y)])),cordZ=y=>{for(let i=0;i<cordPath.length-1;i++){const a=cordPath[i],b=cordPath[i+1];if(y<=a[1]&&y>=b[1])return a[2]+(b[2]-a[2])*(a[1]-y)/(a[1]-b[1])}return cordPath[cordPath.length-1][2]},SCM=tb(G.organs,cordPath,0xf3e8c8,.035,'Spinal cord','Follows the natural sagittal curvature of the vertebral canal from medulla to conus at L1-L2; 31 pairs of roots emerge segmentally.');SCM.material.emissive.setHex(0x6fc8ff);SCM.material.emissiveIntensity=.28;
 for(let k=0;k<8;k++)tb(G.organs,[[0,5.05,cordZ(5.05)],[(k-3.5)*.012,4.55,-.21+(k%2)*.01],[(k-3.5)*.035,3.8,-.18+(k%3)*.015]],0xf3e8c8,.006,'Cauda equina','Horse-tail bundle of lumbar + sacral nerve roots continuous with the conus below L1-L2; lumbar puncture is done at L3-L4.');

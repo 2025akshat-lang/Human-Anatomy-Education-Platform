@@ -2888,8 +2888,8 @@ const clk=new T.Clock();
  heart.scale.copy(heart.userData.bs).multiplyScalar(1+.15*hb);
  lungs.forEach(l=>l.scale.set(l.userData.bs.x*(1+.07*br),l.userData.bs.y*(1+.1*br),l.userData.bs.z*(1+.07*br)));
  RG.scale.setScalar(1+.03*br);xanim(a,t,hb);
- R.render(S,C);if(!viewerFirstFrameRendered){viewerFirstFrameRendered=true;window.__atlasFrame=true;if(viewerReadyRequested)reportViewerReady()}})();
-const sexBase=new Map();pick.forEach(m=>sexBase.set(m,{p:m.position.clone(),s:m.scale.clone()}));
+R.render(S,C);if(!viewerFirstFrameRendered){viewerFirstFrameRendered=true;if(viewerReadyRequested)reportViewerReady()}window.__atlasFrame=true})();
+  const sexBase=new Map();pick.forEach(m=>sexBase.set(m,{p:m.position.clone(),s:m.scale.clone()}));
 function setSexMorphology(sex){window.closeDetailView?.();currentSex=sex;if(sex!=='general')L.organs=true;G.female.visible=(sex==='female'||sex==='pregnancy')&&L.organs;G.male.visible=sex==='male'&&L.organs;G.pregnancy.visible=sex==='pregnancy'&&L.organs;pick.forEach(m=>{const b=sexBase.get(m);if(!b)return;m.position.copy(b.p);m.scale.copy(b.s);const n=m.userData.name;
  if(sex==='female'||sex==='pregnancy'){if(/Hip bone|Hip joint|Sacroiliac|Pubic symphysis/.test(n)){m.position.x*=1.1;m.scale.x*=1.08}if(/Clavicle|Scapula|Shoulder joint/.test(n))m.position.x*=.96}
  if(sex==='male'){if(/Hip bone|Hip joint|Sacroiliac|Pubic symphysis/.test(n)){m.position.x*=.96;m.scale.x*=.97}if(/Clavicle|Scapula|Shoulder joint/.test(n))m.position.x*=1.06}});

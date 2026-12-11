@@ -553,8 +553,8 @@ const isVertebraName=n=>/^(Cervical C\d|Thoracic T\d+|Lumbar L\d|Sacrum|Coccyx|I
 function restoreIsolated(){if(!isolatedVisibility)return;isolatedVisibility.forEach((visible,m)=>{m.visible=visible});isolatedVisibility=null}
 function isFocusedMesh(m){return columnFocus?isVertebraName(m.userData.name):!!selm&&m.userData.name===selm.userData.name}
 function applyFocusVisibility(){restoreIsolated();if(focusMode==='Isolate'&&(selm||columnFocus)){isolatedVisibility=new Map();pick.forEach(m=>{isolatedVisibility.set(m,m.visible);if(!isFocusedMesh(m))m.visible=false})}}
-function paint(){pick.forEach(m=>{const o=m.userData.op||((isB(m)&&L.organs)?.4:/lung/.test(m.userData.name)?.86:1);
- const dimmed=focusMode==='Off'?selm&&m!==selm:(selm||columnFocus)&&!isFocusedMesh(m);
+function paint(){if(focusMode!=='Isolate'||(!selm&&!columnFocus)){isolatedVisibility=null;pick.forEach(m=>{m.visible=true})}pick.forEach(m=>{const o=m.userData.op||((isB(m)&&L.organs)?.4:/lung/.test(m.userData.name)?.86:1);
+const dimmed=focusMode==='Off'?selm&&m!==selm:(selm||columnFocus)&&!isFocusedMesh(m);
  m.material.opacity=dimmed?Math.min(o,focusMode==='Dim' ? 0.06 : 0.22):o;m.material.emissive.setHex(m===selm?0x6bc8c2:0);m.material.depthWrite=m.material.opacity>.9})}
 function applyL(){Object.keys(L).forEach(k=>G[k].visible=L[k]);G.female.visible=(currentSex==='female'||currentSex==='pregnancy')&&L.organs;G.male.visible=currentSex==='male'&&L.organs;G.pregnancy.visible=currentSex==='pregnancy'&&L.organs;HumanAtlasLayers.sync($('#ch'),L);paint();if(mode=='3D')ban(L.muscles&&CAP?'Muscle types: Skeletal = red, striated, voluntary | Cardiac = dark red, branched | Smooth = pale, spindle':'')}
 function sel(m){restoreIsolated();if(columnFocus)ban('');columnFocus=false;selm=m;const bb=new T.Box3();pick.forEach(part=>{if(part.userData.name!==m.userData.name)return;for(let parent=part;parent;parent=parent.parent)if(!parent.visible)return;bb.expandByObject(part)});if(bb.isEmpty())bb.setFromObject(m);

@@ -31,8 +31,11 @@
     'Subscapular fossa': 'Broad, shallow, concave front (costal) surface facing the ribs; origin of subscapularis, an internal rotator and key stabiliser of the shoulder.',
     'Glenoid cavity (cartilage)': 'Shallow, pear-shaped socket that receives the head of the humerus (narrower above, wider below). It is covered by hyaline cartilage that is thickest at its rim; the shallow shape gives the shoulder its large range of motion at the cost of stability.',
     'Glenoid labrum': 'Fibrocartilage rim that deepens the glenoid. The long head of biceps blends into its upper part; tears (SLAP, Bankart) occur here.',
+    'Subscapularis (muscle on the front face)': 'Fills the subscapular fossa between the scapula and the ribs (serratus anterior lies between it and the chest wall). Internal rotator of the arm and a dynamic front stabiliser of the shoulder.',
+    'Posterior muscles (supra/infraspinatus)': 'Supraspinatus lies above the spine and infraspinatus below it, both on the back of the blade under trapezius and deltoid. Rotator cuff muscles that abduct and externally rotate the arm.',
+    'Fat and fascia': 'Fascia and fat layer wrapping the muscles, separating them from the skin and from the thoracic wall.',
     'Compact (cortical) bone': 'Dense outer layer. In the scapula it is only 1 to 3 mm over most of the thin body, so those areas are almost entirely compact bone. (Thickness is exaggerated about 2x in this model.)',
-    'Cancellous (spongy) bone': 'Honeycomb of trabeculae with red marrow between the compact layers. In the scapula it is found only where the bone is thick: neck and glenoid, lateral border, base of the spine, acromion and coracoid base.'
+    'Cancellous (spongy) bone': 'Trabeculae follow the stress lines: a fan from the glenoid subchondral plate into the neck and lateral border. Honeycomb of trabeculae with red marrow between the compact layers. In the scapula it is found only where the bone is thick: neck and glenoid, lateral border, base of the spine, acromion and coracoid base.'
   };
   var CODE = {
     'Acromion': 0xe3c27a, 'Spine of scapula': 0xd8955a, 'Coracoid process': 0x6fb7c9, 'Scapular neck': 0xa98fd0, 'Superior angle': 0xe58aa0,
@@ -64,6 +67,7 @@
     function mkPart(name, chip) {
       var c = REG.cfg[name] || {}; var P = part(name, INFO[name] || name, chip, c.v); parts[name] = P;
       if (c.onTap) P.onTap = function (h) { return c.onTap(h, P); };
+      else if (chip) P.onTap = function (h) { if (/cartilage|labrum/.test(name)) return false; setCutY((Y0 - h.point.y) / S); return curCap ? true : false; };
       return P;
     }
 
@@ -80,53 +84,62 @@
     var curve = new T.CatmullRomCurve3(M.glenoid.ring.map(function (p) { return new T.Vector3(p[0], p[1], p[2]); }), true);
     mk('Glenoid labrum', new T.TubeGeometry(curve, 72, 2.6 * S, 8, true), 0xf0f4f8, mkPart('Glenoid labrum', 1), 0.5);
 
-    /* ---- cut caps (built once, shown one at a time) ---- */
-    var PC = mkPart('Compact (cortical) bone', 0), PN = mkPart('Cancellous (spongy) bone', 0), caps = [], noRay = function () {};
-    var rayProto = T.Mesh.prototype.raycast;
-    CUTS.forEach(function (c, ci) {
-      var runs = M.section(c.y), Y = W(0, c.y, 0)[1], cp = [], np = [], lp = [], R = rnd(7 + ci * 13);
+    /* ---- cut caps (built once, shown one at a time). Layout follows the thorax cross-section reference:
+          thin ivory cortical plate, a swollen lateral border / neck filled with red marrow + cream trabecular struts,
+          and muscle + fat slabs lying on both faces. ---- */
+    var PC = mkPart('Compact (cortical) bone', 0), PN = mkPart('Cancellous (spongy) bone', 0),
+      PMa = mkPart('Subscapularis (muscle on the front face)', 0), PMp = mkPart('Posterior muscles (supra/infraspinatus)', 0), PF = mkPart('Fat and fascia', 0),
+      caps = [], noRay = function () {}, rayProto = T.Mesh.prototype.raycast;
+    function geo(arr) { var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(arr, 3)); g.computeVertexNormals(); return g; }
+    function quad(arr, A, B, C, D2, Yo) { arr.push(A[0], Yo, A[2], B[0], Yo, B[2], C[0], Yo, C[2], A[0], Yo, A[2], C[0], Yo, C[2], D2[0], Yo, D2[2]); }
+    function buildCap(c, ci) {
+      var runs = M.section(c.y), Y = W(0, c.y, 0)[1], cp = [], np = [], tp = [], mA = [], mP = [], fp = [], R = rnd(7 + ci * 13);
       runs.forEach(function (run) {
+        var ex = M.edgeX(c.y);
         for (var i = 0; i < run.length - 1; i++) {
-          var a = run[i], b = run[i + 1], A0 = W(a.x, c.y, a.zb), A1 = W(a.x, c.y, a.zf), B0 = W(b.x, c.y, b.zb), B1 = W(b.x, c.y, b.zf);
-          cp.push(A0[0], Y + 0.0008, A0[2], B0[0], Y + 0.0008, B0[2], B1[0], Y + 0.0008, B1[2], A0[0], Y + 0.0008, A0[2], B1[0], Y + 0.0008, B1[2], A1[0], Y + 0.0008, A1[2]);
-          var ct = 2.4, ta = a.zf - a.zb, tb = b.zf - b.zb;
-          if (ta > 9 && tb > 9 && a.d > ct && b.d > ct) {
-            var c0 = W(a.x, c.y, a.zb + ct), c1 = W(a.x, c.y, a.zf - ct), d0 = W(b.x, c.y, b.zb + ct), d1 = W(b.x, c.y, b.zf - ct);
-            np.push(c0[0], Y + 0.0013, c0[2], d0[0], Y + 0.0013, d0[2], d1[0], Y + 0.0013, d1[2], c0[0], Y + 0.0013, c0[2], d1[0], Y + 0.0013, d1[2], c1[0], Y + 0.0013, c1[2]);
-            if (R() < 0.22) {                                               // short criss-crossing trabeculae
-              var z0 = a.zb + ct + R() * (ta - 2 * ct), z1 = Math.min(a.zf - ct, Math.max(a.zb + ct, z0 + (R() - 0.5) * 9)), x1 = a.x + (R() - 0.5) * 9;
-              var p0 = W(a.x, c.y, z0), p1 = W(x1, c.y, z1); lp.push(p0[0], Y + 0.002, p0[2], p1[0], Y + 0.002, p1[2]);
-            }
+          var a = run[i], b = run[i + 1];
+          function Q(arr, z0a, z1a, z0b, z1b, yo) { quad(arr, W(a.x, c.y, z0a), W(b.x, c.y, z0b), W(b.x, c.y, z1b), W(a.x, c.y, z1a), Y + yo); }
+          Q(cp, a.zb, a.zf, b.zb, b.zf, 0.0008);                                          // compact bone, full thickness
+          var ct = 1.6 + (a.d < 10 ? 0.9 : 0) + (ci === 2 && a.x < ex + 9 ? 3 : 0), ta = a.zf - a.zb, tb = b.zf - b.zb;
+          if (ta > 8 && tb > 8 && a.d > ct && b.d > ct) Q(np, a.zb + ct, a.zf - ct, b.zb + ct, b.zf - ct, 0.0013);      // marrow space where the bone is thick
+          var m1 = 20 + 4 * Math.sin(a.x * 0.045 + ci), m2 = m1 + 5;                                              // muscle then fat
+          Q(mA, a.zf + 0.8, a.zf + m1, b.zf + 0.8, b.zf + m1, 0.0004); Q(fp, a.zf + m1, a.zf + m2, b.zf + m1, b.zf + m2, 0.0004);
+          Q(mP, a.zb - m1, a.zb - 0.8, b.zb - m1, b.zb - 0.8, 0.0004); Q(fp, a.zb - m2, a.zb - m1, b.zb - m2, b.zb - m1, 0.0004);
+          if (ta > 8 && tb > 8 && a.d > ct + 1 && a.x % 3 === 0 && R() < 0.8) {          // crossing trabecular struts (X pattern) between the two cortices
+            var z0 = a.zb + ct, z1 = a.zf - ct, sg = (Math.floor(a.x / 3) & 1) ? 1 : -1, span = z1 - z0, tilt = ci === 2 ? (a.x - ex) * 0.05 : 0, dxs = sg * (span * (0.7 + 0.5 * R())) + tilt;
+            if (M.sdf(a.x + dxs, c.y) < ct + 2) continue;
+            var wdt = 0.55 + 0.4 * R(), P0 = [a.x, z0], P1 = [a.x + dxs, z1], nx = (z1 - z0), nz = -(P1[0] - P0[0]), nl = Math.hypot(nx, nz) || 1; nx = nx / nl * wdt; nz = nz / nl * wdt;
+            quad(tp, W(P0[0] - nx, c.y, P0[1] - nz), W(P0[0] + nx, c.y, P0[1] + nz), W(P1[0] + nx, c.y, P1[1] + nz), W(P1[0] - nx, c.y, P1[1] - nz), Y + 0.002);
           }
         }
       });
-      function geo(arr) { var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(arr, 3)); g.computeVertexNormals(); return g; }
-      var cm = np.length || cp.length ? add(geo(cp), 0xffe9a8, 0, 0, 0, { op: 1 }, PC) : null, nm = np.length ? add(geo(np), 0xd9806e, 0, 0, 0, { op: 1 }, PN) : null, lines = null;
-      [cm, nm].forEach(function (m) { if (m) { m.material.side = T.DoubleSide; m.material.polygonOffset = true; m.material.polygonOffsetFactor = -2; m.material.roughness = 0.8; } });
-      if (lp.length) {
-        var lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(lp, 3));
-        lines = new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0xfff1d6 })); (cm || nm).parent.add(lines);
-      }
-      caps.push({ comp: cm, canc: nm, lines: lines });
-    });
-    function capShow(ci, on) {
-      var c = caps[ci]; if (!c) return;
-      [c.comp, c.canc].forEach(function (m) { if (m) { m.visible = on; m.raycast = on ? rayProto : noRay; } });
-      if (c.lines) c.lines.visible = on;
+      var cm = cp.length ? add(geo(cp), 0xf6edd2, 0, 0, 0, { op: 1 }, PC) : null, nm = np.length ? add(geo(np), 0xa9483a, 0, 0, 0, { op: 1 }, PN) : null,
+        tm = tp.length ? add(geo(tp), 0xf1e3c0, 0, 0, 0, { op: 1 }, PN) : null, ma = add(geo(mA), 0xc4705c, 0, 0, 0, { op: 1 }, PMa), mp = add(geo(mP), 0xb8604e, 0, 0, 0, { op: 1 }, PMp), ft = add(geo(fp), 0xf3e2b0, 0, 0, 0, { op: 1 }, PF);
+      var all = [cm, nm, tm, ma, mp, ft].filter(Boolean);
+      all.forEach(function (m) { m.material.side = T.DoubleSide; m.material.polygonOffset = true; m.material.polygonOffsetFactor = -2; m.material.roughness = 0.85; });
+      tm && (tm.material.polygonOffsetFactor = -4);
+      return { bone: [cm, nm, tm].filter(Boolean), ctx: [ma, mp, ft], empty: !runs.length };
     }
-    caps.forEach(function (c, i) { capShow(i, false); });
-
-    var cutI = -1, cutBtn = null;
-    function setCut(i) {
-      if (cutI >= 0) capShow(cutI, false);
-      cutI = i;
-      if (i < 0) { clip.constant = 1000; } else { clip.constant = W(0, CUTS[i].y, 0)[1] + 0.0016; capShow(i, true); }
-      if (ctx.cam) ctx.cam(i >= 0 ? 0.45 : 0.55, i >= 0 ? 1.0 : 0.3);
+    var showCtx = true, capCache = {}, curCap = null, curY = null, cutBtn = null, Y0 = W(0, 0, 0)[1];
+    function setVis(m, on) { m.visible = on; m.raycast = on ? rayProto : noRay; }
+    function capShowObj(c, on) { if (!c) return; c.bone.forEach(function (m) { setVis(m, on); }); c.ctx.forEach(function (m) { setVis(m, on && showCtx); }); }
+    function regionOf(y) { return y < 125 ? 'acromion / spine level' : y < 230 ? 'neck + glenoid level' : 'body level'; }
+    function setCutY(y) {                                              // y = reference-px height, null = no cut
+      if (curCap) capShowObj(curCap, false);
+      curCap = null; curY = null;
       var dn = document.getElementById('dn');
-      if (dn && i >= 0) { dn.hidden = false; dn.innerHTML = '<b>Cut: ' + CUTS[i].n + '</b><br>' + CUTS[i].t + '<br><i>Tap the cut face: cream = compact bone, red = cancellous bone with trabeculae.</i>'; }
-      else if (dn && i < 0) dn.hidden = true;
-      if (cutBtn) { cutBtn.textContent = 'Cut: ' + (i < 0 ? 'Off' : CUTS[i].n); cutBtn.classList.toggle('on', i >= 0); }
+      if (y != null) {
+        y = Math.round(y / 4) * 4;
+        var c = capCache[y] || (capCache[y] = buildCap({ y: y }, y >= 150 && y <= 225 ? 2 : y < 150 ? 1 : 0));
+        if (c.empty) y = null; else { curCap = c; curY = y; }
+      }
+      if (curCap) { clip.constant = W(0, curY, 0)[1] + 0.0016; capShowObj(curCap, true); } else clip.constant = 1000;
+      if (ctx.cam) ctx.cam(curCap ? 0.45 : 0.55, curCap ? 1.0 : 0.3);
+      if (dn && curCap) { dn.hidden = false; dn.innerHTML = '<b>Cross-section: ' + regionOf(curY) + '</b><br>You tapped the bone here, so it is cut at this height. Cream = compact bone, dark red = marrow space with cream trabeculae, red = muscle, yellow = fat. Tap the bone at another height to move the cut.'; }
+      else if (dn) dn.hidden = true;
+      if (cutBtn) { cutBtn.textContent = curCap ? 'Cut: ON (tap to remove)' : 'Cut: Off'; cutBtn.classList.toggle('on', !!curCap); }
     }
+    var presetI = -1;
 
     /* ---- colour coding ---- */
     function setColour(on) {
@@ -138,10 +151,12 @@
     setTimeout(function () {                                   // buttons are appended after the viewer builds its chip list
       var dl = document.getElementById('dl'); if (!dl || document.getElementById('sccut')) return;
       cutBtn = document.createElement('button'); cutBtn.id = 'sccut'; cutBtn.textContent = 'Cut: Off';
-      cutBtn.onclick = function (e) { e.stopPropagation(); setCut(cutI + 1 >= CUTS.length ? -1 : cutI + 1); };
+      cutBtn.onclick = function (e) { e.stopPropagation(); setCutY(curCap ? null : CUTS[0].y); };
       var cb = document.createElement('button'); cb.id = 'sccol'; cb.className = 'on'; cb.textContent = 'Colour: ON';
       cb.onclick = function (e) { e.stopPropagation(); setColour(!coded); cb.classList.toggle('on', coded); cb.textContent = 'Colour: ' + (coded ? 'ON' : 'OFF'); };
-      dl.appendChild(cutBtn); dl.appendChild(cb);
+      var mb = document.createElement('button'); mb.id = 'scmus'; mb.className = 'on'; mb.textContent = 'Muscles: ON';
+      mb.onclick = function (e) { e.stopPropagation(); showCtx = !showCtx; mb.classList.toggle('on', showCtx); mb.textContent = 'Muscles: ' + (showCtx ? 'ON' : 'OFF'); if (curCap) capShowObj(curCap, true); };
+      dl.appendChild(cutBtn); dl.appendChild(mb); dl.appendChild(cb);
     }, 0);
 
     /* ---- labels (reference px -> world) ---- */

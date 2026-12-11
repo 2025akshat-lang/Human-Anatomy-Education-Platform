@@ -117,9 +117,10 @@ button.on, button[aria-pressed="true"] {
 .dock-divider { width: 1px; height: 22px; flex: 0 0 1px; margin: 0 3px; background: var(--line); }
 .dock-label { padding: 0 5px; color: var(--muted); font-size: 10px; letter-spacing: .04em; }
 .studio-dock button { min-height: 32px; padding: 6px 9px; font-size: 11px; }
-.camera-views, .zoom-controls { display: flex; align-items: center; gap: 3px; }
+.camera-views, .zoom-controls, .movement-locks { display: flex; align-items: center; gap: 3px; }
 .camera-views button { padding-inline: 8px; }
 .zoom-controls button { min-width: 32px; padding-inline: 7px; }
+.movement-locks button { padding-inline: 7px; }
 .layers-panel {
   position: fixed;
   z-index: 4;

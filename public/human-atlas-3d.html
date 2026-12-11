@@ -536,7 +536,7 @@ pick.forEach(m=>{const d=m.userData;if(d.info[0]=='[')return;
  if(isB(m)){const t=(XB.find(x=>x[0].test(d.name))||[0,'Bone'])[1];d.info='['+t+'] '+d.info;if(t!='Cartilage'&&t!='Fibrous joint'){m.material.map=XT.bn;m.material.roughness=.85}}
  else if(m.parent!==G.muscles){const y=SY.find(x=>x[0].test(d.name));if(y)d.info='['+y[1]+'] '+d.info}});
 function xanim(on,t,hb){const c=on?(Math.sin(t*2)+1)/2:0;MUL.forEach(m=>{const k=on?(m.userData.act=='bi'?c:1-c):0,b=m.userData.bs;m.scale.set(b.x*(1+.22*k),b.y*(1-.1*k),b.z*(1+.22*k))});if(CM)CM.scale.copy(CM.userData.bs).multiplyScalar(1+.15*hb)}
-const baseR=()=>C.aspect<.8?20:13;
+const baseR=()=>C.aspect<.8?16.5:11;
 const initialOrientation=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-.1);
 const V={q:initialOrientation.clone(),r:baseR(),t:new T.Vector3(0,4.6,0)},W={q:initialOrientation.clone(),r:baseR(),t:new T.Vector3(0,4.6,0)};
 const cameraOffset=new T.Vector3();

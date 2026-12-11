@@ -235,57 +235,11 @@
   SIDES.forEach((s) => {
     const sn = sideName(s);
 
-    tb(G.vessels, [[0, 5.32, 0.03], [s * 0.12, 5.36, 0.07], [s * 0.28, 5.3, 0.1]], ART, 0.011,
-      'Middle colic a. (' + sn + ')',
-      '[Circulatory] First branch of the superior mesenteric artery; runs in the transverse mesocolon and divides into right and left branches that supply the transverse colon and anastomose with the right and left colic arteries (marginal artery of Drummond).');
-    tb(G.vessels, [[0, 5.3, 0.02], [s * 0.13, 5.34, 0.06], [s * 0.28, 5.28, 0.09]], VEIN, 0.009,
-      'Middle colic v. (' + sn + ')',
-      '[Circulatory] Vein of the transverse colon running with the middle colic artery in the transverse mesocolon; drains into the superior mesenteric vein.');
 
-    tb(G.vessels, [[0, 5.26, 0.02], [s * 0.18, 5.06, 0.06], [s * 0.36, 4.86, 0.1]], ART, 0.01,
-      'Right colic a. (' + sn + ')',
-      '[Circulatory] Branch of the superior mesenteric artery to the ascending colon. It is inconstant (absent in about a fifth of people, replaced by an ileocolic branch) and anastomoses with the ileocolic and middle colic arteries.');
-    tb(G.vessels, [[0, 5.24, 0.01], [s * 0.19, 5.04, 0.05], [s * 0.36, 4.84, 0.09]], VEIN, 0.008,
-      'Right colic v. (' + sn + ')',
-      '[Circulatory] Vein of the ascending colon, draining with the right colic artery into the superior mesenteric vein.');
 
-    tb(G.vessels, [[0, 5.18, 0.0], [-s * 0.18, 5.22, 0.0], [-s * 0.36, 5.14, 0.02]], ART, 0.01,
-      'Left colic a. (' + sn + ')',
-      '[Circulatory] Branch of the inferior mesenteric artery; divides into ascending and descending branches for the descending colon and anastomoses with the middle colic artery at the splenic flexure (watershed of Griffiths).');
-    tb(G.vessels, [[0, 5.16, -0.01], [-s * 0.19, 5.2, 0.0], [-s * 0.36, 5.12, 0.01]], VEIN, 0.008,
-      'Left colic v. (' + sn + ')',
-      '[Circulatory] Vein of the descending colon; drains into the inferior mesenteric vein, which continues as the splenic vein behind the pancreas.');
 
-    tb(G.vessels, [[0, 5.2, 0.02], [s * 0.2, 4.9, 0.06], [s * 0.38, 4.68, 0.1]], ART, 0.01,
-      'Ileocolic a. (' + sn + ')',
-      '[Circulatory] Lowest branch of the superior mesenteric artery; supplies the caecum, the appendix (through the appendicular artery in the mesoappendix) and the terminal ileum, and anastomoses with the right colic artery.');
-    tb(G.vessels, [[0, 5.18, 0.01], [s * 0.21, 4.88, 0.05], [s * 0.38, 4.66, 0.09]], VEIN, 0.008,
-      'Ileocolic v. (' + sn + ')',
-      '[Circulatory] Vein of the caecum and terminal ileum; runs with the ileocolic artery to the superior mesenteric vein.');
 
-    for (let k = 0; k < 4; k++) {
-      tb(G.vessels, [[0, 5.24, 0.04], [s * 0.1, 5.12 - k * 0.05, 0.08], [s * 0.22, 5.0 - k * 0.06, 0.1]], ART, 0.007,
-        'Jejunal aa. (' + sn + ')',
-        '[Circulatory] Four to six jejunal branches from the left side of the superior mesenteric artery, running in the mesentery to the jejunum. Each divides into vasa recta; the long vasa recta and few arcades of the jejunum distinguish it from the ileum.');
-      tb(G.vessels, [[0, 5.22, 0.03], [s * 0.11, 5.1 - k * 0.05, 0.07], [s * 0.22, 4.98 - k * 0.06, 0.09]], VEIN, 0.006,
-        'Jejunal vv. (' + sn + ')',
-        '[Circulatory] Jejunal tributaries of the superior mesenteric vein, draining the jejunum back to the portal vein.');
-      tb(G.vessels, [[0, 5.16, 0.03], [s * 0.14, 4.86 - k * 0.05, 0.06], [s * 0.3, 4.7 - k * 0.05, 0.08]], ART, 0.006,
-        'Ileal aa. (' + sn + ')',
-        '[Circulatory] Ileal branches of the superior mesenteric artery. The ileum has short vasa recta and many arcades, a poorer blood supply than the jejunum, which is why it is more prone to ischaemia.');
-      tb(G.vessels, [[0, 5.14, 0.02], [s * 0.15, 4.84 - k * 0.05, 0.05], [s * 0.3, 4.68 - k * 0.05, 0.07]], VEIN, 0.005,
-        'Ileal vv. (' + sn + ')',
-        '[Circulatory] Ileal tributaries of the superior mesenteric vein.');
-    }
 
-    for (let k = 0; k < 3; k++) {
-      tb(G.vessels, [[-s * 0.34, 5.16 - k * 0.03, -0.02], [-s * 0.38, 5.24, 0.03], [-s * 0.4, 5.3 - k * 0.03, 0.07]], ART, 0.006,
-        'Short gastric aa. (' + sn + ')',
-        '[Circulatory] Five to seven short gastric branches of the splenic artery running in the gastrosplenic ligament to the fundus and upper body of the stomach; they are at risk in splenectomy and in fundoplication.');
-      tb(G.vessels, [[-s * 0.34, 5.14 - k * 0.03, -0.03], [-s * 0.38, 5.22, 0.02], [-s * 0.4, 5.28 - k * 0.03, 0.06]], VEIN, 0.005,
-        'Short gastric vv. (' + sn + ')',
-        '[Circulatory] Short gastric veins draining the gastric fundus into the splenic vein; they join the left gastric vein at the oesophageal end.');
-    }
 
     tb(G.vessels, [[s * 0.3, 3.48, 0.18], [s * 0.26, 3.85, 0.38], [s * 0.2, 4.1, 0.52]], ART, 0.008,
       'Superficial epigastric a. (' + sn + ')',
@@ -294,13 +248,7 @@
       'Superficial epigastric v. (' + sn + ')',
       '[Circulatory] Vein accompanying the superficial epigastric artery; drains upwards into the thoracoepigastric vein and downwards into the great saphenous vein through the saphenous opening.');
 
-    tb(G.vessels, [[s * 0.16, 4.96, 0.06], [s * 0.12, 4.8, 0.1], [s * 0.08, 4.66, 0.1]], ART, 0.006,
-      'Posterior pancreaticoduodenal a. (' + sn + ')',
-      '[Circulatory] Superior and inferior posterior pancreaticoduodenal arcades between the gastroduodenal and superior mesenteric arteries. They supply the duodenum and the head of the pancreas and form the anastomotic channel that limits ischaemia when the coeliac trunk is occluded.');
 
-    tb(G.vessels, [[s * 0.06, 5.35, 0.1], [s * 0.1, 5.1, 0.12], [s * 0.14, 4.9, 0.1]], ART, 0.009,
-      'Gastroduodenal a. (' + sn + ')',
-      '[Circulatory] Branch of the common hepatic artery descending behind the first part of the duodenum, in front of the head of the pancreas. It gives the supraduodenal, posterior superior pancreaticoduodenal and right gastro-omental arteries, then divides into the superior pancreaticoduodenal and right gastro-omental; it is the classical source of bleeding in a posterior duodenal ulcer.');
 
     tb(G.vessels, [[s * 0.09, 3.95, -0.1], [s * 0.09, 4.6, -0.13], [s * 0.08, 5.3, -0.16]], VEIN, 0.008,
       'Ascending lumbar v. (' + sn + ')',
@@ -310,6 +258,67 @@
       'Suprarenal v. (' + sn + ')',
       '[Circulatory] The right suprarenal vein is short and drains straight into the inferior vena cava; the left joins the left renal vein after receiving the left inferior phrenic vein. This asymmetry matters in adrenal surgery and in left renal vein entrapment.');
   });
+
+  /* Midline and single-sided vessels: built once, not once per side. */
+  tb(G.vessels, [[0, 5.32, 0.03], [0.12, 5.36, 0.07], [0.28, 5.3, 0.1]], ART, 0.011,
+    'Middle colic a.',
+    '[Circulatory] First branch of the superior mesenteric artery; runs in the transverse mesocolon and divides into right and left branches that supply the transverse colon and anastomose with the right and left colic arteries (marginal artery of Drummond).');
+  tb(G.vessels, [[0, 5.3, 0.02], [0.13, 5.34, 0.06], [0.28, 5.28, 0.09]], VEIN, 0.009,
+    'Middle colic v.',
+    '[Circulatory] Vein of the transverse colon running with the middle colic artery in the transverse mesocolon; drains into the superior mesenteric vein.');
+
+  tb(G.vessels, [[0, 5.26, 0.02], [-0.18, 5.06, 0.06], [-0.36, 4.86, 0.1]], ART, 0.01,
+    'Right colic a.',
+    '[Circulatory] Branch of the superior mesenteric artery to the ascending colon. It is inconstant (absent in about a fifth of people, replaced by an ileocolic branch) and anastomoses with the ileocolic and middle colic arteries.');
+  tb(G.vessels, [[0, 5.24, 0.01], [-0.19, 5.04, 0.05], [-0.36, 4.84, 0.09]], VEIN, 0.008,
+    'Right colic v.',
+    '[Circulatory] Vein of the ascending colon, draining with the right colic artery into the superior mesenteric vein.');
+
+  tb(G.vessels, [[0, 5.18, 0.0], [0.18, 5.22, 0.0], [0.36, 5.14, 0.02]], ART, 0.01,
+    'Left colic a.',
+    '[Circulatory] Branch of the inferior mesenteric artery; divides into ascending and descending branches for the descending colon and anastomoses with the middle colic artery at the splenic flexure (watershed of Griffiths).');
+  tb(G.vessels, [[0, 5.16, -0.01], [0.19, 5.2, 0.0], [0.36, 5.12, 0.01]], VEIN, 0.008,
+    'Left colic v.',
+    '[Circulatory] Vein of the descending colon; drains into the inferior mesenteric vein, which continues as the splenic vein behind the pancreas.');
+
+  tb(G.vessels, [[0, 5.2, 0.02], [-0.2, 4.9, 0.06], [-0.38, 4.68, 0.1]], ART, 0.01,
+    'Ileocolic a.',
+    '[Circulatory] Lowest branch of the superior mesenteric artery; supplies the caecum, the appendix (through the appendicular artery in the mesoappendix) and the terminal ileum, and anastomoses with the right colic artery.');
+  tb(G.vessels, [[0, 5.18, 0.01], [-0.21, 4.88, 0.05], [-0.38, 4.66, 0.09]], VEIN, 0.008,
+    'Ileocolic v.',
+    '[Circulatory] Vein of the caecum and terminal ileum; runs with the ileocolic artery to the superior mesenteric vein.');
+
+  for (let k = 0; k < 4; k++) {
+    tb(G.vessels, [[0, 5.24, 0.04], [0.1, 5.12 - k * 0.05, 0.08], [0.22, 5.0 - k * 0.06, 0.1]], ART, 0.007,
+      'Jejunal aa.',
+      '[Circulatory] Four to six jejunal branches from the left side of the superior mesenteric artery, running in the mesentery to the jejunum. Each divides into vasa recta; the long vasa recta and few arcades of the jejunum distinguish it from the ileum.');
+    tb(G.vessels, [[0, 5.22, 0.03], [0.11, 5.1 - k * 0.05, 0.07], [0.22, 4.98 - k * 0.06, 0.09]], VEIN, 0.006,
+      'Jejunal vv.',
+      '[Circulatory] Jejunal tributaries of the superior mesenteric vein, draining the jejunum back to the portal vein.');
+    tb(G.vessels, [[0, 5.16, 0.03], [-0.14, 4.86 - k * 0.05, 0.06], [-0.3, 4.7 - k * 0.05, 0.08]], ART, 0.006,
+      'Ileal aa.',
+      '[Circulatory] Ileal branches of the superior mesenteric artery. The ileum has short vasa recta and many arcades, a poorer blood supply than the jejunum, which is why it is more prone to ischaemia.');
+    tb(G.vessels, [[0, 5.14, 0.02], [-0.15, 4.84 - k * 0.05, 0.05], [-0.3, 4.68 - k * 0.05, 0.07]], VEIN, 0.005,
+      'Ileal vv.',
+      '[Circulatory] Ileal tributaries of the superior mesenteric vein.');
+  }
+
+  for (let k = 0; k < 3; k++) {
+    tb(G.vessels, [[0.34, 5.16 - k * 0.03, -0.02], [0.38, 5.24, 0.03], [0.4, 5.3 - k * 0.03, 0.07]], ART, 0.006,
+      'Short gastric aa.',
+      '[Circulatory] Five to seven short gastric branches of the splenic artery running in the gastrosplenic ligament to the fundus and upper body of the stomach; they are at risk in splenectomy and in fundoplication.');
+    tb(G.vessels, [[0.34, 5.14 - k * 0.03, -0.03], [0.38, 5.22, 0.02], [0.4, 5.28 - k * 0.03, 0.06]], VEIN, 0.005,
+      'Short gastric vv.',
+      '[Circulatory] Short gastric veins draining the gastric fundus into the splenic vein; they join the left gastric vein at the oesophageal end.');
+  }
+
+  tb(G.vessels, [[0.06, 5.35, 0.1], [0.1, 5.1, 0.12], [0.14, 4.9, 0.1]], ART, 0.009,
+    'Gastroduodenal a.',
+    '[Circulatory] Branch of the common hepatic artery descending behind the first part of the duodenum, in front of the head of the pancreas. It gives the supraduodenal, posterior superior pancreaticoduodenal and right gastro-omental arteries, then divides into the superior pancreaticoduodenal and right gastro-omental; it is the classical source of bleeding in a posterior duodenal ulcer.');
+
+  tb(G.vessels, [[0.16, 4.96, 0.06], [0.12, 4.8, 0.1], [0.08, 4.66, 0.1]], ART, 0.006,
+    'Posterior pancreaticoduodenal a.',
+    '[Circulatory] Superior and inferior posterior pancreaticoduodenal arcades between the gastroduodenal and superior mesenteric arteries. They supply the duodenum and the head of the pancreas and form the anastomotic channel that limits ischaemia when the coeliac trunk is occluded.');
 
   /* ------------------------------------------------------------------ *
    * 6. Nerves and plexuses
@@ -396,4 +405,165 @@
   tb(G.organs, [[0.16, 5.2, 0.06], [0.12, 5.14, 0.1], [0.06, 5.06, 0.12], [0.0, 4.98, 0.12]], 0xe3a583, 0.032,
     'Duodenal-jejunal flexure',
     '[Digestive] Fixed bend where the duodenum becomes the jejunum, to the left of L2, held by the suspensory muscle of the duodenum (ligament of Treitz) and the duodenojejunal fold. It is the landmark that separates upper from lower gastrointestinal bleeding and the starting point of the root of the mesentery.');
+
+  /* ------------------------------------------------------------------ *
+   * 9. Structures that existed only as a name in the text
+   *    (mentioned in a description, but never built as a part)
+   * ------------------------------------------------------------------ */
+  SIDES.forEach((s) => {
+    const sn = sideName(s);
+
+    xms(
+      'Iliopsoas m. (' + sn + ')',
+      'Iliacus (iliac fossa and inner ilium to the lesser trochanter) fused with psoas major into one tendon on the lesser trochanter, with the iliopsoas bursa between tendon and hip joint. A: the most powerful flexor of the hip and a postural muscle that holds the lumbar spine. N: femoral nerve to iliacus, anterior rami of L1-L3 to psoas. Blood: iliolumbar + medial circumflex femoral aa.',
+      [s * 0.34, 4.05, 0.04],
+      [s * 0.24, 3.46, 0.08],
+      0.06,
+      0.05
+    );
+
+
+    tb(G.vessels, [[0, 4.72, -0.06], [s * 0.08, 4.3, -0.02], [s * 0.12, 3.8, 0.06], [s * 0.13, 3.45, 0.1]], ART, 0.008,
+      'Gonadal a. (' + sn + ')',
+      '[Circulatory] Gonadal (testicular or ovarian) artery from the abdominal aorta at L2, descending on psoas major, crossing the ureter and the external iliac vessels to reach the deep inguinal ring (male) or the suspensory ligament of the ovary (female). It is a long, thin, tortuous artery that arises during the descent of the gonad, which is why the testis drains to para-aortic nodes.');
+    tb(G.vessels, [[0, 4.7, -0.07], [s * 0.09, 4.28, -0.03], [s * 0.13, 3.78, 0.05], [s * 0.14, 3.44, 0.09]], VEIN, 0.007,
+      'Gonadal v. (' + sn + ')',
+      '[Circulatory] The right gonadal vein drains into the inferior vena cava at an acute angle; the left drains into the left renal vein at a right angle, which is why left-sided varicocele is far more common.');
+
+    tb(G.vessels, [[s * 0.13, 5.66, 0.1], [s * 0.38, 5.6, 0.05], [s * 0.6, 5.5, -0.05]], ART, 0.007,
+      'Intercostal a. (' + sn + ')',
+      '[Circulatory] Posterior intercostal arteries run in the costal groove under the lower border of each rib, between the internal and innermost intercostal muscles. They arise from the thoracic aorta (lower six) or the subcostal artery, and give a collateral branch and a lateral cutaneous branch; a chest drain or thoracocentesis is placed above a rib to avoid them.');
+    tb(G.vessels, [[s * 0.13, 5.63, 0.1], [s * 0.38, 5.57, 0.05], [s * 0.6, 5.47, -0.05]], VEIN, 0.007,
+      'Intercostal v. (' + sn + ')',
+      '[Circulatory] Posterior intercostal veins lie above the artery in the costal groove and drain into the azygos system on the right and the hemiazygos system on the left.');
+
+    tb(G.nerves, [[s * 0.12, 5.6, 0.1], [s * 0.37, 5.54, 0.05], [s * 0.59, 5.44, -0.05]], NERVE, 0.006,
+      'Intercostal nerve (' + sn + ')',
+      '[Nervous] Anterior ramus of a thoracic spinal nerve, running below the intercostal artery in the costal groove. It supplies the intercostal and transversus thoracis muscles, the parietal pleura and, through its lateral and anterior cutaneous branches, a strip of skin. T7-T11 continue as the thoracoabdominal nerves to the abdominal wall.');
+
+    tb(G.nerves, [[s * 0.1, 5.32, -0.12], [s * 0.3, 5.26, -0.1], [s * 0.5, 5.2, -0.04]], NERVE, 0.006,
+      'Subcostal nerve, T12 (' + sn + ')',
+      '[Nervous] Anterior ramus of T12, running below the twelfth rib with the subcostal vessels. It supplies the lower intercostal and abdominal wall muscles and the skin of the suprapubic region, and it communicates with the iliohypogastric nerve; it is the lowest thoracic nerve and the one irritated in a twelfth-rib fracture.');
+
+    for (let k = 0; k < 3; k++) {
+      const y = 5.85 - k * 0.17;
+      slip(
+        [[s * 0.42, y, 0.06], [s * 0.5, y - 0.1, 0.0], [s * 0.58, y - 0.17, -0.06]],
+        0.022,
+        'Intercostal mm. (' + sn + ')',
+        'External, internal and innermost intercostal muscles fill each intercostal space. External fibres run downwards and forwards and elevate the ribs in inspiration; internal and innermost fibres run downwards and backwards and depress the ribs in forced expiration. N: intercostal nerves; blood: intercostal vessels.'
+      );
+    }
+
+    xms(
+      'Multifidus m. (' + sn + ')',
+      'O: transverse processes, mamillary processes and articular processes of the vertebrae, and the sacrum. I: spinous processes two to four segments above, in a series of overlapping bundles. A: segmental extension, side bending and rotation of the spine; the lumbar part is a key stabiliser of the lower back. N: dorsal rami of the spinal nerves. Blood: lumbar + posterior intercostal aa.',
+      [s * 0.07, 3.85, -0.26],
+      [s * 0.09, 6.5, -0.27],
+      0.05,
+      0.04
+    );
+
+    mk(G.bones, new T.TorusGeometry(0.085, 0.018, 8, 20, Math.PI * 1.2), 0xe9e2cf, 0, 4.45, -0.16,
+      'Vertebral arch, L4 (' + sn + ')',
+      '[Irregular bone] The neural arch of the fourth lumbar vertebra: two pedicles, two laminae, and the transverse, articular and spinous processes. With the back of the vertebral body it forms the vertebral foramen, which holds the thecal sac and the cauda equina at this level; its fracture is a component of a burst fracture.',
+      { r: [Math.PI / 2, 0, 1.4] });
+
+    tb(G.vessels, [[s * 0.01, 4.5, -0.09], [s * 0.03, 4.45, -0.09], [s * 0.05, 4.4, -0.09]], 0x2f6fe0, 0.006,
+      'Basivertebral v. (' + sideName(s) + ')',
+      '[Circulatory] A large horizontal vein inside each vertebral body, draining the marrow through a foramen on the posterior surface into the internal vertebral venous plexus. These valveless veins are a route for metastasis of prostate, breast and lung cancer to the spine, and for the spread of pelvic infection.');
+
+    blob(G.organs, FAT, s * 0.3, 4.5, -0.2, 0.19, 0.24, 0.15,
+      'Perirenal fat (' + sideName(s) + ')',
+      '[Adipose tissue] Fat capsule between the fibrous capsule of the kidney and the renal fascia (perinephric fat). It cushions the kidney against the diaphragm and the posterior abdominal wall, and it is the plane opened in a perinephric abscess or in a loin approach to the kidney.',
+      0.42);
+
+    blob(G.organs, 0xe8d9a8, s * 0.3, 4.5, -0.19, 0.06, 0.08, 0.05,
+      'Renal sinus (' + sideName(s) + ')',
+      '[Urinary] Fat-filled space inside the kidney, continuous with the perirenal fat through the renal hilum. It holds the renal pelvis, the calyces, the renal vessels and lymphatics; its fat makes the collecting system visible on a CT scan.',
+      0.5);
+
+    tb(G.vessels, [[s * 0.28, 4.55, -0.16], [s * 0.16, 4.62, -0.14], [s * 0.02, 4.68, -0.1], [-s * 0.02, 4.7, -0.06]], VEIN, 0.009,
+      'Retroaortic left renal vein (var.) (' + sideName(s) + ')',
+      '[Circulatory] Common variant in which the left renal vein passes behind the abdominal aorta instead of in front of it. It matters in aortic surgery, in renal vein catheterisation and in interpreting a CT of the left kidney; the normal left renal vein crosses in front of the aorta and is compressed between aorta and superior mesenteric artery (nutcracker phenomenon).');
+
+  });
+
+  mk(G.organs, new T.ConeGeometry(0.05, 0.16, 12), 0xf3e8c8, 0, 4.9, -0.18,
+    'Conus medullaris',
+    '[Nervous] The tapered lower end of the spinal cord at L1-L2 in the adult, where the sacral segments end and the cauda equina begins. A lumbar puncture is done below it (L3-L4 or L4-L5) so the needle does not enter the cord.');
+
+  tb(G.organs, [[0, 4.86, -0.18], [0, 4.2, -0.17], [0, 3.6, -0.16]], 0xf3e8c8, 0.035,
+    'Theca and nerve roots (cauda equina)',
+    '[Nervous] The dural (thecal) sac and the lumbar and sacral nerve roots that float in CSF inside it below the conus medullaris. Epidural anaesthesia works outside the theca, spinal anaesthesia inside it. The sac ends at S2.');
+
+  mk(G.organs, sp(0.045), 0xd6b48c, 0, 4.12, -0.02, 'Sacral promontory',
+    '[Irregular bone] The forward-projecting upper border of the first sacral vertebra, and the landmark where the lumbar spine becomes the sacrum. It marks the back of the pelvic inlet, is the point measured in pelvimetry, and is a laparoscopic landmark for presacral dissection.',
+    { s: [1.5, 0.9, 0.8] });
+
+  SIDES.forEach((s) => {
+    const sn = sideName(s);
+
+
+    for (let k = 0; k < 3; k++) {
+      mk(G.vessels, sp(0.022), LYMPH, s * 0.36, 4.6 + k * 0.06, 0.13 + (k % 2) * 0.03,
+        'Lymph node, mesocolic (' + sn + ')',
+        '[Lymphatic / immune] Paracolic and mesocolic lymph nodes along the colon wall and its mesocolon, between the epiploic appendages and the marginal artery. They drain the colon segment by segment, and the length of the colon supplied by the vessels between the primary node and the high ligation is what a cancer operation removes.');
+    }
+  });
+
+  /* Midline structures that were inside the side loop: built once. */
+  {
+    const colonPath = [
+      [-0.45, 3.5, 0.15], [-0.5, 4.0, 0.15], [-0.5, 4.5, 0.15],
+      [-0.25, 4.38, 0.2], [0.25, 4.38, 0.2], [0.5, 4.5, 0.15],
+      [0.5, 4.0, 0.12], [0.45, 3.5, 0.1],
+    ];
+    [
+      { dx: 0, dz: 0.062, name: 'mesocolic' },
+      { dx: 0.03, dz: 0, name: 'free' },
+      { dx: -0.03, dz: -0.02, name: 'omental' },
+    ].forEach((band) => {
+      tb(G.organs, colonPath.map((q) => [q[0] + band.dx, q[1], q[2] + band.dz]), 0xd8b48a, 0.008,
+        'Tenia coli',
+        '[Digestive] The three flat longitudinal muscle bands of the caecum and colon (' + band.name + ' band): mesocolic, free and omental. They are shorter than the gut wall, so they gather it into haustra; at the appendix the three bands converge and give the appendix its own longitudinal muscle.');
+    });
+  }
+
+  tb(G.organs, [[0, 4.9, -0.06], [0, 5.3, -0.1], [0, 5.9, -0.13], [0, 6.6, -0.14]], 0xbfd98a, 0.009,
+    'Thoracic duct',
+    '[Lymphatic / immune] The largest lymphatic vessel, about 45 cm long. It begins as the cisterna chyli at L1-L2 behind the aorta, ascends through the aortic opening of the diaphragm to the left of the oesophagus, and ends in the left brachiocephalic vein. It drains the whole body except the right upper quadrant; injury during neck or chest surgery causes a chylous leak.');
+
+  sheet(G.organs, 0.2, 0.14, SEROUS, 0, 3.34, 0.14,
+    'Vesicouterine pouch',
+    '[Digestive] Shallow peritoneal reflection between the bladder in front and the uterus behind. The peritoneum is reflected off the bladder onto the uterus, so the pouch is empty unless the bladder is full, and it is the plane opened at caesarean section before the lower uterine segment.',
+    null, 0.4);
+
+  sheet(G.organs, 0.2, 0.16, SEROUS, 0, 3.18, -0.02,
+    'Rectouterine pouch and fold',
+    '[Digestive] The pouch of Douglas, between the uterus and the rectum, with the rectouterine folds carrying the uterosacral ligaments. It is the lowest point of the peritoneal cavity when standing, so free fluid and blood collect here, and it is reached through the posterior fornix for a needle biopsy.',
+    null, 0.4);
+
+  /* jejunum: the named upper segment of the small bowel, coiled in the left upper quadrant */
+  {
+    const pts = [];
+    for (let k = 0; k <= 26; k++) {
+      const u = k / 26;
+      pts.push([
+        0.06 + 0.24 * u + 0.06 * Math.sin(u * 9),
+        4.66 + 0.3 * Math.sin(u * 6.2) * 0.5,
+        0.1 + 0.1 * Math.cos(u * 7),
+      ]);
+    }
+    tb(G.organs, pts, 0xe3a583, 0.045,
+      'Jejunum',
+      '[Digestive] Upper two fifths of the small intestine, about 2.5 m long, mostly in the left upper quadrant. Thick wall, tall circular folds, long vasa recta and few arcades distinguish it from the ileum. Main site of absorption of carbohydrate and protein, and the site the duodenojejunal flexure starts.');
+  }
+
+  mk(G.organs, new T.TorusGeometry(0.045, 0.012, 8, 20), 0xd6b48c, 0, 4.12, 0.6, 'Umbilicus',
+    '[General anatomy] The scar of the umbilical cord, at the level of the L3-L4 disc in the adult. It is a weak point in the abdominal wall (umbilical hernia), the meeting point of the four quadrants, and the surface landmark for the dermatome T10 and for the portal-systemic anastomosis of the paraumbilical veins.',
+    { r: [0, 0, 0] });
+
+  /* everything is built: repaint so layer, opacity and focus state match the rest */
+  A.refresh?.();
 })();

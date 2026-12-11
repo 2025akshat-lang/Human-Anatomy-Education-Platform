@@ -8,7 +8,8 @@
 <link rel="icon" href="./favicon.svg">
 <script>
 (()=>{const reportFailure=()=>{if(window.parent!==window)window.parent.postMessage({type:'human-atlas:viewer-error'},location.origin)};
-window.addEventListener('error',reportFailure);window.addEventListener('unhandledrejection',reportFailure)})();
+const guard=()=>{if(!window.__atlasFrame)reportFailure()};
+window.addEventListener('error',guard);window.addEventListener('unhandledrejection',guard)})();
 </script>
 </head><body>
 <canvas id="c"></canvas>
@@ -2887,7 +2888,7 @@ const clk=new T.Clock();
  heart.scale.copy(heart.userData.bs).multiplyScalar(1+.15*hb);
  lungs.forEach(l=>l.scale.set(l.userData.bs.x*(1+.07*br),l.userData.bs.y*(1+.1*br),l.userData.bs.z*(1+.07*br)));
  RG.scale.setScalar(1+.03*br);xanim(a,t,hb);
- R.render(S,C);if(!viewerFirstFrameRendered){viewerFirstFrameRendered=true;if(viewerReadyRequested)reportViewerReady()}})();
+ R.render(S,C);if(!viewerFirstFrameRendered){viewerFirstFrameRendered=true;window.__atlasFrame=true;if(viewerReadyRequested)reportViewerReady()}})();
 const sexBase=new Map();pick.forEach(m=>sexBase.set(m,{p:m.position.clone(),s:m.scale.clone()}));
 function setSexMorphology(sex){window.closeDetailView?.();currentSex=sex;if(sex!=='general')L.organs=true;G.female.visible=(sex==='female'||sex==='pregnancy')&&L.organs;G.male.visible=sex==='male'&&L.organs;G.pregnancy.visible=sex==='pregnancy'&&L.organs;pick.forEach(m=>{const b=sexBase.get(m);if(!b)return;m.position.copy(b.p);m.scale.copy(b.s);const n=m.userData.name;
  if(sex==='female'||sex==='pregnancy'){if(/Hip bone|Hip joint|Sacroiliac|Pubic symphysis/.test(n)){m.position.x*=1.1;m.scale.x*=1.08}if(/Clavicle|Scapula|Shoulder joint/.test(n))m.position.x*=.96}
@@ -2899,7 +2900,7 @@ function setSexMorphology(sex){window.closeDetailView?.();currentSex=sex;if(sex!
  ban(sex==='general'?'General model — sex-specific reproductive anatomy hidden':sex==='female'?'Female model focused — breast and pelvic structures visible; tap twice for detail':sex==='male'?'Male model focused — pelvic and external structures visible; tap twice for detail':'Pregnancy state focused — placenta and cord shown separately · procedural educational geometry')}
 addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='human-atlas:set-sex')return;if(['general','female','male','pregnancy'].includes(e.data.sex))setSexMorphology(e.data.sex)});
 applyL();  
-window.AtlasExtras={T,G,mk,tb,sp,cy,bx,xm,xms,V3,add,part,parts,pick};
+window.AtlasExtras={T,G,mk,tb,sp,cy,bx,xm,xms,V3,pick,refresh:()=>applyL()};
 </script>
 <script src="./js/extra-structures.js"></script>
 <script src="./js/eye/eye-root.js"></script>

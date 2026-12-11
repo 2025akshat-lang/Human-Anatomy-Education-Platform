@@ -2898,8 +2898,10 @@ function setSexMorphology(sex){window.closeDetailView?.();currentSex=sex;if(sex!
  clr();
  ban(sex==='general'?'General model — sex-specific reproductive anatomy hidden':sex==='female'?'Female model focused — breast and pelvic structures visible; tap twice for detail':sex==='male'?'Male model focused — pelvic and external structures visible; tap twice for detail':'Pregnancy state focused — placenta and cord shown separately · procedural educational geometry')}
 addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='human-atlas:set-sex')return;if(['general','female','male','pregnancy'].includes(e.data.sex))setSexMorphology(e.data.sex)});
-applyL();
+applyL();  
+window.AtlasExtras={T,G,mk,tb,sp,cy,bx,xm,xms,V3,add,part,parts,pick};
 </script>
+<script src="./js/extra-structures.js"></script>
 <script src="./js/eye/eye-root.js"></script>
 <script src="./js/eye/eye-anterior.js"></script>
 <script src="./js/eye/eye-retina.js"></script>

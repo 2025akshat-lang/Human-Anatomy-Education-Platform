@@ -37,8 +37,8 @@
   const sheet = (group, w, h, col, x, y, z, name, info, rot, op) => {
     const m = mk(group, new T.PlaneGeometry(w, h, 6, 6), col, x, y, z, name, info, rot ? { r: rot } : {});
     m.material.side = T.DoubleSide;
-    m.material.opacity = op ?? 0.34;
-    m.material.depthWrite = false;
+    m.material.opacity = op ?? 0.55;
+    m.material.depthWrite = true;
     m.userData.op = op ?? 0.34;
     m.userData.bs = m.scale.clone();
     return m;

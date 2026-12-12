@@ -506,8 +506,22 @@
 
   var SLOTS = {
     base: { title: 'Cranial base', render: renderBase },
-    brain: { title: 'Brain cross-section', render: null }
+    brain: { title: 'Coronal section of the face', render: renderFace }
   };
+
+  /* the coronal section is its own page in public/sections */
+  function renderFace(body, info) {
+    var f = el('iframe');
+    f.title = 'Coronal section of the face';
+    f.style.cssText = 'width:100%;height:100%;border:0';
+    f.onload = function () {                     /* the panel already has a title */
+      var h = f.contentDocument && f.contentDocument.querySelector('header');
+      if (h) h.style.display = 'none';
+    };
+    f.src = 'sections/coronal-face.html';
+    info.style.display = 'none';
+    body.appendChild(f);
+  }
 
   var CSS =
     '.sx-rail{position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:10px}' +

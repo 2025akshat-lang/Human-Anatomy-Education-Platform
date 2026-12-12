@@ -625,7 +625,7 @@ const valve=(n,i,k,x,y,z,rz)=>{const P=part(n,i,1),g=new T.Group();g.position.se
 const ch=(n,i,rad,col,x,y,z,s)=>add(new T.SphereGeometry(rad,32,24),col,x,y,z,{s,op:.55},part(n,i,1));
 const clip=new T.Plane(new T.Vector3(0,0,-1),0),vl=[],cm=[];
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.tg{position:absolute;z-index:3;transform:translate(-50%,-50%);background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:3px 7px;font-size:11px;font-weight:700;pointer-events:none;max-width:min(140px,calc(100vw - 32px));text-align:center;color:var(--fg)}#dn button{margin-top:6px}'}));
-const reset=()=>{if(G2)S2.remove(G2);G2=new T.Group();S2.add(G2);pk=[];parts=[];flows=[];cells=[];gs=[];tgs.forEach(g=>g.e.remove());tgs=[];vl.length=0;cm.length=0;shell=null;kind='';curV=null;DV.classList.remove('nolab');selP=null;fl=true;lph='';fx.length=0;home=null;hm=null;zT=null;nh=true;mvb(null)};
+const reset=()=>{if(G2)S2.remove(G2);G2=new T.Group();S2.add(G2);pk=[];parts=[];flows=[];cells=[];gs=[];tgs.forEach(g=>g.e.remove());tgs=[];vl.length=0;cm.length=0;shell=null;kind='';curV=null;DV.classList.remove('nolab');selP=null;fl=true;lph='';fx.length=0;home=null;hm=null;zT=null;nh=true;mvb(null);window.SkullCross&&SkullCross.unmount()};
 const heart=()=>{kind='h';const BL=0x4f7fe0,RD=0xe8504a,V4=(t,...a)=>{valve(...a);vl.push({P:parts[parts.length-1],t})},cc=(...a)=>{const m=ch(...a);cm.push({m,k:a[0].includes('atrium')?'a':'v',s:m.scale.clone()});return m},vp=(n,i,v)=>part(n,i,1,v);
  const sg=new T.SphereGeometry(1,48,36),ps=sg.attributes.position,q=new T.Vector3();
  for(let i=0;i<ps.count;i++){q.fromBufferAttribute(ps,i);const tp=q.y<0?1+q.y*.55:1,y=q.y*1.55;ps.setXYZ(i,q.x*1.25*tp+(y<0?-y*.3:0),y,q.z*.85*tp)}sg.computeVertexNormals();
@@ -1170,7 +1170,7 @@ const pregnancyDV=()=>{kind='pregnancy';const
  [-1,1].forEach(s=>tube([[s*1.4,-.7,-.2],[s*.9,-.3,-.05],[.75,.1,.25]],.045,0xd8232f,PM,.96));tube([[.4,.15,.13],[.15,-.1,.05],[-.12,-.35,.01]],.035,0xd8232f,PN,.95);tube([[-.12,-.35,.01],[.15,-.1,.05],[.4,.15,.13]],.03,0x2f6fe0,PN,.95);
  lab([['Placenta',[.8,.85,.48]],['Villous tree',[.25,.65,.35]],['Umbilical cord',[.35,-.2,.1]],['Amniotic cavity',[-.85,.2,0]],['Fetal context',[-.45,-.75,0]],['Maternal arteries',[1.3,-.8,-.2]]],'#d86c72')};
 const scapulaDV=()=>{kind='scapula';if(!window.ScapulaSection){console.error('[atlas] js/scapula/scapula-section.js not loaded');return}window.ScapulaSection({T,add,part,tube,lab,cam:(a,e)=>{tth=th=a;tel=el=e},from:cur&&cur.userData&&cur.userData.name,sel:selp})};
-const skullDV=()=>{kind='skull';if(!window.SkullSection){console.error('[atlas] js/skull/skull-section.js not loaded');return}window.SkullSection({T,add,part,tube,lab,from:cur&&cur.userData&&cur.userData.name,sel:selp})};  
+const skullDV=()=>{kind='skull';if(!window.SkullSection){console.error('[atlas] js/skull/skull-section.js not loaded');return}window.SkullSection({T,add,part,tube,lab,from:cur&&cur.userData&&cur.userData.name,sel:selp});window.SkullCross&&SkullCross.mount(DV)};  
 const JD={
 'Temporomandibular joint':{type:'disc',parts:[
 ['Temporal articular eminence and mandibular fossa','The fibrocartilage-covered temporal surface guides translation of the condyle.'],
@@ -1313,8 +1313,8 @@ window.openDV=(m,lv)=>{init();cur=m;live=!!lv;ret=null;reset();
 const loop=t=>{if(!isOpen)return;requestAnimationFrame(loop);const dt=Math.min(.05,(t-lt)/1000||0),f=1-Math.exp(-dt*10);lt=t;th+=(tth-th)*f;el+=(tel-el)*f;r+=(tr-r)*f;
  C2.position.set(tg.x+r*Math.sin(th)*Math.cos(el),tg.y+r*Math.sin(el),tg.z+r*Math.cos(th)*Math.cos(el));C2.lookAt(tg);
  anim(t,dt);R2.render(S2,C2)};
-$('#dx').onclick=()=>{if(ret){const f=ret;ret=null;f();return}isOpen=false;DV.classList.remove('open')};
-window.closeDetailView=()=>{ret=null;curV=null;isOpen=false;DV.classList.remove('open');if(R2)reset()};
+$('#dx').onclick=()=>{if(ret){const f=ret;ret=null;f();return}isOpen=false;DV.classList.remove('open');window.SkullCross&&SkullCross.unmount()};
+window.closeDetailView=()=>{ret=null;curV=null;isOpen=false;DV.classList.remove('open');window.SkullCross&&SkullCross.unmount();if(R2)reset()};
 $('#dn').onclick=e=>{if(e.target.id=='mv'){const P=selP,m0=cur,lv=live,bk=curV;(P.v&&P.v.startsWith('r')?openReproMicro(P.v):P.v=='tc'?openTC(P.tp,P.up):P.v=='tm'?openTM(P.tp):P.v=='gm'?openGM():P.v=='ca'?openCa():P.v=='nm'?openNM():P.v=='sy'?openSN():P.v=='ic'?openIC():P.v=='x'?openAV():P.v=='n'?openNP():P.v=='bm'?openBM():P.v=='jc'?openJC():P.v=='lg'?openLG():P.v=='b'?openLB():openMV(P.n,P.v));ret=bk||(()=>openDV(m0,lv))}};
 addEventListener('resize',()=>{if(isOpen){R2.setSize(innerWidth,innerHeight);C2.aspect=innerWidth/innerHeight;C2.updateProjectionMatrix()}});
 $('#dl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='fb'){fl=!fl;b.classList.toggle('on',fl)}else if(b.id=='lb2'){b.classList.toggle('on',!DV.classList.toggle('nolab'))}else if(b.id=='ol'){shell.visible=!shell.visible;b.classList.toggle('on',shell.visible)}else if(b.id=='cw'){shellM.clippingPlanes=b.classList.toggle('on')?[clip]:[]}else{const P=parts[+b.dataset.i];selp(selP===P?null:P)}};
@@ -2927,5 +2927,6 @@ window.AtlasExtras={T,G,mk,tb,sp,cy,bx,xm,xms,V3,pick,refresh:()=>applyL()};
 <script src="./js/function/function-router.js"></script>
 <script src="./js/function/fn-biomech.js"></script>
 <script src="./js/skull/skull-section.js"></script>
+<script src="./js/skull/skull-cross-section.js"></script>
 <script src="./js/scapula/scapula-section.js"></script>
 </body></html>

@@ -56,3 +56,32 @@
     },
   };
 })();
+/* Umbilicus ring: Pregnancy mode only */
+(() => {
+  let pregnant = false;
+  window.addEventListener("message", (e) => {
+    if (e.origin !== window.location.origin) return;
+    if (e.data?.type === "human-atlas:set-sex")
+      pregnant = e.data.sex === "pregnancy";
+  });
+
+  const timer = setInterval(() => {
+    const root = window.AtlasExtras?.G?.organs;
+    if (!root) return;
+    root.traverse((m) => {
+      const names = [m.name, ...Object.values(m.userData || {})];
+      if (!names.includes("Umbilicus")) return;
+      clearInterval(timer);
+      let wanted = m.visible;
+      Object.defineProperty(m, "visible", {
+        configurable: true,
+        get: () => pregnant && wanted,
+        set: (v) => { wanted = v; },
+      });
+      const hit = m.raycast;
+      m.raycast = function (...args) {
+        if (pregnant) hit.apply(this, args);
+      };
+    });
+  }, 300);
+})();

@@ -51,6 +51,21 @@ input[type=range]{accent-color:var(--teal)}
 #info i{font-style:normal;color:var(--teal);margin-right:4px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 body.embed header{padding-top:calc(env(safe-area-inset-top,0px) + 48px)}
+@media (max-width:600px){
+  .path,h1{display:none}
+  header,body.embed header{position:relative;padding:6px 8px}
+  .head{position:absolute;right:8px;top:6px}
+  .tabs{margin-right:44px;gap:3px}
+  .tabs button{padding:4px 1px;font-size:10px}
+  .zoom{top:6px;right:8px}
+  .zoom button{width:34px;height:34px}
+  footer{padding:4px 8px;gap:4px}
+  #tools .ib{padding:3px 2px;font-size:10px}
+  .round{width:34px;height:34px}
+  #info{min-height:0;max-height:20px;font-size:12px}
+  #info b{display:inline;font-size:12px;margin-right:6px}
+  svg{width:18px;height:18px}
+}
 </style>
 </head>
 <body>

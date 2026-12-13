@@ -1,0 +1,1213 @@
+<!doctype html>
+<!-- Female reproductive system: self-contained study model (three.js r128). Opened by js/sections/female-section.js -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Female reproductive system 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+/* single dark stage: header, 3D view filling the rest, controls below */
+:root{color-scheme:dark;--bg:#0b0d12;--panel:#151922;--line:#2b3240;--ink:#f1ecea;--mut:#a8a3a8;--acc:#e8a0a4}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{height:100%;display:flex;flex-direction:column}
+header{padding:10px 16px 4px}
+h1{margin:0;font-size:17px;font-weight:650}
+#hint{color:var(--mut);font-size:12px}
+.row{display:flex;gap:5px;overflow-x:auto;padding:6px 12px;scrollbar-width:none;flex:none}
+button{flex:none;min-height:38px;padding:0 8px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:12.5px system-ui,sans-serif;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#stage{position:relative;flex:1;min-height:0;background:radial-gradient(ellipse at 50% 42%,#2a2230 0%,var(--bg) 72%)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#views{position:absolute;left:8px;top:6px;bottom:6px;display:flex;flex-direction:column;justify-content:safe center;gap:5px;overflow-y:auto;scrollbar-width:none;z-index:2}
+#views button{width:40px;min-height:40px;height:40px;padding:8px;background:#151922dd}
+#views svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#views hr{width:24px;border:0;border-top:1px solid var(--line);margin:2px auto;flex:none}
+#plane{position:absolute;right:6px;top:6px;width:66px;height:92px;pointer-events:none}
+#ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#ov svg{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;max-width:104px;padding:2px 6px;border-radius:7px;background:#151922ee;border:1px solid var(--line);font-size:10.5px;line-height:1.2;transform:translateY(-50%)}
+.tag.on{border-color:var(--acc);color:var(--acc)}
+#info{flex:none;min-height:52px;padding:4px 16px;border-top:1px solid var(--line)}
+#info b{display:block;color:var(--acc)}
+#info span{font-size:12.5px;color:var(--mut)}
+#cycle{flex:none;display:flex;align-items:center;gap:10px;padding:2px 16px 8px;font-size:12px;font-variant-numeric:tabular-nums}
+#cycle input{flex:1;min-width:0;accent-color:var(--acc)}
+#day{width:150px}
+#back{position:absolute;left:8px;top:6px;z-index:3;padding:0 14px;background:#151922ee}
+#modes{position:absolute;left:0;right:0;bottom:6px;z-index:3;display:flex;gap:6px;justify-content:safe center;overflow-x:auto;padding:0 8px;scrollbar-width:none}
+#modes button{padding:0 14px;background:#151922ee}
+#info .go{display:block;margin:6px 0;border-color:var(--acc);color:var(--acc)}
+canvas.in{animation:soft .5s ease-out}
+#back,#modes,#views,#info b,#info span{animation:soft .35s ease-out}
+button{transition:color .2s,border-color .2s,background-color .2s}
+@keyframes soft{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>Female reproductive system</h1><div id="hint">Drag to rotate, pinch to zoom, tap a part.</div></header>
+<div id="stage"><canvas id="c" aria-label="3D model"></canvas><div id="ov"><svg id="ln"></svg></div>
+<svg id="plane" viewBox="0 0 80 112" role="img" aria-label="Cut plane: straight down the middle of the body" hidden>
+<rect x="1" y="1" width="78" height="110" rx="10" fill="#151922ee" stroke="#2b3240"/>
+<g fill="none" stroke="#d8c8c2" stroke-width="1.4" stroke-linecap="round">
+<path d="M31 9Q33 17 25 20Q17 22 16 34L13 58M49 9Q47 17 55 20Q63 22 64 34L67 58M24 30Q28 44 25 54Q20 64 21 72L25 96M56 30Q52 44 55 54Q60 64 59 72L55 96M40 73L38 96M40 73L42 96"/></g>
+<rect x="23" y="52" width="34" height="25" rx="3" fill="#e8a0a433" stroke="#e8a0a4"/>
+<path d="M40 7V92" stroke="#ff5a5f" stroke-width="1.8" stroke-dasharray="4 3"/>
+<text x="40" y="106" fill="#f1ecea" font-size="9" text-anchor="middle" font-family="system-ui,sans-serif">Midline cut</text></svg><nav id="views" aria-label="Views"></nav><button id="back" type="button" hidden>&#8249; Back</button><div id="modes" hidden></div></div>
+<div id="info" aria-live="polite"></div>
+<div class="row" id="parts"></div>
+<label id="cycle"><span id="day"></span><input id="range" type="range" min="1" max="28" value="1" aria-label="Day of menstrual cycle"></label>
+</div>
+<script src="../vendor/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},V=function(x,y,z){return new THREE.Vector3(x,y,z)},PI=Math.PI;
+if(!window.THREE){$('info').textContent='The 3D library did not load. Check your connection and reload.';return}
+
+var INFO={
+ blood:['Period blood','Blood mixed with shed lining of the uterus.'],
+ mucus:['Vaginal discharge','Mucus from the cervix with fluid and shed cells from the vagina. It keeps the vagina clean.'],
+ w1:['Mucosa (inner layer)','Stratified squamous cells on connective tissue, folded into rugae. Tap to see the cells.'],
+ w2:['Muscular layer','Smooth muscle: inner circular and outer lengthwise fibres. It stretches and recoils.'],
+ w3:['Adventitia (outer layer)','Loose connective tissue with blood vessels and nerves.'],
+ epi:['Lining epithelium','Layers of squamous cells.'],
+ top:['Surface cells','Flat cells that are shed and replaced.'],
+ mid:['Middle cells','Cells that widen and flatten as they rise.'],
+ basal:['Basal cells','The bottom row, where new cells are made.'],
+ bm:['Basement membrane','Thin sheet between the lining and the tissue below.'],
+ ct:['Connective tissue','Supporting tissue with blood vessels.'],
+ mons:['Mons pubis','Fatty pad over the pubic bone.'],
+ vest:['Vestibule','Area between the labia minora, where the urethra and vagina open.'],
+ vopen:['Vaginal opening','Lower end of the vagina.'],
+ hymen:['Hymenal caruncles','Small remnants of the hymen around the opening. Their shape varies widely.'],
+ fossa:['Vestibular (navicular) fossa','Shallow hollow between the vaginal opening and the frenulum.'],
+ frenulum:['Frenulum of labia','Small fold where the labia minora join at the back.'],
+ comm:['Posterior labial commissure','Where the labia majora meet at the back.'],
+ raphe:['Perineal raphe','Midline ridge of skin between the vulva and anus.'],
+ bulb:['Vestibular bulbs','Erectile tissue on each side of the vaginal and urethral openings.'],
+ ramus:['Pubic arch','Bone to which the crura of the clitoris are attached.'],
+ quad:['Thigh muscles','Long muscles in front of and behind the femur.'],
+ sciatic:['Sciatic nerve','Large nerve down the back of the thigh.'],
+ fundus:['Fundus of uterus','The dome above the openings of the uterine tubes.'],
+ peri:['Perimetrium','Thin outer serous coat of the uterus.'],
+ myo:['Myometrium','Thick smooth muscle wall. It contracts during labour.'],
+ endo:['Endometrium','Inner lining. It thickens each cycle and is shed during menstruation.'],
+ cav:['Uterine cavity','Triangular space seen from the front. A fertilised ovum implants in its lining.'],
+ ios:['Internal os','Upper opening of the cervical canal into the uterine cavity.'],
+ cervix:['Cervix','Lower narrow part of the uterus that projects into the vagina.'],
+ canal:['Cervical canal','Passage between the uterine cavity and the vagina.'],
+ eos:['External os','Lower opening of the cervical canal into the vagina.'],
+ fornix:['Vaginal fornix','Recess of the vagina around the cervix. The back part is the deepest.'],
+ vag:['Vagina: wall','Muscular, elastic tube from the cervix to the vaginal opening.'],
+ rugae:['Vagina: rugae','Transverse folds of the lining that let the vagina stretch.'],
+ isth:['Uterine tube: isthmus','Narrow part next to the uterus.'],
+ amp:['Uterine tube: ampulla','Widest and longest part. Fertilisation usually happens here.'],
+ infun:['Uterine tube: infundibulum','Funnel-shaped end that opens near the ovary.'],
+ fim:['Fimbriae','Finger-like processes that sweep the released oocyte into the tube.'],
+ ovary:['Ovary','Stores and matures oocytes and secretes oestrogen and progesterone.'],
+ foll:['Ovarian follicles','Fluid-filled sacs at different stages, each holding an oocyte.'],
+ cl:['Corpus luteum','Forms from the follicle after ovulation and secretes progesterone.'],
+ ooc:['Secondary oocyte','Released from the ovary at ovulation, about day 14 of a 28-day cycle.'],
+ olig:['Ovarian ligament','Joins the ovary to the side of the uterus.'],
+ slig:['Suspensory ligament of ovary','Carries the ovarian vessels from the pelvic wall.'],
+ rlig:['Round ligament','Runs from the uterus through the inguinal canal to the labium majus.'],
+ broad:['Broad ligament','Double fold of peritoneum draped over the uterus and tubes.'],
+ art:['Uterine artery','Branch of the internal iliac artery that supplies the uterus.'],
+ vein:['Uterine veins','Drain blood from the uterus.'],
+ bladder:['Urinary bladder','Lies in front of the uterus.'],
+ urethra:['Urethra','Short tube from the bladder, in front of the vagina.'],
+ rectum:['Rectum and anal canal','Lie behind the uterus and vagina.'],
+ sacrum:['Sacrum and coccyx','Back wall of the bony pelvis.'],
+ pubis:['Pubic symphysis','Joint between the two pubic bones, in front of the bladder.'],
+ pouch:['Rectouterine pouch','Lowest part of the peritoneal cavity, between uterus and rectum.'],
+ perit:['Peritoneum','Membrane that drapes over the bladder, uterus and rectum.'],
+ clit:['Clitoris','Erectile organ in front of the urethral opening.'],
+ labia:['Labia','Skin folds that protect the openings of the urethra and vagina.'],
+ floor:['Pelvic floor muscles','Support the bladder, uterus and rectum.'],
+ ilium:['Hip bone','Ilium and ischium form the side walls of the pelvis around the organs.'],
+ spine:['Lumbar vertebrae','Lower spine, with discs between the bones.'],
+ femur:['Femur','Thigh bone. Its head fits into the hip socket.'],
+ abw:['Abdominal wall muscle','Muscle layers that close the front of the abdomen, shown as a frame above the organs.'],
+ fat:['Adipose tissue','Fat layer between the skin and the muscles.'],
+ skin:['Skin','Outer covering of the body.'],
+ levator:['Pelvic muscles','Muscles of the pelvic floor and wall that support the organs.'],
+ gut:['Small intestine loops','Coils of bowel that lie above and behind the uterus.'],
+ crura:['Crura of clitoris','Two legs of erectile tissue on either side of the vaginal opening.'],
+ thigh:['Thigh','Skin and soft tissue of the upper thigh.'],
+ glute:['Gluteus maximus','Large buttock muscle behind the anus.'],
+ cord:['Vertebral canal','Holds the nerve roots that continue down from the spinal cord.'],
+ sigmoid:['Sigmoid colon','S-shaped last part of the colon, which leads into the rectum.'],
+ vesico:['Vesicouterine pouch','Fold of peritoneum between the bladder and the uterus.'],
+ anus:['Anal canal and anus','Last part of the digestive tract.'],
+ sphinc:['Anal sphincters','Muscle rings that keep the anal canal closed.'],
+ perineum:['Perineum and perineal body','Tissue between the vaginal opening and the anus.'],
+ para:['Paraurethral glands','Small glands beside the lower urethra.'],
+ barth:['Greater vestibular (Bartholin) gland','Lies beside the vaginal opening and keeps it moist. It sits to each side of the midline.'],
+ hood:['Prepuce of clitoris','Fold of skin that covers the clitoris.'],
+ minus:['Labium minus','Inner skin fold beside the openings.'],
+ majus:['Labium majus','Outer fatty skin fold.'],
+ hair:['Pubic hair','Hair over the mons pubis and outer labia.'],
+ thor:['Sympathetic roots T10 to L1','Carry pain from the body of the uterus and the ovary back to the spinal cord.'],
+ chain:['Lumbar sympathetic chain','Row of ganglia on each side of the spine.'],
+ aplex:['Aortic plexus','Network of sympathetic fibres on the front of the aorta.'],
+ shp:['Superior hypogastric plexus','Lies in front of the last lumbar vertebra and divides into right and left hypogastric nerves.'],
+ hypo:['Hypogastric nerve','Sympathetic path from the superior to the inferior hypogastric plexus.'],
+ iplex:['Inferior hypogastric (pelvic) plexus','Beside the cervix. Sympathetic and parasympathetic fibres mix here.'],
+ uvplex:['Uterovaginal plexus','Supplies the uterus, cervix and upper vagina.'],
+ vesn:['Branches to the bladder','Autonomic fibres from the pelvic plexus.'],
+ sacral:['Sacral nerves S2 to S4','Source of the pelvic splanchnic and pudendal nerves.'],
+ splan:['Pelvic splanchnic nerves','Parasympathetic fibres from S2 to S4.'],
+ pud:['Pudendal nerve','Somatic nerve from S2 to S4. Supplies the lower vagina, vulva and pelvic floor muscles.'],
+ dnc:['Dorsal nerve of clitoris','Branch of the pudendal nerve.'],
+ irn:['Inferior rectal nerve','Branch of the pudendal nerve to the external anal sphincter.'],
+ pern:['Perineal nerve','Pudendal branch to the labia and perineum.'],
+ ovplex:['Ovarian plexus','Sympathetic fibres that travel with the ovarian artery, from about T10 and T11.'],
+ ova:['Ovarian artery','Branch of the aorta to the ovary.'],
+ aorta:['Abdominal aorta','Main artery, which divides into the common iliac arteries.'],
+ ivc:['Inferior vena cava','Main vein returning blood to the heart.'],
+ iliac:['Iliac vessels','Arteries and veins of the pelvis and lower limb.'],
+ nuc:['Nucleus of oocyte','Holds the genetic material.'],
+ cyto:['Ooplasm','Cytoplasm of the oocyte with stored nutrients.'],
+ zona:['Zona pellucida','Clear glycoprotein coat around the oocyte.'],
+ corona:['Corona radiata','Layer of follicle cells that stays around the released oocyte.'],
+ polar:['Polar body','Small cell left over from meiosis.']
+};
+
+/* ---------- renderer and textures ---------- */
+var cv=$('c'),stage=$('stage');
+var R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.outputEncoding=THREE.sRGBEncoding;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,200);
+scene.add(new THREE.HemisphereLight(0xfff1ec,0x3a1e28,.34));
+function lamp(c,i,x,y,z){var l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l)}
+lamp(0xffffff,.62,-4,6,8);lamp(0xffc7c0,.22,6,1,3);lamp(0x9db4ff,.4,2,3,-7);
+
+(function(){
+  var room=new THREE.Scene();
+  room.add(new THREE.Mesh(new THREE.SphereGeometry(20,32,16),new THREE.MeshBasicMaterial({color:0x2c2024,side:THREE.BackSide})));
+  [[0xfff4ec,-9,10,8,6],[0xffd9d0,12,2,5,4],[0xbfd0ff,3,5,-13,5],[0x6a4a44,0,-13,2,7]].forEach(function(l){
+    var m=new THREE.Mesh(new THREE.SphereGeometry(l[4],24,12),new THREE.MeshBasicMaterial({color:l[0]}));m.position.set(l[1],l[2],l[3]);room.add(m)});
+  var pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(room,.038).texture;pm.dispose();
+})();
+
+var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+function cnv(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function texOf(c,rx,ry,srgb){var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;if(srgb)t.encoding=THREE.sRGBEncoding;return t}
+/* mottled tissue; fibres>0 adds muscle streaks */
+function grain(fibres){
+  var c=cnv(256,256),g=c.getContext('2d'),i,x,y;
+  g.fillStyle='#e8e8e8';g.fillRect(0,0,256,256);
+  function dot(x,y,r,s){g.fillStyle=s;for(var a=-256;a<=256;a+=256)for(var b=-256;b<=256;b+=256){g.beginPath();g.arc(x+a,y+b,r,0,7);g.fill()}}
+  for(i=0;i<1500;i++){x=rnd()*256;y=rnd()*256;dot(x,y,1+rnd()*5,rnd()<.5?'rgba(255,255,255,.22)':'rgba(120,60,60,.10)')}
+  for(i=0;i<fibres;i++){x=rnd()*256;y=rnd()*256;g.strokeStyle=rnd()<.6?'rgba(120,40,50,.28)':'rgba(255,235,230,.4)';g.lineWidth=.6+rnd()*1.6;
+    var a=(rnd()-.5)*1.3,l=8+rnd()*30;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+l*.5*Math.cos(a+.5),y+l*.5*Math.sin(a+.5),x+l*Math.cos(a),y+l*Math.sin(a));g.stroke()}
+  return c;
+}
+function vessels(c,n,a){
+  var g=c.getContext('2d');
+  function branch(x,y,d,len,w){
+    if(w<.35)return;
+    var nx=x+Math.cos(d)*len,ny=y+Math.sin(d)*len;
+    g.strokeStyle='rgba(150,28,48,'+a+')';g.lineWidth=w;g.lineCap='round';
+    for(var ox=-256;ox<=256;ox+=256)for(var oy=-256;oy<=256;oy+=256){g.beginPath();g.moveTo(x+ox,y+oy);g.quadraticCurveTo((x+nx)/2+ox+(rnd()-.5)*len*.7,(y+ny)/2+oy+(rnd()-.5)*len*.7,nx+ox,ny+oy);g.stroke()}
+    branch(nx,ny,d+.3+rnd()*.6,len*.8,w*.68);branch(nx,ny,d-.3-rnd()*.6,len*.8,w*.68);
+  }
+  for(var i=0;i<n;i++)branch(rnd()*256,rnd()*256,rnd()*6.3,14+rnd()*14,1.7+rnd());
+  return c;
+}
+var VAS=vessels(grain(120),9,.34),mVas=texOf(VAS,2,2,true),bVas=texOf(VAS,2,2);
+var SKIN=vessels(grain(0),3,.16),FIB=vessels(grain(1500),2,.2),mSkin=texOf(SKIN,3,3,true),bSkin=texOf(SKIN,3,3),mFib=texOf(FIB,2,2,true),bFib=texOf(FIB,2,2);
+function mat(color,o){
+  o=o||{};
+  var m=new THREE.MeshPhysicalMaterial({color:new THREE.Color(color).convertSRGBToLinear(),roughness:o.r===undefined?.5:o.r,metalness:0,
+    clearcoat:o.cc===undefined?.35:o.cc,clearcoatRoughness:.35,side:THREE.DoubleSide,
+    map:o.vas?mVas:o.fib?mFib:mSkin,bumpMap:o.vas?bVas:o.fib?bFib:bSkin,bumpScale:o.b===undefined?.035:o.b,envMapIntensity:o.env===undefined?.55:o.env});
+  if(o.op!==undefined){m.transparent=true;m.opacity=o.op;m.depthWrite=false}
+  return m;
+}
+
+/* ---------- geometry builders ---------- */
+var pickable=[],anchors={};
+function put(group,geo,m,key){var o=new THREE.Mesh(geo,m);o.userData.k=key;group.add(o);if(key)pickable.push(o);return o}
+/* surface from f(u,v) -> Vector3, u and v in 0..1 */
+function surf(f,nu,nv,uvx,uvy){
+  var p=[],uv=[],ix=[],i,j;
+  for(j=0;j<=nv;j++)for(i=0;i<=nu;i++){var q=f(i/nu,j/nv);p.push(q.x,q.y,q.z);uv.push(i/nu*(uvx||1),j/nv*(uvy||1))}
+  for(j=0;j<nv;j++)for(i=0;i<nu;i++){var a=j*(nu+1)+i,b=a+nu+1;ix.push(a,a+1,b+1,a,b+1,b)}
+  var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();return g;
+}
+/* piecewise smooth profile from [y,value] pairs */
+function prof(pts){return function(y){
+  if(y<=pts[0][0])return pts[0][1];
+  for(var i=1;i<pts.length;i++)if(y<=pts[i][0]){var a=pts[i-1],b=pts[i],t=(y-a[0])/(b[0]-a[0]);t=t*t*(3-2*t)*.6+t*.4;return a[1]+(b[1]-a[1])*t}
+  return pts[pts.length-1][1];
+}}
+/* hollow organ: ring of tissue between radius a(y) and b(y), flattened front to back.
+   front group holds the half in front of the cut plane. */
+function organ(back,front,o){
+  var y0=o.y0,y1=o.y1,a=o.a,b=o.b,d=o.d,fold=o.fold||function(){return 0};
+  function P(r,y,t,inner){var rr=inner?Math.max(0,r+fold(y,t)):r;return V(rr*Math.cos(t),y,rr*d*Math.sin(t))}
+  [[back,PI],[front,0]].forEach(function(h){
+    var g=h[0],s=h[1];if(!g)return;
+    if(o.outer!==false)put(g,surf(function(u,v){var y=y0+(y1-y0)*v;return P(b(y),y,s+PI*u)},40,70,2,3),o.outM||o.cutM,o.outK||o.key);
+    if(o.inner!==false)put(g,surf(function(u,v){var y=y0+(y1-y0)*v;return P(a(y),y,s+PI*u,true)},40,o.fold?220:60,2,3),o.inM||o.cutM,o.inK||o.key);
+  });
+  if(o.face!==false)[1,-1].forEach(function(side){
+    put(back,surf(function(u,v){var y=y0+(y1-y0)*v,ai=Math.max(0,a(y)+fold(y,side>0?0:PI)),x=ai+(Math.max(b(y),ai)-ai)*u;return V(side*x,y,0)},6,o.fold?220:80,1,4),o.faceM||o.cutM,o.key);
+  });
+}
+/* swept tube along a curve; radius and wall may vary */
+function tube(group,curve,rad,m,key,o){
+  o=o||{};var n=o.n||60,fr=curve.computeFrenetFrames(n,false),a0=o.a0||0,span=o.span||2*PI;
+  return put(group,surf(function(u,v){
+    var i=Math.round(v*n),p=curve.getPointAt(v),t=a0+span*u;
+    var r=(typeof rad==='function'?rad(v):rad)*(o.fold?1+o.fold*Math.sin(t*9)*(.4+.6*v):1);
+    return p.addScaledVector(fr.normals[i],r*Math.cos(t)).addScaledVector(fr.binormals[i],r*Math.sin(t));
+  },o.seg||20,n,1,o.rep||3),m,key);
+}
+function curve(a){return new THREE.CatmullRomCurve3(a.map(function(p){return V(p[0],p[1],p[2])}))}
+function blob(group,pos,s,m,key,bump){
+  var g=new THREE.SphereGeometry(1,48,32),at=g.attributes.position,v=V(0,0,0);
+  if(bump)for(var i=0;i<at.count;i++){v.fromBufferAttribute(at,i);var f=1+bump*(Math.sin(v.x*7+v.y*3)*Math.sin(v.y*8+v.z*5)*Math.sin(v.z*9+v.x*4));at.setXYZ(i,v.x*f,v.y*f,v.z*f)}
+  g.computeVertexNormals();var o=put(group,g,m,key);o.position.set(pos[0],pos[1],pos[2]);o.scale.set(s[0],s[1],s[2]);return o;
+}
+function anchor(view,k,x,y,z){(anchors[view]=anchors[view]||[]).push({k:k,p:V(x,y,z)})}
+
+/* ---------- cycle ---------- */
+function thick(d){return prof([[1,.16],[4,.04],[8,.08],[14,.15],[20,.23],[26,.24],[28,.17]])(d)}
+function phase(d){return d<=4?'Menstrual':d<14?'Proliferative':d===14?'Ovulation':d<=25?'Secretory':'Premenstrual'}
+
+/* ---------- view 1 and 2: organs from the front ---------- */
+var COL={peri:'#b4525c',myo:'#c24e55',endo:'#9e2038',out:'#d2736f',cerv:'#c4545a',vag:'#bd555c',lining:'#b23f52',tube:'#d57570',lig:'#d99c8b'};
+var organs=new THREE.Group(),front=new THREE.Group(),cyc=new THREE.Group(),ovaryG=new THREE.Group();scene.add(organs);organs.add(front,cyc,ovaryG);
+var Wp=prof([[.3,.5],[.7,.55],[1.4,.93],[2.1,1.33],[2.5,1.46],[2.8,1.36],[3,1.08],[3.12,.66],[3.17,.04]]);
+var W=function(y){return y<=2.5?Wp(y):Math.max(.03,Wp(2.5)*Math.sqrt(Math.max(0,1-Math.pow((y-2.5)/.78,2))))};
+var CAV=prof([[.3,.07],[.6,.08],[1.2,.14],[1.9,.4],[2.4,.82],[2.52,.8],[2.62,0]]);
+var LUM=prof([[-4.2,.2],[-3.4,.33],[-2.2,.36],[-1.4,.6],[-1,.76],[-.6,.66],[-.3,.49]]);
+var CERV=prof([[-1.3,.1],[-1.24,.27],[-1.1,.39],[-.85,.46],[-.2,.47],[.3,.5]]);
+
+function buildUterus(day){
+  while(cyc.children.length){var c=cyc.children.pop();c.geometry.dispose();pickable.splice(pickable.indexOf(c),1)}
+  var th=thick(day),cf=cyc.userData.front||(cyc.userData.front=new THREE.Group());
+  while(cf.children.length){var f=cf.children.pop();f.geometry.dispose();pickable.splice(pickable.indexOf(f),1)}
+  front.add(cf);
+  var endo=function(y){var c=CAV(y),t=th*Math.min(1,Math.max(.25,(y-.6)/1.1));if(y>2.62)t=th*Math.max(0,1-(y-2.62)/(th+.02));return c+t};
+  organ(cyc,cf,{y0:.3,y1:3.279,a:endo,b:function(y){return Math.max(endo(y),W(y)-.07)},d:.62,key:'myo',cutM:M.myo,outer:false});
+  organ(cyc,cf,{y0:.3,y1:3.279,a:function(y){return Math.max(endo(y),W(y)-.07)},b:W,d:.64,key:'peri',cutM:M.peri,outM:M.out,outK:'fundus',inner:false});
+  organ(cyc,cf,{y0:.3,y1:2.62+th,a:CAV,b:endo,d:.6,key:'endo',cutM:M.endo,inK:'cav',inM:M.deep});
+}
+var M={myo:mat(COL.myo,{fib:true,r:.55,b:.05}),peri:mat(COL.peri),endo:mat(COL.endo,{r:.3,cc:.8,b:.07}),deep:mat('#7c1f33',{r:.25,cc:.9,b:.08}),
+  out:mat(COL.out,{r:.44,cc:.4,env:.3,vas:true}),cerv:mat(COL.cerv,{fib:true,r:.5}),cervOut:mat('#d4787a',{r:.3,cc:.8,vas:true}),vag:mat(COL.vag,{fib:true}),lining:mat(COL.lining,{r:.3,cc:.8,b:.05}),
+  tube:mat(COL.tube,{r:.32,cc:.75,vas:true}),tubeIn:mat('#a93e50',{r:.3,cc:.7}),fim:mat('#c9525c',{r:.35,cc:.7}),ovary:mat('#ecd3ab',{r:.36,cc:.7,b:.06,vas:true}),lig:mat(COL.lig,{r:.45,fib:true}),
+  art:mat('#b81f2c',{r:.3,cc:.7}),vein:mat('#44539a',{r:.35,cc:.6}),broad:mat('#d9837c',{op:.9,r:.33,cc:.8,vas:true,b:.06}),ooc:mat('#f6e4b8',{r:.3}),cl:mat('#e8b23f',{r:.5,b:.1})};
+
+/* cervix and vagina (do not change with the cycle) */
+var cervFront=new THREE.Group(),vagFront=new THREE.Group();front.add(cervFront,vagFront);
+organ(organs,cervFront,{y0:-1.3,y1:.32,a:function(y){return y<-1.1?.05:.075},b:CERV,d:.85,key:'cervix',cutM:M.cerv,outM:M.cervOut,inM:M.deep,inK:'canal'});
+var rug=function(y){return y<-1.25?.055*Math.sin(y*17)*Math.min(1,(y+4.2)*2):0};
+organ(organs,vagFront,{y0:-4.2,y1:-.28,a:LUM,b:function(y){return LUM(y)+.2+(y>-.6?.0:0)},d:.82,key:'vag',cutM:M.vag,outM:M.vag,inM:M.lining,inK:'rugae',fold:function(y){return rug(y)}});
+
+/* tubes, fimbriae, ligaments, vessels */
+function side(s){
+  function X(a){return a.map(function(p){return [s*p[0],p[1],p[2]]})}
+  var tc=curve(X([[1.15,2.55,0],[1.9,2.85,0],[2.7,3.12,0],[3.45,3.05,.05],[4,2.55,.12],[4.02,1.98,.2]]));
+  var rad=prof([[0,.11],[.28,.13],[.5,.25],[.78,.3],[.9,.24],[1,.42]]);
+  function part(t0,t1,key){
+    var pts=[],i;for(i=0;i<=12;i++){var p=tc.getPointAt(t0+(t1-t0)*i/12);pts.push(p)}
+    var c=new THREE.CatmullRomCurve3(pts),r=function(v){return rad(t0+(t1-t0)*v)};
+    tube(organs,c,r,M.tube,key,{n:40,seg:28});
+    tube(organs,c,function(v){return r(v)*.55},M.tubeIn,key,{n:40,seg:40,fold:.22});
+  }
+  part(0,.3,'isth');part(.3,.82,'amp');part(.82,1,'infun');
+  var end=tc.getPointAt(1),dir=tc.getTangentAt(1),u=V(0,0,1).cross(dir).normalize(),w=dir.clone().cross(u).normalize();
+  for(var i=0;i<22;i++){
+    var t=i/22*2*PI,out=u.clone().multiplyScalar(Math.cos(t)).addScaledVector(w,Math.sin(t)),L=.38+rnd()*.38;
+    var p0=end.clone().addScaledVector(out,.34),p1=p0.clone().addScaledVector(dir,L*.55).addScaledVector(out,.2+rnd()*.1),p2=p1.clone().addScaledVector(dir,L*.5).addScaledVector(out,(rnd()-.4)*.3);
+    p2.x+=(rnd()-.5)*.15;
+    tube(organs,new THREE.CatmullRomCurve3([p0,p1,p2]),function(v){return .085*(1-v*.8)},M.fim,'fim',{n:10,seg:8});
+  }
+  tube(organs,curve(X([[1.05,2,-.3],[1.7,1.62,-.35],[2.35,1.45,-.2]])),.085,M.lig,'olig',{n:20,seg:10});
+  tube(organs,curve(X([[3.45,1.65,-.2],[4,1.95,-.45],[4.7,2.75,-.6]])),function(v){return .09+.11*v*v},M.lig,'slig',{n:20,seg:10});
+  tube(organs,curve(X([[1.2,2.3,.3],[1.75,1.85,.5],[2.05,1,.75],[2.7,.35,.8],[3.5,-.35,.75]])),function(v){return .1-.065*v},M.lig,'rlig',{n:50,seg:12});
+  /* broad ligament: sheet hanging from the tube */
+  var low=curve(X([[.5,-.5,-.35],[1.7,-.15,-.6],[3,.45,-.75],[4.3,1.55,-.55]])),top=curve(X([[.9,2.62,-.12],[2.1,2.9,-.18],[3.25,3.02,-.15],[4.05,2.45,-.2]]));
+  put(organs,surf(function(a,b){var p=top.getPoint(a).lerp(low.getPoint(a),b);p.z+=.13*Math.sin(a*11+b*3)*Math.sin(b*PI)-.18*Math.sin(b*PI);return p},60,30,2,2),M.broad,'broad').material.depthWrite=true;
+  function wavy(base,amp,f,z){return new THREE.CatmullRomCurve3(Array.apply(null,{length:60}).map(function(_,i){var p=base.getPoint(i/59);p.x+=s*amp*Math.sin(i/59*f);p.z+=z+amp*Math.cos(i/59*f);return p}))}
+  tube(organs,wavy(curve(X([[2.9,-.5,-.2],[1.15,.3,0],[1.05,1.2,0],[1.55,2.2,0],[1.7,2.6,0]])),.045,30,.18),function(v){return .07-.025*v},M.art,'art',{n:200,seg:8});
+  tube(organs,wavy(curve(X([[3,-.15,-.3],[1.35,.55,-.1],[1.3,1.4,-.1],[1.8,2.2,-.1]])),.035,22,-.12),function(v){return .085-.04*v},M.vein,'vein',{n:160,seg:8});
+}
+side(-1);side(1);
+
+/* ovaries: left of the picture is cut open, the other is whole */
+function ovaryFace(day){
+  var c=cnv(512,360),g=c.getContext('2d'),i;
+  function disc(x,y,r,f,s,w){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=f;g.fill();if(s){g.strokeStyle=s;g.lineWidth=w||5;g.stroke()}}
+  g.fillStyle='#d9a08d';g.fillRect(0,0,512,360);
+  for(i=0;i<900;i++)disc(rnd()*512,rnd()*360,1+rnd()*5,rnd()<.5?'rgba(150,60,60,.18)':'rgba(255,225,205,.25)');
+  [[110,110,13],[150,75,17],[95,200,22],[190,285,15],[255,300,26],[120,270,11]].forEach(function(f){disc(f[0],f[1],f[2],'#f4dcc0','#9c4a4e');disc(f[0],f[1],f[2]*.35,'#b9606a')});
+  if(day<14){var r=30+day*4.2;disc(350,180,r,'#f6e7c9','#a2535a',10);disc(350-r*.45,180+r*.3,r*.3,'#e2a58f');disc(350-r*.45,180+r*.3,r*.13,'#8c3346')}
+  else{var k=day<=25?1:Math.max(.35,1-(day-25)*.22);g.save();g.translate(350,180);g.beginPath();for(i=0;i<=48;i++){var a=i/48*2*PI,rr=(78+13*Math.sin(a*13))*k;g.lineTo(rr*Math.cos(a),rr*Math.sin(a))}g.fillStyle='#e8a93a';g.fill();g.restore();disc(350,180,34*k,day===14?'#f6e7c9':'#a8404a')}
+  var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
+}
+var faceMat=new THREE.MeshPhysicalMaterial({roughness:.4,clearcoat:.5,side:THREE.DoubleSide});
+var OC=[-3,1.45,.05],LUMPS=(function(){seed=41;var a=[];for(var i=0;i<38;i++){var y=rnd()*2-1,r=Math.sqrt(1-y*y),t=rnd()*2*PI;a.push([V(r*Math.cos(t),y,r*Math.sin(t)),.04+rnd()*.09])}return a})(),
+  ovShape=function(d){var k=1;LUMPS.forEach(function(l){var q=Math.max(0,1-d.distanceTo(l[0])/.42);k+=l[1]*q*q*(3-2*q)});return k},
+  half=surf(function(u,v){var t=PI+u*PI,f=v*PI,r=Math.sin(f),d=V(r*Math.cos(t),Math.cos(f),r*Math.sin(t)),k=ovShape(d);return V(.72*d.x*k,.5*d.y*k,.42*d.z*k)},60,44,2,2);
+put(organs,half,M.ovary,'ovary').position.set(OC[0],OC[1],OC[2]);
+var cutFace=put(organs,new THREE.CircleGeometry(1,64),faceMat,'foll');cutFace.position.set(OC[0],OC[1],OC[2]+.001);cutFace.scale.set(.72,.5,1);
+var ovFront=new THREE.Group();front.add(ovFront);var hf=half.clone();hf.rotateY(PI);put(ovFront,hf,M.ovary,'ovary').position.set(OC[0],OC[1],OC[2]);
+put(organs,surf(function(u,v){var t=u*2*PI,f=v*PI,r=Math.sin(f),d=V(r*Math.cos(t),Math.cos(f),r*Math.sin(t)),k=ovShape(d);return V(.72*d.x*k,.5*d.y*k,.42*d.z*k)},90,44,3,2),M.ovary,'ovary').position.set(3,1.45,.05);
+var oocyte=blob(organs,[-3.75,1.9,.45],[.12,.12,.12],M.ooc,'ooc');
+function setDay(d){
+  seed=99;if(faceMat.map)faceMat.map.dispose();faceMat.map=ovaryFace(d);faceMat.needsUpdate=true;
+  oocyte.visible=d===14||d===15;buildUterus(d);
+  $('day').textContent='Day '+d+' · '+phase(d);
+}
+[['fundus',0,3.26,0],['cav',0,1.9,0],['endo',.62,2.3,.02],['myo',1,1.9,.02],['cervix',.3,-.6,.02],['fornix',-.58,-1,.02],['eos',0,-1.28,.02],['vag',.6,-2.8,.02],['rugae',-.3,-2.2,-.2],['isth',1.7,2.82,.1],['amp',3,3.1,.25],['fim',4.3,1.55,.3],['ovary',3,1.45,.5],['foll',-3.1,1.4,.1],['olig',-1.7,1.62,-.3],['rlig',-2.7,.6,.75],['broad',2.2,.9,-.4],['art',-1.15,.8,.2],['slig',-4.5,2.5,-.5]].forEach(function(a){anchor('org',a[0],a[1],a[2],a[3])});
+
+/* ---------- view 3: side view of the pelvis (mid-line cut) ----------
+   drawn in (forward, up); front of the body is on the left */
+var sag=new THREE.Group();scene.add(sag);
+function shape(pts,depth,z,m,key,smooth){
+  var s=new THREE.Shape(),v=pts.map(function(p){return new THREE.Vector2(p[0],p[1])});
+  if(smooth===false){s.moveTo(v[0].x,v[0].y);v.slice(1).forEach(function(p){s.lineTo(p.x,p.y)})}
+  else{s.moveTo(v[0].x,v[0].y);s.splineThru(v.slice(1).concat([v[0]]))}
+  var g=new THREE.ExtrudeGeometry(s,{depth:depth,bevelEnabled:true,bevelThickness:.09,bevelSize:.05,bevelSegments:4,curveSegments:24});
+  g.translate(0,0,z-depth/2);return put(sag,g,m,key);
+}
+function line(pts,r,m,key,z){return tube(sag,curve(pts.map(function(p){return [p[0],p[1],z||0]})),r,m,key,{n:80,seg:14})}
+var S={skin:mat('#d9a08a',{r:.6}),fat:mat('#e9c58a',{r:.6,b:.06}),bone:mat('#e6d8b4',{r:.7,b:.08}),disc:mat('#b9ccd6',{r:.45}),blad:mat('#d9b267',{fib:true}),urine:mat('#8a6a2a',{r:.2,cc:1}),
+  rect:mat('#b97a5c',{fib:true}),muscle:mat('#a8484a',{fib:true,b:.07}),per:mat('#f0d6c8',{r:.3,cc:.7}),cart:mat('#cfd9dc'),
+  lob:mat('#efcf8c',{r:.35,cc:.6,env:.4}),cord:mat('#efe2a8',{r:.4}),gut:mat('#d9776c',{r:.28,cc:.8,vas:true}),colon:mat('#c88069',{r:.35,cc:.7,vas:true}),
+  gland:mat('#e9c25a',{r:.3,cc:.8}),broad:mat('#dd8d86',{op:.72,r:.3,cc:.8,vas:true}),lip:mat('#c9686c',{r:.35,cc:.7})};
+M.cl2=mat('#b8505e',{r:.3,cc:.8});
+/* mid-sagittal body outline: front (left) to back (right) */
+var OUTLINE=[[-4.2,4.4],[-4.65,3],[-4.8,1.4],[-4.55,0],[-4.3,-.8],[-4.35,-1.7],[-3.85,-2.5],[-3.05,-3.15],[-2.55,-3.75],[-1.85,-4.35],[-.9,-4.55],[0,-4.3],[.8,-4.2],[1.45,-4.25],[2.1,-4.45],[3.1,-4.45],[4.1,-4],[4.8,-3],[5,-1.7],[4.8,-.3],[4.5,.9],[4.55,2.6],[4.75,4.4],[2.4,4.55],[-1,4.55]];
+var mid=V(.2,-.3,0);
+function grow(k){return OUTLINE.map(function(p){return [mid.x+(p[0]-mid.x)*k,mid.y+(p[1]-mid.y)*k]})}
+shape(grow(1.035),.3,-1.02,S.skin,'skin');
+shape(OUTLINE,.3,-.8,S.fat,'fat');
+/* fat lobules over the whole cut surface */
+(function(){
+  seed=61;var geo=new THREE.SphereGeometry(1,8,6),n=1300,mesh=new THREE.InstancedMesh(geo,S.lob,n),o=new THREE.Object3D(),i=0;
+  function inside(x,y){var c=false;for(var a=0,b=OUTLINE.length-1;a<OUTLINE.length;b=a++){var p=OUTLINE[a],q=OUTLINE[b];if((p[1]>y)!==(q[1]>y)&&x<(q[0]-p[0])*(y-p[1])/(q[1]-p[1])+p[0])c=!c}return c}
+  while(i<n){var x=-4.7+rnd()*10.3,y=-5.25+rnd()*9.6;if(!inside(x*1.02,y*1.02))continue;var r=.07+rnd()*.1;
+    o.position.set(x,y,-.56);o.scale.set(r*(.8+rnd()*.6),r,r*.5);o.rotation.z=rnd()*3;o.updateMatrix();mesh.setMatrixAt(i++,o.matrix)}
+  mesh.userData.k='fat';sag.add(mesh);pickable.push(mesh);
+})();
+/* muscles: abdominal wall in front, gluteus behind the anus */
+function muscle(rx,ry,turn){var m=fibreMat(stripes('#a8323c','rgba(90,10,22,.6)','rgba(250,175,165,.55)'),rx,ry);m.map.rotation=turn;m.bumpMap.rotation=turn;return m}
+seed=23;
+shape([[-4.05,4.2],[-4.45,3],[-4.55,1.4],[-4.3,.1],[-3.95,-.75],[-3.6,-1.2],[-3.55,-.6],[-3.95,.2],[-4.12,1.4],[-4,3],[-3.65,4.2]],.3,-.35,muscle(.35,.3,1.4),'abw');
+shape([[2.25,-1.55],[3.2,-1],[4,-1.2],[4.55,-2.2],[4.35,-3.3],[3.6,-4],[2.65,-4.15],[2.05,-3.9],[2.15,-3.35],[2.75,-2.7],[2.45,-2.2]],.45,-.25,muscle(.3,.4,-.75),'glute');
+line([[2.5,-1.8],[3.5,-2.2],[4.2,-3]],.03,S.per,'glute',.02);line([[2.9,-2.9],[3.4,-3.3],[3.55,-3.85]],.03,S.per,'glute',.02);
+/* spine: bodies, discs, spinal canal and spines */
+var bones=[[3.45,3.75,.5],[3.55,2.85,.5],[3.5,1.98,.47],[3.28,1.22,.4],[2.93,.6,.33],[2.52,.14,.25],[2.17,-.22,.18],[1.93,-.52,.13],[1.76,-.78,.09]];
+bones.forEach(function(b,i){var w=b[2],k=i<2?'spine':'sacrum';
+  shape([[b[0]-w,b[1]+w*.6],[b[0],b[1]+w*.5],[b[0]+w*.85,b[1]+w*.75],[b[0]+w*.8,b[1]],[b[0]+w,b[1]-w*.55],[b[0],b[1]-w*.45],[b[0]-w*.8,b[1]-w*.65],[b[0]-w*.75,b[1]]],.7,-.15,S.bone,k);
+  if(i<3){var n=bones[i+1];shape([[b[0]-w*.75,b[1]-w*.75],[b[0]+w*.85,b[1]-w*.7],[(b[0]+n[0])/2+w*.8,(b[1]+n[1])/2-.04],[(b[0]+n[0])/2-w*.75,(b[1]+n[1])/2-.04]],.6,-.15,S.disc,k)}
+  if(i<5)shape([[b[0]+w+.34,b[1]+.12],[b[0]+w+.85,b[1]-.05],[b[0]+w+.8,b[1]-.34],[b[0]+w+.36,b[1]-.2]],.4,-.2,S.bone,k);
+});
+line([[4.15,4.3],[4.22,2.9],[4.12,1.9],[3.8,1.15],[3.3,.5]],.11,S.cord,'cord',.1);
+shape([[-3.7,-1.45],[-3.2,-1.5],[-2.75,-2.05],[-2.95,-2.35],[-3.45,-2.15],[-3.8,-1.8]],.75,-.1,S.cart,'pubis');
+/* bowel: loops of small intestine and the sigmoid colon */
+function loop(pts,r,m,key,z,bumps){var c=curve(pts.map(function(p){return [p[0],p[1],z]}));tube(sag,c,function(v){return r*(1+bumps*Math.sin(v*c.getLength()*15))},m,key,{n:Math.round(c.getLength()*24),seg:18,rep:6});
+  [pts[0],pts[pts.length-1]].forEach(function(p){blob(sag,[p[0],p[1],z],[r,r,r],m,key)})}
+loop([[-3.5,1.5],[-3.45,2.6],[-2.7,2.2],[-2.55,3.2],[-3.4,3.6],[-2,3.85],[-1.6,3],[-.95,3.75],[0,3.6],[-.35,3.05],[.8,3.2],[1.15,3.9]],.33,S.gut,'gut',-.22,.07);
+loop([[-3.4,.9],[-2.9,1.75],[-2.2,1.9],[-1.9,2.5],[-.9,2.35],[-1.3,1.95]],.3,S.gut,'gut',-.3,.07);
+loop([[1.6,4],[2.35,3.45],[1.45,2.75],[1.6,2.2],[2.45,2.25],[2.55,1.6]],.36,S.colon,'sigmoid',-.2,.1);
+/* peritoneum with its two pouches */
+line([[-3.95,1],[-3.4,.2],[-2.75,.45],[-1.9,.62],[-1.25,.4],[-.75,.15],[-.95,.45],[-1.9,.75],[-2.45,1.15],[-1.75,1.68],[-.65,1.62],[.25,.78],[.62,-.2],[.78,-.75],[1.05,-.55],[1.35,.2],[1.9,1],[2.2,1.9]],.045,S.per,'perit',.4);
+/* bladder and urethra */
+shape([[-3.05,-.75],[-2.65,.25],[-1.65,.45],[-.85,.02],[-.85,-.72],[-1.65,-1.35],[-2.4,-1.28]],.55,0,S.blad,'bladder');
+shape([[-2.7,-.6],[-2.35,0],[-1.65,.14],[-1.15,-.14],[-1.18,-.62],[-1.78,-1.02],[-2.3,-.95]],.57,.02,S.urine,'bladder');
+line([[-2,-1.15],[-1.92,-2],[-1.85,-2.7],[-1.95,-3.35]],.17,S.blad,'urethra',.1);line([[-2,-1.15],[-1.92,-2],[-1.85,-2.7],[-1.95,-3.38]],.055,S.urine,'urethra',.28);
+blob(sag,[-1.6,-2.75,.3],[.08,.13,.07],S.gland,'para');blob(sag,[-1.62,-3,.3],[.07,.1,.07],S.gland,'para');
+/* uterus: wall, lining, cavity and cervix */
+shape([[-2.35,.95],[-1.75,1.52],[-.7,1.46],[.12,.66],[.44,-.25],[.47,-.95],[.05,-1.18],[-.32,-.9],[-.57,-.15],[-1.1,.45],[-2,.55]],.65,.05,M.myo,'myo');
+shape([[-1.98,1.02],[-1.35,1.19],[-.7,1.06],[-.18,.5],[.14,-.25],[.21,-.95],[.06,-.98],[-.08,-.3],[-.42,.28],[-.9,.79],[-1.45,.96]],.68,.07,M.endo,'endo');
+line([[-1.75,1.05],[-.85,.95],[-.22,.35],[.08,-.35]],.035,M.deep,'cav',.45);
+line([[.08,-.35],[.18,-.75],[.14,-1.15]],.045,M.deep,'canal',.5);
+/* vagina with folded walls */
+shape([[-.3,-.85],[.1,-1.18],[.58,-.78],[.9,-1],[.6,-1.65],[-.2,-2.45],[-.95,-3.3],[-1.45,-3.15],[-1,-2.35],[-.4,-1.55]],.55,0,M.vag,'vag');
+(function(){var pts=[[.15,-1.2]],i;for(i=1;i<=16;i++){var t=i/16;pts.push([.15-1.45*t+(i%2?.07:-.07),-1.2-2.13*t-(i%2?-.05:.05)])}
+  line(pts,.075,M.lining,'rugae',.34)})();
+line([[.2,-1.15],[.55,-.93],[.68,-.95]],.09,M.lining,'fornix',.3);
+/* rectum, anal canal and sphincters */
+loop([[2.55,1.6],[2.2,.7],[1.55,-.2],[1.05,-1.2],[.82,-2],[.6,-2.6]],.46,S.rect,'rectum',-.2,.05);
+line([[.6,-2.6],[.9,-3.3],[1.18,-4.15]],.33,S.rect,'anus',-.12);
+line([[2.55,1.6],[2.2,.7],[1.55,-.2],[1.05,-1.2],[.82,-2],[.6,-2.6],[.9,-3.3],[1.2,-4.25]],.1,M.deep,'rectum',.22);
+shape([[.42,-3.25],[.72,-3.2],[1.02,-4.05],[.78,-4.18],[.52,-3.75]],.55,0,S.muscle,'sphinc');
+shape([[1.12,-3.05],[1.45,-3.1],[1.7,-3.85],[1.45,-4.1],[1.25,-3.65]],.55,0,S.muscle,'sphinc');
+/* pelvic floor and perineum */
+shape([[1.25,-2.6],[1.95,-1.95],[2.45,-1.15],[2.7,-1.45],[2.2,-2.4],[1.45,-3]],.6,-.1,S.muscle,'floor');
+shape([[-.5,-3.1],[.3,-2.95],[.45,-3.55],[.25,-4.12],[-.55,-4.3],[-.75,-3.75]],.55,-.05,S.muscle,'perineum');
+/* ovary, uterine tube and broad ligament, beside the midline */
+shape([[-1.6,1.4],[-1.15,2.35],[-.35,2.7],[.25,2.4],[.2,1.75],[-.45,1.35],[-1,1.35]],.06,.42,S.broad,'broad');
+line([[-1.55,1.4],[-1.3,2.15],[-.75,2.65],[-.05,2.75],[.35,2.4],[.35,1.95]],.14,M.tube,'amp',.55);
+(function(){for(var i=0;i<10;i++){var a=-2.5+i*.2;tube(sag,curve([[.35,1.98,.55],[.35+Math.cos(a)*.2,1.82+Math.sin(a)*.12,.55],[.35+Math.cos(a)*.34,1.62+Math.sin(a)*.2,.55]]),function(v){return .06*(1-v*.8)},M.fim,'fim',{n:8,seg:8})}})();
+put(sag,surf(function(u,v){var t=u*2*PI,f=v*PI,r=Math.sin(f),d=V(r*Math.cos(t),Math.cos(f),r*Math.sin(t)),k=ovShape(d);return V(.5*d.x*k,.34*d.y*k,.26*d.z*k)},60,32,3,2),M.ovary,'ovary').position.set(-.35,1.72,.66);
+line([[-.8,1.62],[-1.2,1.35],[-1.55,1.25]],.06,M.lig,'olig',.6);
+/* clitoris, labia and greater vestibular gland */
+line([[-3,-2.3],[-2.8,-2.85],[-2.5,-3.15],[-2.3,-3.42]],.15,M.fim,'clit',.18);
+blob(sag,[-2.26,-3.5,.18],[.14,.15,.14],M.cl2,'clit');
+shape([[-3.1,-2.9],[-2.6,-3.02],[-2.2,-3.35],[-2.35,-3.48],[-2.75,-3.45]],.5,.05,S.skin,'hood');
+shape([[-2.25,-3.55],[-1.95,-3.4],[-1.7,-3.55],[-1.75,-4.05],[-2.05,-4.1]],.4,.16,S.lip,'minus');
+shape([[-1.4,-3.4],[-1,-3.5],[-.72,-3.95],[-.85,-4.35],[-1.4,-4.45],[-1.75,-4.25],[-1.55,-3.9]],.6,.02,S.skin,'majus');
+shape([[-3.6,-2.75],[-3,-3.05],[-2.5,-3.7],[-2.2,-4.15],[-2.65,-4],[-3.2,-3.4]],.45,-.1,S.skin,'majus');
+blob(sag,[-.95,-3.3,.32],[.17,.13,.09],S.gland,'barth',.08);
+/* pubic hair on the mons pubis and outer labia */
+(function(){
+  seed=83;
+  var skin=[[-4.32,-.95],[-4.42,-1.7],[-3.92,-2.55],[-3.1,-3.22],[-2.6,-3.82],[-2.15,-4.2]],c=curve(skin.map(function(p){return [p[0],p[1],0]}));
+  var m=new THREE.MeshStandardMaterial({color:0x2a1710,roughness:.55,metalness:0,envMapIntensity:.3});
+  for(var v=0;v<5;v++){
+    var pts=[V(0,0,0)];for(var i=1;i<=6;i++)pts.push(V((rnd()-.5)*.16,i*.085,(rnd()-.5)*.16));
+    var geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),14,.011,4,false),mesh=new THREE.InstancedMesh(geo,m,130),o=new THREE.Object3D(),up=V(0,1,0);
+    for(i=0;i<130;i++){var t=rnd(),p=c.getPointAt(t),tg=c.getTangentAt(t),n=V(tg.y,-tg.x,0).normalize();if(n.x>0)n.negate();
+      var d=n.add(V((rnd()-.5)*.7,-rnd()*.7,(rnd()-.5)*.9)).normalize();
+      o.position.set(p.x+(rnd()-.5)*.12,p.y+(rnd()-.5)*.12,-1.1+rnd()*.75);o.quaternion.setFromUnitVectors(up,d);var s=(.55+rnd()*.65)*(1-.35*t);o.scale.set(1,s,1);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)}
+    mesh.userData.k='hair';sag.add(mesh);pickable.push(mesh);
+  }
+})();
+[['abw',-4.2,1.6,0],['gut',-2.6,3,.2],['sigmoid',2,2.6,.3],['spine',3.45,3.75,.3],['cord',4.2,2.4,.3],['sacrum',3.3,1.2,.3],['amp',-1.1,2.35,.7],['fim',.62,1.7,.6],['ovary',-.35,1.72,.95],['broad',-1.05,1.6,.5],['perit',-3.4,.25,.45],['vesico',-.85,.2,.45],['fundus',-2.3,1,.45],['myo',-.6,1.3,.45],['endo',-.85,.9,.45],['cervix',.3,-.6,.45],['eos',.14,-1.15,.55],['fornix',.66,-.95,.4],['pouch',.82,-.7,.45],['bladder',-2.3,-.3,.4],['pubis',-3.25,-1.85,.35],['urethra',-1.9,-2.2,.35],['para',-1.6,-2.85,.4],['vag',-.7,-2.2,.4],['rectum',1.6,-.3,.35],['anus',1.15,-4.15,.3],['sphinc',1.5,-3.6,.3],['glute',3.9,-3,.3],['floor',2.2,-1.9,.3],['perineum',-.15,-3.7,.35],['barth',-.95,-3.3,.45],['clit',-2.55,-3.1,.35],['hood',-2.85,-3.2,.35],['minus',-2,-3.85,.4],['majus',-1.2,-4.1,.4],['hair',-4.6,-2.1,-.3]].forEach(function(a){anchor('sag',a[0],a[1],a[2],a[3])});
+
+/* ---------- view 4: ovum ---------- */
+var ovum=new THREE.Group();scene.add(ovum);
+function cap(group,r0,r1,m,key,z){put(group,new THREE.RingGeometry(r0,r1,80,1),m,key).position.z=z||0}
+function dome(r,m,key){put(ovum,new THREE.SphereGeometry(r,64,40,PI,PI),m,key)}
+var cy=mat('#e7b36a',{r:.5,b:.06}),zo=mat('#cfe0ea',{r:.2,cc:.9}),nu=mat('#7d4a9a',{r:.35}),co=mat('#d98f8c',{r:.5,b:.05});
+dome(2,cy,'cyto');cap(ovum,0,2,cy,'cyto');dome(2.35,zo,'zona');cap(ovum,2.02,2.35,zo,'zona',.002);
+blob(ovum,[-.35,.2,0],[.6,.6,.3],nu,'nuc',.03);blob(ovum,[-.2,.3,.3],[.17,.17,.1],mat('#3f1f5c'),'nuc');
+blob(ovum,[1.72,1.05,.05],[.24,.3,.16],nu,'polar');
+(function(){seed=5;var geo=new THREE.SphereGeometry(1,16,12),n=330;
+  for(var i=0;i<n;i++){var y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.39996,d=V(r*Math.cos(a),y,r*Math.sin(a));if(d.z>.04)continue;
+    var R0=2.62+rnd()*.25,o=put(ovum,geo,co,'corona');o.position.copy(d).multiplyScalar(R0);o.lookAt(0,0,0);o.scale.set(.2,.2,.3+rnd()*.12);if(o.position.z>0)o.position.z=0}})();
+[['nuc',-.35,.2,.35],['cyto',-.9,-1,.05],['zona',0,2.2,.05],['corona',-2.6,-1,0],['polar',1.72,1.05,.25]].forEach(function(a){anchor('ovum',a[0],a[1],a[2],a[3])});
+
+/* ---------- view: organs inside the bony pelvis ---------- */
+var skel=new THREE.Group();scene.add(skel);
+var B={bone:mat('#dcc8a0',{r:.62,cc:.12,b:.09,env:.25}),disc:mat('#a9c3d3',{r:.35,cc:.6}),skin:mat('#e2a58e',{op:.11,r:.4,cc:.6,env:.2}),
+  blad:mat('#d9a066',{op:.46,r:.2,cc:.9,vas:true}),rect:mat('#b9786a',{r:.4,cc:.6,vas:true}),floor:mat('#9e3a42',{op:.82,fib:true,r:.45,b:.09})};
+[-1,1].forEach(function(s){
+  function C(a){return curve(a.map(function(p){return [s*p[0],p[1],p[2]]}))}
+  var crest=C([[2,4.3,-3.3],[4.3,6.3,-3],[6.9,6.7,-1.4],[8.1,5.4,.6],[7.4,3.4,2]]),brim=C([[1.9,2.1,-2.9],[3.9,.9,-2],[5.2,-.2,-.7],[5.3,-1,.5],[4.6,-1.5,1.7]]);
+  function ilium(off){return surf(function(u,v){var p=brim.getPoint(u).lerp(crest.getPoint(u),v),k=Math.sin(v*PI)*Math.sin(u*PI*.9+.15);p.x+=s*(1.15*k+off);p.z-=.75*k;return p},40,24,3,3)}
+  put(skel,ilium(0),B.bone,'ilium');put(skel,ilium(.38),B.bone,'ilium');
+  tube(skel,crest,function(v){return .34+.1*Math.sin(v*PI)},B.bone,'ilium',{n:60});
+  tube(skel,brim,.34,B.bone,'ilium',{n:50});
+  tube(skel,C([[7.4,3.4,2],[6.3,1.3,1.9],[4.6,-1.5,1.7]]),.42,B.bone,'ilium',{n:30});
+  tube(skel,C([[2,4.3,-3.3],[1.7,3.1,-3.2],[1.9,2.1,-2.9]]),.45,B.bone,'ilium',{n:20});
+  tube(skel,C([[4.6,-1.5,1.7],[3,-2.5,2.8],[1.4,-3,3.2],[.3,-3.05,3.2]]),function(v){return .55-.12*Math.sin(v*PI)},B.bone,'pubis',{n:40});
+  tube(skel,C([[.35,-3.3,3.2],[1.3,-4.4,2.6],[2.7,-5.3,1.2],[3.8,-5,-.1],[4.4,-3.4,-.3],[5.2,-1,.2]]),function(v){return .36+.34*Math.pow(Math.sin(v*PI),3)},B.bone,'ilium',{n:60});
+  blob(skel,[s*5.9,-1.5,.5],[1.25,1.25,1.25],B.bone,'femur');
+  tube(skel,C([[6.3,-1.7,.5],[7.7,-2.6,.2],[8.4,-3.4,0],[7.9,-5.6,.2],[7.2,-8.6,.5]]),function(v){return .72+.35*Math.exp(-Math.pow((v-.38)*7,2))},B.bone,'femur',{n:50});
+});
+/* sacrum, coccyx and lumbar spine */
+[[3.6,1.95,-3.35],[2.6,1.65,-3.55],[1.65,1.35,-3.55],[.8,1.05,-3.4],[.05,.75,-3.1],[-.6,.45,-2.7],[-1.1,.3,-2.3]].forEach(function(b){blob(skel,[0,b[0],b[2]],[b[1],.58,.75],B.bone,'sacrum',.09)});
+for(var i=0;i<4;i++){
+  var y=4.75+i*1.5,z=-3.2+i*i*.1;
+  put(skel,new THREE.CylinderGeometry(1.3-i*.06,1.36-i*.06,1.05,32),B.bone,'spine').position.set(0,y,z);
+  put(skel,new THREE.CylinderGeometry(1.33-i*.06,1.33-i*.06,.34,32),B.disc,'spine').position.set(0,y-.7,z);
+  [-1,1].forEach(function(s){tube(skel,curve([[s*.9,y,z-.4],[s*2,y-.1,z-.9],[s*2.6,y,z-.8]]),.24,B.bone,'spine',{n:12,seg:10})});
+}
+/* soft tissues around the organs */
+blob(skel,[0,-1.35,2.3],[1.55,1.15,1.15],B.blad,'bladder',.02);
+tube(skel,curve([[0,-2.2,2.3],[0,-3.4,1.8],[0,-4.5,1.2]]),.2,B.rect,'urethra',{n:20,seg:12});
+tube(skel,curve([[.7,4.4,-2],[.15,2.4,-1.9],[0,.4,-1.75],[0,-1.8,-1.5],[0,-3.5,-.95],[0,-4.6,-1.2]]),function(v){return .66+.07*Math.sin(v*55)-.2*Math.pow(v,4)},B.rect,'rectum',{n:120,seg:28});
+put(skel,surf(function(u,v){var t=PI*.82+u*PI*1.36,r=4.6-3.7*Math.pow(v,.8);return V(r*Math.cos(t),-1.3-3.1*v,r*.62*Math.sin(t)+.2)},48,20,5,2),B.floor,'floor');
+var hip=prof([[-6,8.2],[-3,9.7],[0,10],[3,9],[6,8.2],[10,7.4]]);
+put(skel,surf(function(u,v){var t=u*2*PI,y=-6+16*v;return V(hip(y)*Math.cos(t),y,hip(y)*.56*Math.sin(t))},72,40),B.skin,null).renderOrder=2;
+[['fundus',0,3.15,0],['myo',1,1.9,.02],['endo',-.6,2.3,.02],['cervix',.3,-.6,.02],['vag',.6,-2.8,.02],['fim',4.3,1.55,.3],['ovary',-3,1.45,.5],['broad',2.2,.6,-.6],['amp',-3,3.1,.25],['slig',-4.5,2.5,-.5],['olig',1.7,1.62,-.3],['ilium',-7.6,5.2,.2],['sacrum',0,1.7,-2.8],['spine',0,6.3,-1.9],['femur',6.3,-1.5,1.5],['pubis',-2,-2.9,3.4],['bladder',.9,-1.4,3.3],['rectum',0,.4,-1.1],['floor',-2.6,-2.7,-.7]].forEach(function(a){anchor('body',a[0],a[1],a[2],a[3])});
+
+/* ---------- view: realistic front section with the surrounding layers ---------- */
+var lay=new THREE.Group();scene.add(lay);
+/* texture with fibres running along the band */
+function stripes(base,dark,light){
+  var c=cnv(512,256),g=c.getContext('2d'),i,x,y;g.fillStyle=base;g.fillRect(0,0,512,256);
+  for(i=0;i<1100;i++){y=rnd()*256;x=rnd()*512;var l=40+rnd()*170;g.strokeStyle=rnd()<.62?dark:light;g.lineWidth=.8+rnd()*2.6;
+    [-512,0,512].forEach(function(o){g.beginPath();g.moveTo(x+o,y);g.bezierCurveTo(x+o+l*.3,y+(rnd()-.5)*7,x+o+l*.7,y+(rnd()-.5)*7,x+o+l,y);g.stroke()})}
+  return c;
+}
+function fibreMat(c,rx,ry){return new THREE.MeshPhysicalMaterial({map:texOf(c,rx,ry,true),bumpMap:texOf(c,rx,ry),bumpScale:.07,roughness:.4,metalness:0,clearcoat:.5,clearcoatRoughness:.3,envMapIntensity:.4,side:THREE.DoubleSide})}
+seed=23;
+var musTex=stripes('#a9333c','rgba(96,12,24,.55)','rgba(247,170,160,.5)');
+var Y={mus:fibreMat(musTex,3,1),mus2:fibreMat(musTex,2,1),
+  fat:mat('#ecd29a',{r:.34,cc:.65,b:.1,env:.45}),skin:mat('#e4a78e',{r:.52,cc:.25,env:.3}),fascia:mat('#f0d9cc',{r:.3,cc:.7}),
+  thigh:mat('#dd9a80',{r:.46,cc:.35,env:.35,b:.03}),
+  wall:mat('#431019',{r:.45,cc:.5,vas:true}),gut:mat('#d9776c',{r:.26,cc:.85,vas:true}),crus:mat('#c4485a',{r:.3,cc:.8,fib:true})};
+function C3(a,s){return curve(a.map(function(p){return [(s||1)*p[0],p[1],0]}))}
+/* a layer between two outlines, rounded towards the viewer */
+function band(inner,outer,z,h,m,key,bump){
+  return put(lay,surf(function(u,v){
+    var p=inner.getPoint(u).lerp(outer.getPoint(u),v),k=Math.pow(Math.max(0,Math.sin(v*PI)),.45);
+    p.z=z+h*k+(bump?bump*k*Math.sin(u*97+v*11)*Math.sin(v*23+u*41):0);return p;
+  },130,30),m,key);
+}
+function lobules(inner,outer,n,z){
+  var geo=new THREE.SphereGeometry(1,10,8),mesh=new THREE.InstancedMesh(geo,Y.fat,n),o=new THREE.Object3D();
+  for(var i=0;i<n;i++){var u=rnd(),v=.08+rnd()*.84,p=inner.getPoint(u).lerp(outer.getPoint(u),v),r=.09+rnd()*.15;
+    o.position.set(p.x,p.y,z+.3*Math.pow(Math.sin(v*PI),.45));o.scale.set(r*(.8+rnd()*.5),r,r*.75);o.rotation.z=rnd()*3;o.updateMatrix();mesh.setMatrixAt(i,o.matrix)}
+  mesh.userData.k='fat';lay.add(mesh);pickable.push(mesh);
+}
+/* backdrop of the pelvic cavity, kept inside the outline */
+(function(){
+  var half=prof([[-4.6,.75],[-3.8,1],[-2.4,1.9],[-.8,3.05],[.9,4.25],[2.5,5.3],[4.2,5.3]]),top=prof([[0,3.85],[1.7,4.15],[3.8,3.6],[5.4,2.45]]);
+  put(lay,surf(function(u,v){var y=-4.6+8.8*v,x=(u*2-1)*half(y);return V(x,Math.min(y,top(Math.abs(x))),-2.4-.5*Math.sin(u*PI))},60,44,4,3),Y.wall,null);
+})();
+/* abdominal wall across the top */
+(function(){
+  function arch(y,x){return C3([[-x,y-1.3],[-x*.68,y-.15],[-x*.3,y+.3],[0,y],[x*.3,y+.3],[x*.68,y-.15],[x,y-1.3]])}
+  var a=arch(3.7,5.4),b=arch(4.65,5.85),c=arch(5.05,6.05);
+  band(a,b,-1.3,.75,Y.mus,'abw');band(b,c,-1.35,.45,Y.fat,'fat',.07);
+  tube(lay,arch(3.63,5.6),.09,Y.fascia,'perit',{n:80,seg:8}).position.z=-.9;
+})();
+/* side walls: straight down to the middle, a fat wedge outside, legs spreading below */
+[-1,1].forEach(function(s){
+  var e0=C3([[5.3,2.5],[4.25,.9],[3.05,-.8],[1.9,-2.4],[1,-3.8],[.8,-4.5]],s),
+      e1=C3([[5.9,2.35],[4.9,.65],[3.7,-1.05],[2.5,-2.65],[1.55,-4],[1.2,-4.7]],s),
+      e2=C3([[6.2,2.2],[5.95,.35],[4.85,-1.45],[3.35,-3.15],[2,-4.4],[1.35,-4.95]],s);
+  band(e0,e1,-.55,.8,Y.mus2,'levator');band(e1,e2,-.7,.55,Y.fat,'fat',.1);lobules(e1,e2,200,-.55);
+  tube(lay,e0,.08,Y.fascia,'perit',{n:70,seg:8}).position.z=-.1;
+  /* thigh: starts under the middle and spreads out and down */
+  band(C3([[.55,-4.85],[1.5,-4.95],[3,-5.45],[5,-6.35],[7.3,-7.55]],s),C3([[.45,-5.5],[1.3,-6.6],[2.7,-7.75],[4.5,-8.65],[6.4,-9.35]],s),-1,1.25,Y.thigh,'thigh');
+  tube(lay,C3([[.62,-4.3],[.82,-3.6],[1.25,-2.85],[1.9,-2.1]],s),function(v){return .24*(1-.72*v)},Y.crus,'crura',{n:40,seg:14}).position.z=.15;
+});
+/* small intestine: coils above and behind the reproductive organs */
+function coil(pts,r){
+  var c=curve(pts),n=Math.round(c.getLength()*26);
+  tube(lay,c,function(v){return r*(1+.07*Math.sin(v*c.getLength()*17))},Y.gut,'gut',{n:n,seg:20,rep:5});
+  [pts[0],pts[pts.length-1]].forEach(function(p){blob(lay,p,[r,r,r],Y.gut,'gut')});
+}
+coil([[-4.2,2.5,-1.8],[-3.3,3.1,-1.6],[-2.4,2.55,-1.9],[-1.4,3.4,-1.5],[-.5,3.05,-2],[.6,3.5,-1.6],[1.5,2.85,-1.9],[2.4,3.35,-1.5],[3.3,2.55,-1.8],[4.2,2.75,-1.7]],.44);
+coil([[-3.8,.7,-1.9],[-2.8,-.1,-1.6],[-1.6,.45,-2],[-.9,-.6,-1.5],[-2,-1,-1.4],[-1.1,-1.8,-1.6],[-.8,-2.4,-1.8]],.42);
+coil([[3.8,.7,-1.9],[2.8,-.2,-1.6],[1.5,.35,-1.9],[.9,-.7,-1.5],[2.1,-.95,-1.4],[1.2,-1.7,-1.6],[.8,-2.5,-1.8]],.42);
+/* bladder lies in front of the uterus and vagina; it can be hidden */
+var blad=new THREE.Group();lay.add(blad);
+var lb1=mat('#ecc08a',{op:.62,r:.16,cc:1,vas:true,env:.8});
+blob(blad,[0,-1.05,1.3],[1.4,1.15,.85],lb1,'bladder',.025);
+tube(blad,curve([[0,-2.05,1.35],[0,-3,1.15],[0,-4.2,.9]]),function(v){return .2-.07*v},lb1,'urethra',{n:30,seg:14});
+[['abw',-2.6,4.7,-.4],['fat',-5,-1.2,0],['levator',3.2,-1.4,.3],['gut',2.6,3.5,-1],['crura',-1.5,-2.6,.4],['bladder',1,-1,1.9],['thigh',-5,-6.9,.6],['fundus',0,3.26,0],['endo',.6,2.3,.02],['myo',-1,1.9,.02],['cervix',.3,-.6,.02],['vag',.6,-2.8,.02],['ovary',-3,1.45,.5],['ovary',3,1.45,.5],['fim',4.3,1.55,.3],['amp',-3,3.1,.25],['olig',1.7,1.62,-.3],['broad',2.2,.6,-.6]].forEach(function(a){anchor('lay',a[0],a[1],a[2],a[3])});
+
+/* ---------- nerve supply ----------
+   gold = sympathetic (T10-L1), blue = parasympathetic (S2-S4), green = pudendal (somatic) */
+/* the rest of the right half behind the cut face, so the side view is a solid body */
+(function(){
+  var out=curve(OUTLINE.map(function(p){return [p[0],p[1],0]}));out.closed=true;
+  var poly=out.getSpacedPoints(240);
+  function ends(y){var a=1e9,b=-1e9;for(var i=0;i<poly.length-1;i++){var p=poly[i],q=poly[i+1];
+    if((p.y-y)*(q.y-y)<=0&&p.y!==q.y){var x=p.x+(q.x-p.x)*(y-p.y)/(q.y-p.y);a=Math.min(a,x);b=Math.max(b,x)}}return [a,b]}
+  var wide=prof([[-4.42,1.6],[-4.1,2.6],[-3.4,3.7],[-1.6,4.7],[.3,4.5],[2.4,3.5],[4.45,3.9]]),Z0=-.92;
+  function skinAt(y,t){var e=ends(y),c=(e[0]+e[1])/2,h=(e[1]-e[0])/2+.04;
+    return V(c-h*Math.sign(Math.cos(t))*Math.pow(Math.abs(Math.cos(t)),.82),y,Z0-wide(y)*Math.pow(Math.max(0,Math.sin(t)),.85))}
+  var skin=mat('#d9a08a',{r:.55,cc:.25,env:.35,b:.03});
+  put(sag,surf(function(u,v){return skinAt(-4.42+8.87*v,u*PI)},72,110,4,4),skin,'skin');
+  /* waist: cross section through skin, fat, muscle and bowel */
+  function disc(k0,k1,lift,m,key){var e=ends(4.45),c=(e[0]+e[1])/2,h=(e[1]-e[0])/2+.04;
+    put(sag,surf(function(u,v){var k=k0+(k1-k0)*v,t=u*PI;
+      return V(c-h*k*Math.sign(Math.cos(t))*Math.pow(Math.abs(Math.cos(t)),.82),4.45+lift,Z0-wide(4.45)*k*Math.pow(Math.max(0,Math.sin(t)),.85))},60,3,6,1),m,key)}
+  seed=67;
+  disc(.93,1,0,skin,'skin');disc(.8,.93,.01,S.fat,'fat');disc(.66,.8,.02,muscle(3,.5,0),'abw');disc(0,.66,-.02,Y.wall,null);
+  [[-2.2,-2.2,.55],[-.9,-2.6,.6],[.5,-2.1,.55],[-1.4,-1.6,.45],[1.5,-1.7,.4]].forEach(function(p){
+    blob(sag,[p[0],4.45,p[1]],[p[2],.12,p[2]*.8],Y.gut,'gut')});
+  blob(sag,[2.9,4.5,-1.5],[.6,.16,.6],S.bone,'spine');
+
+  /* right leg, cut lengthwise; it fades out towards the knee */
+  function soft(m){var c=m.clone();c.transparent=true;c.onBeforeCompile=function(sh){
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vH;').replace('#include <project_vertex>','#include <project_vertex>\n#ifdef USE_INSTANCING\nvH=(modelMatrix*instanceMatrix*vec4(transformed,1.)).y;\n#else\nvH=(modelMatrix*vec4(transformed,1.)).y;\n#endif');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vH;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a*=smoothstep(-10.2,-7.6,vH);')};return c}
+  var front=prof([[-10.2,-1.75],[-8.4,-1.95],[-6.4,-2.35],[-4.6,-2.95],[-3.4,-3.5],[-2.6,-3.3]]),
+      back=prof([[-10.2,1.75],[-8.4,2.1],[-6.4,2.75],[-4.8,3.65],[-3.6,4.45],[-2.6,4.3]]);
+  function edge(y,k){var f=front(y),b=back(y),c=(f+b)/2,h=(b-f)/2*k;return [c-h,c+h]}
+  function sheet(k,z,m,key){return put(sag,surf(function(u,v){var y=-10.2+7.6*v,e=edge(y,k);return V(e[0]+(e[1]-e[0])*u,y,z+.1*Math.pow(Math.sin(u*PI),.4))},30,70,3,4),soft(m),key)}
+  sheet(1,-1.5,skin,'thigh');sheet(.92,-1.47,S.fat,'fat');
+  (function(){seed=97;var geo=new THREE.SphereGeometry(1,8,6),mesh=new THREE.InstancedMesh(geo,soft(S.lob),420),o=new THREE.Object3D();
+    for(var i=0;i<420;i++){var y=-10+rnd()*7,e=edge(y,.88),r=.08+rnd()*.1;o.position.set(e[0]+rnd()*(e[1]-e[0]),y,-1.36);o.scale.set(r,r*1.1,r*.5);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)}
+    mesh.userData.k='fat';sag.add(mesh);pickable.push(mesh)})();
+  var lm=muscle(.5,.12,PI/2);
+  /* long muscle bellies, front and back of the bone */
+  [[[-1.9,-3],[-.75,-4.6],[-.35,-6.6],[-.4,-10.2],.62],[[.25,-2.9],[-.15,-4.2],[0,-5.2],[.05,-6.2],.3],[[2.1,-3.5],[1.75,-5.2],[1.35,-7.3],[1.15,-10.2],.62],[[3.4,-3.6],[2.65,-5],[2.1,-6.6],[1.9,-8.6],.3]].forEach(function(q){
+    var r=q.pop(),c=curve(q.map(function(p){return [p[0],p[1],-1.3]}));
+    var t=tube(sag,c,function(v){return r*(.35+.75*Math.sin(Math.min(1,v*.85+.08)*PI))},soft(lm),'quad',{n:60,seg:18});t.scale.z=.4;t.position.z=-.78});
+  var shaft=curve([[1.75,-2.75,-1.2],[.85,-3.5,-1.2],[.55,-5,-1.2],[.42,-7.5,-1.2],[.38,-10.2,-1.2]]);
+  var bn=tube(sag,shaft,function(v){return .46-.1*Math.sin(v*PI)},soft(S.bone),'femur',{n:50,seg:18});bn.scale.z=.55;bn.position.z=-.5;
+  var mr=tube(sag,shaft,.14,soft(mat('#b4563f',{r:.5})),'femur',{n:50,seg:10});mr.position.z=.07;mr.scale.z=.55;mr.position.z=-.34;
+  [['#9c1b28',-.45,.11],['#3b4f9e',-.18,.14],['#e3bd45',2.55,.1]].forEach(function(q){
+    tube(sag,curve([[q[1]+.9,-2.9,-1.1],[q[1],-4.8,-1.08],[q[1]-(q[1]>1?1.1:.1),-7,-1.08],[q[1]-(q[1]>1?1.4:0),-10.2,-1.08]]),q[2],soft(mat(q[0],{r:.3,cc:.8})),q[1]>1?'sciatic':'art',{n:50,seg:8})});
+  put(sag,surf(function(u,v){var y=-10.2+7.6*v,e=edge(y,1.01),c=(e[0]+e[1])/2,h=(e[1]-e[0])/2,t=u*PI,d=prof([[-10.2,1.5],[-7,2],[-4.5,2.8],[-2.6,2.6]])(y);
+    return V(c-h*Math.cos(t),y,-1.5-d*Math.pow(Math.max(0,Math.sin(t)),.85))},60,70,4,4),soft(skin),'thigh');
+  /* hair continues over the front of the mons */
+  seed=89;
+  var geo=new THREE.TubeGeometry(curve([[0,0,0],[.04,.14,.02],[-.03,.27,.05],[.05,.4,.03]]),10,.011,4,false);
+  var hm=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:0x2a1710,roughness:.55,envMapIntensity:.3}),520),o=new THREE.Object3D();
+  for(var i=0;i<520;i++){var y=-3.7+rnd()*2.6,t=rnd()*rnd()*.75*(y<-1.7?1:.5),p=skinAt(y,t);
+    var n=V(-1,-.25,-Math.sin(t)).add(V((rnd()-.5)*.8,(rnd()-.8)*.8,(rnd()-.5)*.8)).normalize();
+    o.position.copy(p);o.quaternion.setFromUnitVectors(V(0,1,0),n);o.scale.set(1,.45+rnd()*.6,1);o.updateMatrix();hm.setMatrixAt(i,o.matrix)}
+  hm.userData.k='hair';sag.add(hm);pickable.push(hm);
+})();
+[['skin',4.6,1.6,-1.6],['thigh',-2,-7,-1.4],['femur',.5,-6,-.9],['quad',-.6,-5.6,-.8]].forEach(function(a){anchor('sag',a[0],a[1],a[2],a[3])});
+
+var N={sym:mat('#f0bc28',{r:.35,cc:.7,b:.01,env:.4}),par:mat('#2f7fe0',{r:.3,cc:.8,b:.01}),pud:mat('#38c17a',{r:.3,cc:.8,b:.01}),
+  ao:mat('#b5232f',{r:.3,cc:.8}),cava:mat('#3f57a8',{r:.32,cc:.7})};
+var glows={},pulses=[];
+function glowMat(m){return glows[m.uuid]||(glows[m.uuid]=new THREE.MeshBasicMaterial({color:m.color.clone(),transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false}))}
+function wire(g,pts,r,m,key){
+  var c=curve(pts),n=Math.max(20,pts.length*9);
+  if(m===N.ao||m===N.cava){tube(g,c,r,m,key,{n:n,seg:9});return}
+  var len=c.getLength(),fine=Math.round(len*22)+12;
+  /* beaded strand with a soft halo */
+  tube(g,c,function(v){return r*(1+.16*Math.pow(Math.abs(Math.sin(v*len*7)),6))},m,key,{n:fine,seg:9});
+  tube(g,c,r*2.4+.03,glowMat(m),null,{n:n,seg:9});
+  /* hair-fine twigs branching off */
+  var twigs=Math.floor(len*1.5);
+  for(var i=0;i<twigs;i++){var u=(i+.5+(rnd()-.5)*.6)/twigs,p=c.getPointAt(u),t=c.getTangentAt(u);
+    var side=V(rnd()-.5,rnd()-.5,(rnd()-.5)*.6).cross(t).normalize(),l=.22+rnd()*.38;
+    var mid=p.clone().addScaledVector(side,l*.55).addScaledVector(t,l*.35),tip=p.clone().addScaledVector(side,l*.8).addScaledVector(t,l*.95);
+    (function(base){tube(g,new THREE.CatmullRomCurve3([p,mid,tip]),function(v){return base*(1-v*.85)},m,key,{n:8,seg:5})})(Math.max(.012,r*.32))}
+  pulses.push({g:g,m:m,c:c,len:len,r:r,phase:rnd()});
+}
+function node(g,p,r,m,key){blob(g,p,[r*.85,r*1.3,r*.85],m,key)}
+/* a plexus: several crossing strands inside an ellipse */
+function plexus(g,c,sx,sy,n,m,key){
+  var pts=[],i;for(i=0;i<n;i++){var a=i*2.39996,r=Math.sqrt((i+.5)/n);pts.push([c[0]+sx*r*Math.cos(a),c[1]+sy*r*Math.sin(a),c[2]+(rnd()-.5)*.18])}
+  pts.forEach(function(p,i){pts.map(function(q,j){return [Math.hypot(p[0]-q[0],p[1]-q[1]),j]}).sort(function(a,b){return a[0]-b[0]}).slice(1,4).forEach(function(h){
+    if(h[1]>i){var q=pts[h[1]];wire(g,[p,[(p[0]+q[0])/2+(rnd()-.5)*.15,(p[1]+q[1])/2+(rnd()-.5)*.15,(p[2]+q[2])/2],q],.04,m,key)}});if(i%2===0)blob(g,p,[.085,.085,.085],m,key)});
+}
+var nerv=new THREE.Group();scene.add(nerv);
+(function(){
+  seed=131;
+  /* great vessels in front of the spine */
+  wire(nerv,[[.4,10.2,-1.7],[.35,7.5,-1.6],[.3,4.9,-1.6]],.42,N.ao,'aorta');
+  wire(nerv,[[-.55,10.2,-1.9],[-.55,7.5,-1.85],[-.45,4.5,-1.9]],.45,N.cava,'ivc');
+  [-1,1].forEach(function(s){
+    function X(a){return a.map(function(p){return [s*p[0],p[1],p[2]]})}
+    wire(nerv,X([[.3,4.9,-1.6],[1.5,3.7,-1.65],[3,2.4,-1.8],[4.6,.6,-1]]),.27,N.ao,'iliac');
+    wire(nerv,X([[.45,4.5,-1.9],[1.8,3.4,-2],[3.3,2.1,-2.1],[4.9,.4,-1.4]]),.29,N.cava,'iliac');
+    wire(nerv,X([[1.9,3.3,-1.7],[2.4,2,-2],[2.2,.8,-1.7]]),.15,N.ao,'iliac');
+    /* ovarian artery with the ovarian plexus beside it */
+    wire(nerv,X([[.4,8,-1.3],[1.6,6.4,-1.2],[3.6,4.2,-1],[4.7,2.8,-.65],[3.9,1.8,-.3],[3.2,1.55,0]]),.085,N.ao,'ova');
+    wire(nerv,X([[.5,7.7,-1.1],[1.55,6.2,-.95],[3.45,4.1,-.75],[4.5,2.75,-.4],[3.75,1.75,-.05],[3.05,1.6,.25]]),.05,N.sym,'ovplex');
+    /* lumbar sympathetic chain and its roots from T10-L1 */
+    var chain=[[1.55,10,-2.2],[1.5,8.6,-2],[1.45,7.1,-1.95],[1.4,5.6,-1.9],[1.1,4.2,-2.1],[.9,2.4,-2.6],[.7,1,-2.6]];
+    wire(nerv,X(chain),.085,N.sym,'chain');
+    X(chain).slice(0,5).forEach(function(p){node(nerv,p,.17,N.sym,'chain')});
+    [9.9,9.1,8.3,7.5].forEach(function(y){wire(nerv,X([[.35,y+.55,-3.1],[1.1,y+.2,-2.6],[1.5,y-.25,-2.1]]),.055,N.sym,'thor')});
+    [8.6,7.1,5.6].forEach(function(y){wire(nerv,X([[1.45,y,-1.95],[.9,y-.4,-1.25],[.3,y-.9,-1.05]]),.05,N.sym,'aplex')});
+    /* right and left hypogastric nerves */
+    wire(nerv,X([[.35,3.6,-1.15],[.85,2.4,-1.35],[1.25,1.2,-1.3],[1.4,.15,-.95]]),.1,N.sym,'hypo');
+    wire(nerv,X([[.15,3.7,-1.1],[.6,2.3,-1.5],[1,1,-1.45],[1.35,0,-1]]),.05,N.sym,'hypo');
+    /* sacral roots S2-S4 and pelvic splanchnic nerves */
+    [[1.7,.75],[.8,.6],[0,.48]].forEach(function(r,i){
+      wire(nerv,X([[.4,r[0]+.8,-3],[r[1]+.35,r[0]+.1,-2.55],[r[1]+1,r[0]-.45,-2.1]]),.14-i*.015,N.par,'sacral');
+      wire(nerv,X([[r[1]+.6,r[0]-.2,-2.35],[1.55,r[0]*.35-.1,-1.6],[1.5,.05,-.95]]),.05,N.par,'splan');
+    });
+    plexus(nerv,[s*1.45,-.05,-.82],.62,.75,17,N.sym,'iplex');
+    plexus(nerv,[s*1.5,-.15,-.68],.4,.5,8,N.par,'iplex');
+    /* uterovaginal plexus: branches to uterus, cervix and upper vagina */
+    wire(nerv,X([[1.35,.35,-.7],[1.15,1.1,.1],[1.05,1.8,.45],[.75,2.4,.7]]),.038,N.sym,'uvplex');
+    wire(nerv,X([[1.3,.05,-.6],[.95,.35,.25],[.55,.1,.6]]),.038,N.par,'uvplex');
+    wire(nerv,X([[1.3,-.3,-.6],[1.05,-.75,.2],[.55,-.9,.65]]),.038,N.par,'uvplex');
+    wire(nerv,X([[1.35,-.55,-.65],[1,-1.5,.1],[.6,-2,.6]]),.038,N.par,'uvplex');
+    wire(nerv,X([[1.5,.4,-.7],[1.9,1.4,-.5],[2.4,2.5,-.2],[2.9,2.85,.15]]),.032,N.sym,'uvplex');
+    /* pudendal nerve: out of the pelvis, round the ischial spine, forward to the perineum */
+    wire(nerv,X([[1.4,.4,-2.3],[2.6,-.6,-2.1],[3.7,-1.9,-1.6],[3.5,-3.3,-.7],[2.5,-4.3,0],[1.3,-4.6,.5]]),.11,N.pud,'pud');
+    wire(nerv,X([[1.3,-4.6,.5],[.75,-4.45,1],[.45,-3.8,1.5],[.18,-3.35,1.7]]),.055,N.pud,'dnc');
+    wire(nerv,X([[2.5,-4.3,0],[1.4,-4.9,-.5],[.45,-4.7,-.8]]),.055,N.pud,'irn');
+    wire(nerv,X([[1.3,-4.6,.5],[.95,-4.1,.5],[.45,-3.8,.6]]),.045,N.pud,'pern');
+  });
+  plexus(nerv,[0,6.6,-1.05],.62,1.7,22,N.sym,'aplex');
+  plexus(nerv,[0,4.15,-1.1],.55,.85,14,N.sym,'shp');
+  [['thor',-1,9.9,-2.5],['chain',1.5,8.6,-1.9],['aplex',-.3,6.4,-1],['aorta',.4,9.4,-1.3],['ivc',-.7,8.8,-1.5],['shp',.2,4.2,-1],['hypo',-1,1.9,-1.3],['sacral',2,.3,-2.1],['splan',-1.5,.45,-1.6],['iplex',1.7,-.05,-.7],['uvplex',-.55,-.9,.65],['ovplex',-3.5,4.1,-.7],['pud',3.7,-1.9,-1.5],['dnc',.3,-3.45,1.7],['irn',-.9,-4.8,-.6],['ovary',-3,1.45,.5],['fundus',0,3.26,0],['vag',.6,-2.8,.02]].forEach(function(a){anchor('nerve',a[0],a[1],a[2],a[3])});
+})();
+
+/* the same supply drawn on the side view */
+var sagN=new THREE.Group();sag.add(sagN);
+(function(){
+  seed=137;var z=.95;
+  function W(pts,r,m,key){wire(sagN,pts.map(function(p){return [p[0],p[1],z]}),r,m,key)}
+  W([[4.6,4.2],[3.5,3.3],[2.4,2.1],[1.65,.9],[1.3,.3]],.07,N.sym,'hypo');
+  node(sagN,[4.6,4.2,z],.2,N.sym,'thor');
+  plexus(sagN,[1.15,.15,z],.38,.42,11,N.sym,'iplex');
+  [[2.95,.75],[2.6,.28],[2.3,-.08]].forEach(function(p){node(sagN,[p[0],p[1],z],.13,N.par,'sacral');W([p,[(p[0]+1.2)/2,(p[1]+.1)/2+.1],[1.25,.08]],.042,N.par,'splan')});
+  W([[1.1,.2],[.3,.85],[-.6,1.25],[-1.5,1.2]],.035,N.sym,'uvplex');
+  W([[1.05,.15],[.25,.3],[-.15,-.2]],.035,N.sym,'uvplex');
+  W([[1.05,.1],[-.2,.35],[-1.2,-.2],[-1.75,-.75]],.032,N.par,'vesn');
+  W([[1.05,0],[.45,-.55],[.25,-1]],.035,N.par,'uvplex');
+  W([[1.1,-.05],[.3,-.9],[-.35,-1.8],[-.85,-2.5]],.035,N.par,'uvplex');
+  W([[1.3,.1],[1.55,-.55],[1.2,-1.1]],.032,N.par,'splan');
+  /* pudendal */
+  W([[2.6,.25],[2.3,-.7],[2.05,-1.9],[1.35,-2.85],[.45,-3.3],[-.6,-3.45],[-1.5,-3.6]],.08,N.pud,'pud');
+  W([[-1.5,-3.6],[-2,-3.35],[-2.35,-3.45]],.05,N.pud,'dnc');
+  W([[1.7,-2.4],[1.5,-3.2],[1.45,-3.85],[1.2,-4.05]],.045,N.pud,'irn');
+  W([[-.3,-3.4],[-.55,-3.85],[-1.1,-4.15]],.045,N.pud,'pern');
+  W([[.45,-3.3],[-.55,-2.95],[-1.15,-2.85]],.038,N.pud,'pern');
+})();
+[['thor',4.6,4.2,1.1],['hypo',2.9,2.6,1],['iplex',1.15,.15,1.1],['sacral',2.95,.75,1.1],['splan',2,.45,1],['vesn',-1.2,-.2,1],['uvplex',-.6,1.25,1],['pud',2.05,-1.9,1],['dnc',-2.2,-3.35,1],['irn',1.45,-3.85,1],['pern',-1.1,-4.15,1]].forEach(function(a){anchor('sagN',a[0],a[1],a[2],a[3])});
+
+/* ---------- inside views: opened by tapping a part ---------- */
+function G(){var g=new THREE.Group();g.visible=false;scene.add(g);return g}
+var gCanal=G(),gWall=G(),gCells=G(),gVulva=G(),gDeep=G(),gStack=G();
+function A(view,list){list.forEach(function(a){anchor(view,a[0],a[1],a[2],a[3])})}
+function P(a){return a.map(function(p){return [p[0],p[1],p[2]||0]})}
+function cord(g,pts,r,m,key,o){return tube(g,curve(P(pts)),r,m,key,o||{n:40,seg:10})}
+
+/* cervix and vagina, close up, cut from the front */
+(function(){
+  seed=171;
+  var endoB=prof([[0,.34],[1,.55],[2,.36],[3,1.42],[4,2.95],[4.25,2.2],[4.5,.02]]),endoA=prof([[0,.2],[1,.36],[2,.17],[3,1.05],[4,2.55],[4.25,1.7],[4.4,0]]),
+      myoB=prof([[0,1.55],[1,1.42],[2,1.62],[3,2.7],[4,3.55],[4.5,3.5],[4.9,3],[5.25,2],[5.45,1],[5.52,.02]]);
+  organ(gCanal,null,{y0:0,y1:4.5,a:endoA,b:endoB,d:.55,cutM:M.endo,key:'endo',inK:'cav'});
+  organ(gCanal,null,{y0:0,y1:5.4,a:endoB,b:myoB,d:.55,cutM:M.myo,outM:M.peri,key:'myo',outK:'peri',inner:false});
+  var cb=prof([[-1.3,.42],[-1.12,1.02],[-.6,1.34],[0,1.55]]),ca=prof([[-1.3,.14],[-.7,.3],[0,.2]]);
+  organ(gCanal,null,{y0:-1.3,y1:0,a:ca,b:cb,d:.62,cutM:M.cerv||M.myo,key:'cervix',inK:'canal',fold:function(y){return .05*Math.sin(y*19)}});
+  var va=prof([[-7.2,.34],[-6.2,.78],[-4,1.12],[-2,1.62],[-.6,2],[.3,1.86],[.75,1.45]]);
+  function plus(d){return function(y){return va(y)+d*(y>.2?Math.max(.25,1-(y-.2)*1.3):1)}}
+  function rug(y){return y<-1.3&&y>-6.6?.16*Math.pow(Math.abs(Math.sin(y*4.6)),.7)-.08:0}
+  organ(gCanal,null,{y0:-7.2,y1:.75,a:va,b:plus(.2),d:.62,cutM:M.lining,key:'vag',inK:'rugae',outer:false,fold:rug});
+  organ(gCanal,null,{y0:-7.2,y1:.75,a:plus(.2),b:plus(.62),d:.62,cutM:M.vag,key:'vag',inner:false,outer:false});
+  organ(gCanal,null,{y0:-7.2,y1:.75,a:plus(.62),b:plus(.82),d:.62,cutM:Y.fat,key:'vag',inner:false});
+  [-1,1].forEach(function(s){
+    cord(gCanal,[[s*2.5,4.2,-.2],[s*3.8,4.75,-.2],[s*4.8,4.4,-.2]],.3,M.tube,'isth');
+    blob(gCanal,[s*.72,-7.35,0],[.38,.62,.55],Y.thigh,'majus');blob(gCanal,[s*.36,-7.3,.12],[.2,.45,.4],M.lining,'minus');
+  });
+  A('canal',[['fundus',0,5.35,0],['cav',0,3.6,-.2],['endo',1.75,3.5,0],['myo',-2.9,3.4,0],['ios',0,2.05,0],['canal',0,1,0],['cervix',-.9,-.4,0],['eos',0,-1.3,0],['fornix',1.75,.1,0],['rugae',-.4,-3.6,-.7],['vag',1.55,-3.4,0],['majus',.95,-7.4,.3],['isth',4,4.7,0]]);
+})();
+
+/* slow flow of mucus and of period blood */
+var FL={mode:'',t:0,paused:false,step:-1,group:G()};gCanal.add(FL.group);FL.group.visible=true;
+var mucusM=new THREE.MeshPhysicalMaterial({color:0xfff4e4,roughness:.12,clearcoat:1,transparent:true,opacity:.92,envMapIntensity:.9}),
+    bloodM=new THREE.MeshPhysicalMaterial({color:0x7a0208,roughness:.1,clearcoat:1,envMapIntensity:.8});
+var STEPS={
+  dis:[[0,'1. Glands in the cervix make mucus'],[.2,'2. It passes through the external os'],[.34,'3. It moves slowly down the folds of the vagina'],[.82,'4. It leaves through the vaginal opening']],
+  per:[[0,'1. The uterine lining breaks down and bleeds'],[.22,'2. Blood gathers and passes the internal os'],[.4,'3. It goes through the cervical canal and external os'],[.6,'4. It flows down the vagina and out of the opening']]
+};
+function kind(d){return d>=12&&d<=15?['Around ovulation: clear, slippery and stretchy, like raw egg white.',.55,.75]:d<=5?['During a period, mucus is hidden by the blood.',.8,.8]:d<12?['After the period: a little, turning cloudy and creamy.',.85,.85]:['After ovulation: thicker, white and sticky.',.96,1.2]}
+function stream(pts,r,from,to,m,key){
+  var c=curve(pts),n=150,seg=12,len=c.getLength();
+  var mesh=tube(FL.group,c,function(v){return r*(.8+.28*Math.sin(v*len*2.3)+.12*Math.sin(v*len*6.1))*Math.min(1,v*9+.35)},m,key,{n:n,seg:seg});
+  var head=blob(FL.group,[0,0,0],[r*1.7,r*2.2,r*1.5],m,key),beads=[];
+  for(var i=0;i<Math.round(len/1.3);i++)beads.push({b:blob(FL.group,[0,0,0],[r*1.25,r*1.9,r*1.15],m,key),o:i/Math.round(len/1.3)});
+  return {c:c,mesh:mesh,n:n,seg:seg,from:from,to:to,head:head,beads:beads};
+}
+var streams=[],motes=[];
+function startFlow(mode){
+  FL.group.children.slice().forEach(function(o){FL.group.remove(o);var i=pickable.indexOf(o);if(i>-1)pickable.splice(i,1);o.geometry.dispose()});
+  streams=[];motes=[];FL.mode=mode;FL.t=0;FL.step=-1;seed=191;
+  if(!mode){dirty=true;return}
+  var per=mode==='per',m=per?bloodM:mucusM,key=per?'blood':'mucus',k=kind(curDay);
+  if(!per){mucusM.opacity=k[1]}
+  var low=[[0,-1.25,0],[.05,-1.9,-.45],[.18,-3,-.56],[-.14,-4.3,-.56],[.1,-5.6,-.4],[0,-6.9,-.05],[0,-7.9,.25],[0,-8.7,.35]];
+  if(per){
+    [-1,1].forEach(function(s){streams.push(stream([[s*2,3.75,-.3],[s*1.1,3.2,-.2],[s*.3,2.4,-.05],[0,2,0]],.11,0,.25,m,key))});
+    streams.push(stream([[0,3.9,-.25],[0,3,-.1],[0,2,0],[0,1,0],[0,0,0]].concat(low),.17,.12,.95,m,key));
+  }else{
+    streams.push(stream([[0,1.5,0],[0,.5,0],[0,-.4,0]].concat(low),.13*k[2],.05,.95,m,key));
+  }
+  var nm=per?48:30,geo=new THREE.SphereGeometry(1,10,8);
+  for(var i=0;i<nm;i++){
+    var s=rnd()<.5?-1:1,a,b;
+    if(per){var y=2.6+rnd()*1.6,x=s*(y>3?.6+(y-2.6)*1.1:.35+rnd()*.3);a=V(x,y,-.3*rnd());b=V(x*.2,y-.7,-.05)}
+    else if(i<20){var yy=.1+rnd()*1.7;a=V(s*.42,yy,-.05);b=V(0,yy-.45,0)}
+    else{var y2=-2-rnd()*4;a=V(s*(.7+rnd()*.5)*(y2>-4?1:.7),y2,-.55);b=V(rnd()*.3-.15,y2-1,-.5)}
+    var o=new THREE.Mesh(geo,m);o.userData.k=key;FL.group.add(o);motes.push({o:o,a:a,b:b,p:rnd(),r:per?.04+rnd()*.07:.035+rnd()*.04});
+  }
+  stepFlow(0);paint();
+}
+var tv=V(0,0,0);
+function stepFlow(dt){
+  if(!FL.mode)return;
+  if(!FL.paused)FL.t+=dt;
+  var T=26,u=(FL.t%T)/T,f=Math.min(1,u/.82),grow=still?1:f;
+  streams.forEach(function(s){
+    var g=Math.max(0,Math.min(1,(grow-s.from)/(s.to-s.from))),rows=Math.floor(g*s.n);
+    s.mesh.geometry.setDrawRange(0,rows*s.seg*6);
+    s.head.visible=g>0;s.c.getPointAt(Math.min(1,rows/s.n),s.head.position);
+    s.beads.forEach(function(b){var at=(b.o+FL.t*.022)%1;b.b.visible=at<g-.03;s.c.getPointAt(at,b.b.position)});
+  });
+  motes.forEach(function(m){var at=(m.p+FL.t*.085)%1;m.o.position.copy(m.a).lerp(m.b,at);var r=m.r*Math.sin(at*PI);m.o.scale.set(r,r*1.4,r)});
+  var st=STEPS[FL.mode],i=0;st.forEach(function(s,n){if(grow>=s[0])i=n});
+  if(still)return;
+  if(i!==FL.step){FL.step=i;if(!sel)flowText()}
+}
+function flowText(){
+  var b=document.createElement('b'),s=document.createElement('span');
+  b.textContent=still?(FL.mode==='per'?'Path of period flow':'Path of discharge'):STEPS[FL.mode][Math.max(0,FL.step)][1];
+  s.textContent=FL.mode==='per'?'Shown in slow motion. A period usually lasts 3 to 7 days.':kind(curDay)[0]+' Slow motion.';
+  $('info').replaceChildren(b,s);
+}
+
+/* wall of the vagina: three layers, stepped so each can be seen */
+(function(){
+  seed=197;
+  function sq(t){return Math.pow(Math.pow(Math.abs(Math.cos(t)),3.2)+Math.pow(Math.abs(Math.sin(t)),3.2),-1/3.2)}
+  function at(r,t,y){return V(r*sq(t)*Math.cos(t),y,r*sq(t)*.86*Math.sin(t))}
+  function lumen(t,y){return 1.3+.2*Math.sin(t*9+Math.sin(y*2))+.07*Math.sin(y*9+t*3)}
+  var muco=mat('#c4485c',{r:.28,cc:.85,b:.09}),musc=fibreMat(stripes('#b12f56','rgba(96,8,40,.6)','rgba(255,170,190,.55)'),3,1),adv=mat('#e0a867',{r:.45,cc:.5,b:.12});
+  function side(g,r,y0,y1,m,key){put(gWall,surf(function(u,v){var y=y0+(y1-y0)*v,t=u*2*PI;return at(typeof r==='function'?r(t,y):r,t,y)},120,40,3,1),m,key)}
+  function cap(r0,r1,y,m,key){put(gWall,surf(function(u,v){var t=u*2*PI,a=typeof r0==='function'?r0(t,y):r0,b=typeof r1==='function'?r1(t,y):r1;return at(a+(b-a)*v,t,y)},120,3,6,1),m,key)}
+  function mid(t,y){return lumen(t,y)*.35+1.3}
+  /* mucosa, always the inner layer */
+  side(null,lumen,-3.4,3.4,muco,'w1');
+  var pinkM=mat('#d77f88',{r:.4,cc:.6,b:.14});side(null,mid,1.25,3.4,pinkM,'w1');cap(lumen,mid,3.4,muco,'w1');cap(lumen,mid,-3.4,muco,'w1');cap(mid,1.98,1.25,pinkM,'w1');
+  /* muscle, shown bare in the middle step */
+  side(null,2.22,-1.05,1.25,musc,'w2');cap(mid,2.22,1.25,musc,'w2');side(null,mid,-1.05,1.25,musc,'w2');
+  /* adventitia on the lowest step */
+  side(null,2.48,-3.4,-1.05,adv,'w3');cap(mid,2.48,-1.05,adv,'w3');cap(mid,2.48,-3.4,adv,'w3');side(null,mid,-3.4,-1.05,adv,'w3');
+  for(var i=0;i<170;i++){var t=rnd()*2*PI,y=-3.3+rnd()*2.15,r=.08+rnd()*.12;var p=at(2.46,t,y);blob(gWall,[p.x,p.y,p.z],[r,r,r],Y.fat,'w3')}
+  var red=mat('#b51f2c',{r:.3,cc:.8}),blue=mat('#3f57b0',{r:.3,cc:.8});
+  for(i=0;i<22;i++){var t0=i/22*2*PI+rnd()*.2,pts=[];for(var j=0;j<5;j++){var q=at(2.6,t0+(rnd()-.5)*.25,-3.3+j*.55);pts.push([q.x,q.y,q.z])}
+    cord(gWall,pts,.055,i%2?red:blue,'w3',{n:30,seg:8})}
+  A('wall',[['w1',0,3.4,1.3],['rugae',0,2,-1],['w2',1.9,.1,1.4],['w3',-1.9,-2.2,1.7]]);
+})();
+
+/* lining cells of the cervix and vagina */
+var cellCv=cnv(512,640),cellTex=texOf(cellCv,1,1,true),stage_=0;
+var STAGES=[['Normal','Cells are small and dividing at the bottom, then flatten and widen as they move up. The top flakes are shed.',0],
+ ['Mild','Abnormal cells with large dark nuclei in the lower third (CIN 1). It often clears on its own.',.36],
+ ['Moderate','Abnormal cells reach about two thirds of the lining (CIN 2).',.66],
+ ['Severe','Abnormal cells fill almost the whole lining (CIN 3). Not yet cancer; it is treated.',.97],
+ ['Invasive','Abnormal cells have broken through the basement membrane into the tissue below. This is cancer.',1.2]];
+function drawCells(n){
+  stage_=n;var g=cellCv.getContext('2d'),reach=STAGES[n][2],i;seed=211;
+  function oval(x,y,a,b,f,s){g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,(rnd()-.5)*.5,0,7);g.fill();if(s){g.strokeStyle=s;g.lineWidth=2;g.stroke()}}
+  g.fillStyle='#f1c3d6';g.fillRect(0,0,512,640);
+  for(i=0;i<260;i++){g.strokeStyle='rgba(176,84,140,.35)';g.lineWidth=2;var x=rnd()*512,y=488+rnd()*152;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+20,y+rnd()*12-6,x+44,y);g.stroke();if(i%3===0)oval(x,y+6,7,3,'#8d3f78')}
+  var y=466;
+  for(var row=0;row<13&&y>6;row++){
+    var h=row<2?40:Math.max(12,38-(row-2)*3),w=20+row*5.4,up=(466-y)/460;
+    for(var x=(row%2)*w/2;x<540;x+=w){
+      var bad=up<reach-(rnd()*.09),cx=x+(rnd()-.5)*5,cy=y+(rnd()-.5)*4;
+      if(bad)oval(cx,cy,13+rnd()*6,13+rnd()*6,'#d9b3e0','#7a3f8c'),oval(cx,cy,8+rnd()*6,8+rnd()*5,'#4c2470');
+      else oval(cx,cy,w*.56,h*.5,row<2?'#e58fc0':'#f7d5e6','#b0578e'),oval(cx,cy,row<2?7:Math.max(4,w*.11),row<2?11:Math.max(2.500,h*.2),'#8d3f78');
+    }
+    y-=h*.9;
+  }
+  g.strokeStyle='#6d2a63';g.lineWidth=9;g.beginPath();g.moveTo(0,486);
+  for(var x2=0;x2<=512;x2+=8){if(n===4&&x2>150&&x2<370){g.moveTo(x2,486+Math.sin(x2/30)*5);continue}g.lineTo(x2,486+Math.sin(x2/30)*5)}g.stroke();
+  if(n===4)for(i=0;i<95;i++){var ax=260+(rnd()-.5)*220*(1-i/190),ay=470+rnd()*140;oval(ax,ay,14,13,'#d9b3e0','#7a3f8c');oval(ax,ay,9,8,'#4c2470')}
+  cellTex.needsUpdate=true;dirty=true;
+}
+(function(){
+  var face=new THREE.MeshStandardMaterial({map:cellTex,roughness:.6,envMapIntensity:.2,emissive:0x555555,emissiveMap:cellTex}),edge=Y.fascia;
+  put(gCells,new THREE.BoxGeometry(5.6,7,1.3),[edge,edge,edge,edge,face,edge],'epi');
+  drawCells(0);
+  A('cells',[['top',-1.6,3.2,.7],['mid',1.5,1.1,.7],['basal',-1.4,-1.35,.7],['bm',1.6,-1.82,.7],['ct',-1,-2.8,.7]]);
+})();
+
+/* external genitalia, seen from below */
+(function(){
+  seed=223;
+  function bump(x,y,cx,cy,rx,ry){var d=Math.pow((x-cx)/rx,2)+Math.pow((y-cy)/ry,2);return d<1?Math.pow(1-d,1.4):Math.max(0,0)}
+  function H(x,y){
+    var ax=Math.abs(x),h=0;
+    h+=2.1*Math.exp(-Math.pow((ax-4.7)/1.8,2))*THREE.MathUtils.smoothstep(y,-5,0);       /* thighs */
+    h+=2*bump(ax,y,2.6,-5,2.9,2.6);                                                /* buttocks */
+    h+=1*bump(x,y,0,3.1,3.2,2.2);                                                  /* mons */
+    h+=1.15*bump(ax,y,1.25,.2,1.05,3.5);                                           /* labia majora */
+    h-=.75*bump(x,y,0,0,.9,2.9);                                                   /* cleft */
+    h-=1.1*Math.exp(-x*x/.09)*(1-THREE.MathUtils.smoothstep(y,-4.4,-3.2));                 /* gluteal cleft */
+    return h;
+  }
+  var c0=new THREE.Color('#dfa48e').convertSRGBToLinear(),c1=new THREE.Color('#b97a68').convertSRGBToLinear(),c2=new THREE.Color('#cf6670').convertSRGBToLinear();
+  var geo=surf(function(u,v){var a=2*u-1,b=2*v-1,x=6.1*a*Math.sqrt(1-b*b/2),y=-.6+6.3*b*Math.sqrt(1-a*a/2),r=Math.hypot(x/6.1,(y+.6)/6.3)/.8,k=THREE.MathUtils.smoothstep(r,.7,1.25);return V(x,y,H(x,y)*(1-k)-1.6*k*k)},150,170,4,4);
+  var at=geo.attributes.position,col=[],c=new THREE.Color();
+  for(var i=0;i<at.count;i++){var x=at.getX(i),y=at.getY(i);c.copy(c0).lerp(c1,Math.min(1,1.3*bump(x,y,0,-.1,1.9,3.7)+bump(x,y,0,-4.6,.8,.9))).lerp(c2,Math.min(1,2.2*bump(x,y,0,-.3,.85,2.5)));col.push(c.r,c.g,c.b)}
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  var sm=mat('#ffffff',{r:.52,cc:.25,env:.3,b:.03});sm.vertexColors=true;
+  var base=put(gVulva,geo,sm,'majus');
+  base.userData.fixed=true;
+  base.userData.kAt=function(p){var x=Math.abs(p.x),y=p.y;return y>2.3?'mons':y<-4.2&&x<.8?'anus':y<-2.9&&x<1.2?'perineum':x>3.2?'thigh':y<-3.6?'glute':x<.8&&y<2&&y>-2.5?'vest':'majus'};
+  function Z(x,y){return H(x,y)}
+  function ridge(pts,r,m,key,lift){cord(gVulva,pts.map(function(p){return [p[0],p[1],Z(p[0],p[1])+(lift||0)]}),r,m,key,{n:70,seg:14})}
+  var lip=mat('#c66a72',{r:.34,cc:.7}),pale=mat('#c98478',{r:.42,cc:.5}),dark=mat('#3c0c14',{r:.3,cc:.7}),pink=mat('#d8737c',{r:.25,cc:.9});
+  [-1,1].forEach(function(s){
+    cord(gVulva,[[0,1.45,.62],[s*.3,1,.45],[s*.6,.1,.3],[s*.55,-1.1,.24],[s*.3,-1.9,.1],[0,-2.25,-.05]],function(v){return .07+.13*Math.sin(v*PI)+.025*Math.sin(v*40)},lip,'minus',{n:80,seg:14});
+    blob(gVulva,[s*.3,-1.62,Z(s*.3,-1.62)+.2],[.07,.07,.05],dark,'barth');
+    blob(gVulva,[s*.14,.28,Z(s*.14,.28)+.16],[.05,.05,.04],dark,'para');
+  });
+  ridge([[-.7,1.75],[-.34,2.15],[0,2.3],[.34,2.15],[.7,1.75]],.13,pale,'hood',.12);
+  ridge([[0,2.9],[0,2.3],[0,1.8]],.22,pale,'hood',.05);
+  blob(gVulva,[0,1.6,Z(0,1.6)+.28],[.24,.3,.26],pink,'clit');
+  blob(gVulva,[0,.55,Z(0,.55)+.14],[.2,.22,.14],pink,'urethra');blob(gVulva,[0,.55,Z(0,.55)+.27],[.05,.1,.03],dark,'urethra');
+  blob(gVulva,[0,-.62,Z(0,-.62)+.04],[.36,.6,.14],dark,'vopen');
+  var ring=put(gVulva,new THREE.TorusGeometry(.5,.11,14,60),pink,'hymen');ring.scale.set(.82,1.28,1);ring.position.set(0,-.62,Z(0,-.62)+.12);
+  for(var k=0;k<9;k++){var a=k*.7;blob(gVulva,[.4*Math.cos(a),-.62+.64*Math.sin(a),Z(0,-.62)+.2],[.09,.1,.07],pink,'hymen')}
+  ridge([[-.3,-2.3],[0,-2.5],[.3,-2.3]],.07,lip,'frenulum',.1);
+  ridge([[0,-2.8],[0,-3.4],[0,-4]],.05,pale,'perineum',.04);
+  var an=put(gVulva,new THREE.TorusGeometry(.26,.13,12,40),mat('#a9695c',{r:.55,b:.12}),'anus');an.position.set(0,-4.65,Z(0,-4.65)+.14);
+  blob(gVulva,[0,-4.65,an.position.z-.02],[.16,.16,.05],dark,'anus');
+  for(k=0;k<12;k++){a=k*PI/6;cord(gVulva,[[.14*Math.cos(a),-4.65+.14*Math.sin(a),an.position.z+.1],[.52*Math.cos(a),-4.65+.52*Math.sin(a),an.position.z-.05]],.03,pale,'anus',{n:8,seg:6})}
+  var hg=new THREE.TubeGeometry(curve([[0,0,0],[.05,.16,.02],[-.04,.3,.06],[.05,.44,.03]]),10,.012,4,false),
+      hm=new THREE.InstancedMesh(hg,new THREE.MeshStandardMaterial({color:0x2a1710,roughness:.55,envMapIntensity:.3}),2400),o=new THREE.Object3D(),n=0;
+  while(n<2400){var x=(rnd()-.5)*6,y=-2.6+rnd()*7,ax=Math.abs(x);
+    var mons=bump(x,y,0,3.1,2.9,2),maj=ax>1.05&&ax<2.1&&y<2.4&&rnd()<.5*(y+2.6)/5;if(!(mons>.05&&rnd()<mons*2.2&&!(ax<.5&&y<3))&&!maj)continue;
+    o.position.set(x,y,Z(x,y)-.02);o.quaternion.setFromUnitVectors(V(0,1,0),V((x*.3)+(rnd()-.5),(rnd()-.6),.9).normalize());o.scale.set(1,.45+rnd()*.7,1);o.updateMatrix();hm.setMatrixAt(n++,o.matrix)}
+  hm.userData.k='hair';gVulva.add(hm);pickable.push(hm);
+  A('vulva',[['mons',0,3.9,1],['hood',-.3,2.2,1],['clit',0,1.6,1],['para',.14,.3,.5],['urethra',0,.55,.5],['vest',-.4,.05,.3],['minus',.62,.1,.5],['vopen',0,-.62,.3],['hymen',.4,-.9,.5],['majus',-1.35,-.3,1.2],['barth',.3,-1.62,.4],['fossa',0,-1.75,.1],['frenulum',0,-2.45,.3],['comm',0,-2.85,.3],['raphe',0,-3.6,0],['anus',0,-4.65,.5],['hair',1.9,3.6,1.3]]);
+})();
+
+/* under the skin: clitoris, bulbs and pelvic floor */
+(function(){
+  seed=227;
+  var erect=mat('#b4607c',{r:.3,cc:.85,vas:true}),bulbM=mat('#8f5390',{r:.3,cc:.85,vas:true,b:.09}),bone=S.bone,mus=fibreMat(stripes('#b0424a','rgba(90,10,22,.55)','rgba(250,180,170,.5)'),3,1),
+      red=mat('#b51f2c',{r:.3,cc:.8}),blue=mat('#3f57b0',{r:.3,cc:.8}),dark=mat('#4a0f1a',{r:.3,cc:.8});
+  put(gDeep,surf(function(u,v){var t=u*2*PI,r=v;return V(r*5.2*Math.cos(t),-.4+r*5.4*Math.sin(t),-1.7+.5*r*r*r)},90,24,4,4),mat('#7c2c36',{r:.45,cc:.5,vas:true}),null);
+  var rim=curve(Array.from({length:12},function(_,i){var a=i/12*2*PI;return [5.35*Math.cos(a),-.4+5.55*Math.sin(a),-.9]}));rim.closed=true;
+  tube(gDeep,rim,.75,Y.thigh,'skin',{n:120,seg:18});
+  [-1,1].forEach(function(s){
+    function X(a){return a.map(function(p){return [s*p[0],p[1],p[2]]})}
+    cord(gDeep,X([[.2,4.1,-.2],[1.4,3,-.6],[2.9,1,-.9],[4,-1.4,-1.1],[3.8,-2.6,-1.1]]),.36,bone,'ramus',{n:50,seg:14});
+    cord(gDeep,X([[.14,3.05,.55],[.55,2.3,.25],[1.5,1.1,-.15],[2.7,-.5,-.55],[3.45,-1.8,-.75]]),function(v){return .34*(1-.55*v*v)},erect,'crura',{n:60,seg:16});
+    var bulb=curve(X([[.3,1.7,.15],[1.05,.8,.1],[1.35,-.4,0],[1.2,-1.5,-.2]]));
+    tube(gDeep,bulb,function(v){return (.14+.5*Math.pow(Math.sin(v*PI*.88+.12),.8))*(1+.05*Math.sin(v*31))},bulbM,'bulb',{n:60,seg:22});
+    blob(gDeep,[s*1.2,-1.55,-.2],[.2,.22,.2],bulbM,'bulb');
+    blob(gDeep,[s*1.12,-2.05,0],[.26,.3,.22],S.gland,'barth',.1);cord(gDeep,X([[1.12,-2.05,.1],[.75,-1.75,.3],[.5,-1.5,.4]]),.06,S.gland,'barth');
+    for(var i=0;i<7;i++){var f=i/6;cord(gDeep,X([[.4,-3.2-f*.2,-.5],[1.3+f*1.4,-2.7+f*1.7,-1],[2+f*2,-1.4+f*2.4,-1.1]]),.24,mus,'floor',{n:30,seg:10})}
+    cord(gDeep,X([[.1,-3.2,-.2],[1.6,-3,-.5],[3.4,-2.6,-.9]]),.2,mus,'perineum');
+    [[red,-.9],[blue,-1]].forEach(function(c,j){
+      var pts=X([[4.6,-2.6+j*.3,c[1]],[3,-2+j*.3,-.8],[2.2,-.4+j*.25,-.7],[1.7,1.2+j*.2,-.5],[.5,2.6+j*.1,0]]);cord(gDeep,pts,.085,c[0],'art',{n:50,seg:8});
+      for(var k=1;k<5;k++)cord(gDeep,[pts[Math.min(k,3)],[pts[k][0]*.75+s*(rnd()-.5),pts[k][1]+rnd()-.3,-.8],[pts[k][0]*.55+s*(rnd()-.5),pts[k][1]+(rnd()-.5)*1.5,-1.1]],.035,c[0],'art',{n:14,seg:6})});
+    cord(gDeep,X([[.12,3.2,.5],[.3,2.6,.75],[0,2.2,.8]]),.07,erect,'clit');
+  });
+  blob(gDeep,[0,4.05,-.25],[.42,.55,.4],S.cart,'pubis');
+  cord(gDeep,[[0,3.6,.3],[0,3.15,.75],[0,2.6,.8]],.3,erect,'clit',{n:30,seg:16});
+  blob(gDeep,[0,2.4,.85],[.33,.4,.32],M.cl2,'clit');
+  cord(gDeep,[[0,1.6,-.6],[0,.85,0],[0,.55,.35]],.3,Y.fascia,'urethra');blob(gDeep,[0,.55,.55],[.12,.16,.08],dark,'urethra');
+  [[.52,.82,.24,mus,'floor'],[.4,.66,.14,M.lining,'vopen']].forEach(function(r){var t=put(gDeep,new THREE.TorusGeometry(1,.3,16,70),r[3],r[4]);t.scale.set(r[0]*1.2,r[1]*1.2,r[2]*3);t.position.set(0,-.85,.1)});
+  blob(gDeep,[0,-.85,-.35],[.55,.92,.25],dark,'vopen');
+  blob(gDeep,[0,-3.15,-.1],[.5,.4,.35],Y.fascia,'perineum');
+  var an=put(gDeep,new THREE.TorusGeometry(.42,.2,14,40),mus,'sphinc');an.position.set(0,-4.2,-.3);blob(gDeep,[0,-4.2,-.4],[.25,.25,.1],dark,'anus');
+  A('deep',[['pubis',0,4.3,0],['clit',0,2.4,1],['crura',-1.9,.65,0],['ramus',2.9,1,-.6],['bulb',1.5,-.2,.4],['urethra',0,.55,.6],['vopen',0,-.9,0],['barth',-1.12,-2.05,.2],['art',3,-2,-.6],['floor',2.4,-1.9,-.8],['perineum',0,-3.15,.3],['sphinc',.45,-4.2,0]]);
+})();
+
+/* pelvic layers lifted apart */
+(function(){
+  seed=229;
+  var ys=[5.4,4,2.6,1.2,-.6,-2.6,-4.2,-5.6];
+  function sheet(y,th,m,key,sag_){
+    function f(u,v,d){var x=(u*2-1)*2.7,z=(v*2-1)*1.7,k=1-.12*Math.pow(Math.abs(v*2-1),4)*Math.pow(Math.abs(u*2-1),4);return V(x*k,y+d+sag_*(Math.pow(u*2-1,2)+Math.pow(v*2-1,2))*.5,z*k)}
+    [th/2,-th/2].forEach(function(d){put(gStack,surf(function(u,v){return f(u,v,d)},30,20,3,2),m,key)});
+    [[function(s){return [s,0]}],[function(s){return [s,1]}],[function(s){return [0,s]}],[function(s){return [1,s]}]].forEach(function(e){
+      put(gStack,surf(function(u,v){var p=e[0](u);return f(p[0],p[1],-th/2+th*v)},30,2,3,1),m,key)});
+  }
+  sheet(ys[0],.16,Y.skin,'skin',.22);
+  sheet(ys[1],.45,Y.fat,'fat',.18);for(var i=0;i<260;i++){var x=(rnd()-.5)*5,z=(rnd()-.5)*3.1;blob(gStack,[x,ys[1]+.22+.09*(x*x/7+z*z/3),z],[.15,.1,.15],Y.fat,'fat')}
+  sheet(ys[2],.3,fibreMat(stripes('#a9333c','rgba(96,12,24,.55)','rgba(247,170,160,.5)'),1,2),'abw',.2);
+  sheet(ys[3],.06,mat('#e8eef2',{op:.55,r:.15,cc:1,env:.9}),'perit',.25);
+  var ub=prof([[-.95,.45],[-.4,.5],[.2,.75],[.7,1.25],[.95,.8],[1.05,.02]]),ua=prof([[-.95,.1],[-.4,.14],[.2,.08],[.7,.75],[.85,0]]);
+  var ug=new THREE.Group();gStack.add(ug);ug.position.set(0,ys[4],0);
+  organ(ug,null,{y0:-.95,y1:1.05,a:ua,b:ub,d:.6,cutM:M.myo,outM:M.peri,inM:M.endo,key:'myo',inK:'endo'});
+  var vg=new THREE.Group();gStack.add(vg);vg.position.set(0,ys[5],0);
+  organ(vg,null,{y0:-.85,y1:.85,a:prof([[-.85,.4],[.85,.62]]),b:prof([[-.85,.75],[.85,1.02]]),d:.7,cutM:M.vag,outM:M.vag,inM:M.lining,key:'vag',inK:'rugae',fold:function(y){return .07*Math.sin(y*17)}});
+  [-1,1].forEach(function(s){for(var i=0;i<6;i++)cord(gStack,[[s*.35,ys[6]+.05,-1.5+i*.6],[s*1.4,ys[6]-.12,-1.2+i*.48],[s*2.6,ys[6]+.3,-.9+i*.36]],.22,fibreMat(stripes('#b0424a','rgba(90,10,22,.55)','rgba(250,180,170,.5)'),2,1),'floor')});
+  sheet(ys[7],.2,Y.thigh,'perineum',.18);
+  A('stack',[['skin',-2.4,ys[0]+.3,1],['fat',2.4,ys[1]+.3,1],['abw',-2.4,ys[2]+.3,1],['perit',2.4,ys[3]+.2,1],['myo',-1,ys[4]+.3,.2],['vag',1,ys[5],.2],['floor',-2.4,ys[6]+.2,.8],['perineum',2.4,ys[7]+.2,1]]);
+})();
+
+/* ---------- views, camera, labels ---------- */
+var VIEWS={
+ real:{name:'Section',g:organs,a:'lay',hx:6.6,hy:7.3,c:[0,-1.35,0],rx:.05,ry:0,hint:'Front section with the surrounding layers. The bladder is see-through.',lay:true},
+ cut:{name:'Front cut',g:organs,a:'org',hx:5,hy:4.4,c:[0,-.3,0],rx:.06,ry:0,hint:'Cut from the front. The ovary on the left is opened.',front:false},
+ whole:{name:'Whole',g:organs,a:'org',hx:5,hy:4.4,c:[0,-.3,0],rx:.14,ry:-.3,hint:'Outer surface, as it looks before cutting.',front:true},
+ body:{name:'In body',g:organs,a:'body',hx:9.4,hy:8.4,c:[0,.4,0],rx:.08,ry:0,hint:'Position inside the bony pelvis. Bladder and skin are see-through.',skel:true},
+ nerve:{name:'Nerves',g:organs,a:'nerve',hx:6.4,hy:8.6,c:[0,2.2,0],rx:.04,ry:0,hint:'Gold: sympathetic. Blue: parasympathetic. Green: pudendal. Moving dots trace each path.',skel:true,nerve:true},
+ side:{name:'Side',g:sag,a:'sag',hx:5.6,hy:7.6,c:[.4,-2,-1],rx:.05,ry:-.22,hint:'Cut top to bottom. The right leg is cut lengthwise to show fat, muscle and bone. Front is on the left.'},
+ ovum:{name:'Ovum',g:ovum,a:'ovum',hx:3.1,hy:3.1,c:[0,0,0],rx:0,ry:-.25,hint:'Oocyte at ovulation, cut in half (not to scale with the organs).'},
+ canal:{name:'Cervix and vagina',g:gCanal,a:'canal',hx:4.6,hy:8.4,c:[0,-2.3,0],rx:.05,ry:0,inside:true,hint:'Cut from the front. Watch a flow, or tap the vagina for its layers.'},
+ wall:{name:'Vaginal wall',g:gWall,a:'wall',hx:3.2,hy:4.4,c:[0,0,0],rx:.5,ry:-.55,inside:true,hint:'A short piece of the wall with its three layers. Tap a layer.'},
+ cells:{name:'Lining cells',g:gCells,a:'cells',hx:3.3,hy:4.2,c:[0,0,0],rx:.08,ry:-.18,inside:true,hint:'Surface at the top. Screening looks for changes like these (diagram, not to scale).'},
+ vulva:{name:'External parts',g:gVulva,a:'vulva',hx:5.6,hy:6.2,c:[0,-.7,0],rx:-.08,ry:0,inside:true,hint:'Seen from below. Shape and colour differ a lot from person to person.'},
+ deep:{name:'Under the skin',g:gDeep,a:'deep',hx:5.6,hy:5.8,c:[0,-.3,0],rx:0,ry:0,inside:true,hint:'Skin and fat removed: the whole clitoris, bulbs and pelvic floor.'},
+ stack:{name:'Layers',g:gStack,a:'stack',hx:3.7,hy:6.6,c:[0,0,0],rx:.32,ry:-.4,inside:true,hint:'Layers from the abdomen to the perineum, lifted apart.'}
+};
+var cur,rx=0,ry=0,zoom=1,sel=null,labels=false,dirty=true;
+function info(k){$('info').replaceChildren();var b=document.createElement('b'),s=document.createElement('span');
+  b.textContent=k?INFO[k][0]:'Tap any part';s.textContent=k?INFO[k][1]:'Use the names below, or turn on Labels.';$('info').append(b,s)}
+/* glow on the selected part: swap in a lit copy of its material */
+var lit=new Map(),faded=new Map();
+function isNerve(o){var m=o.userData.base||o.material;return m===N.sym||m===N.par||m===N.pud}
+function fade(base){var m=faded.get(base);if(!m){m=base.clone();m.onBeforeCompile=base.onBeforeCompile;m.transparent=true;m.opacity=base===N.ao||base===N.cava?.3:.34;m.depthWrite=false;faded.set(base,m)}
+  if(base.map!==m.map){m.map=base.map;m.needsUpdate=true}return m}
+function paint(){var dim=cur&&(cur.nerve||(cur===VIEWS.side&&nerveOn));pickable.forEach(function(o){
+  var base=o.userData.base||(o.userData.base=o.material);
+  if(o.userData.fixed||Array.isArray(base))return;if(o.userData.k===sel){var m=lit.get(base);if(!m){m=base.clone();m.onBeforeCompile=base.onBeforeCompile;m.emissive=new THREE.Color(0x6a3a10);lit.set(base,m)}if(base.map!==m.map){m.map=base.map;m.needsUpdate=true}o.material=m}else o.material=dim&&!isNerve(o)?fade(base):base;
+});dirty=true}
+function select(k){sel=k;info(k);paint();
+  Array.prototype.forEach.call($('parts').children,function(b){b.setAttribute('aria-pressed',b.dataset.k===k)})}
+var nerveOn=false,curId='';
+function list(){return cur===VIEWS.side&&nerveOn?anchors.sag.concat(anchors.sagN):anchors[cur.a]}
+/* in the nerve view the skin, bladder and pelvic floor are removed so the nerves can be seen */
+function tune(){
+  skel.children.forEach(function(o){o.visible=!(cur.nerve&&(!o.userData.k||['bladder','urethra','floor','rectum','femur'].indexOf(o.userData.k)>-1))});
+  sagN.visible=nerveOn;if(typeof nerveBtn!=='undefined')nerveBtn.hidden=cur!==VIEWS.side;paint();
+}
+function fill(){
+  var seen={};$('parts').replaceChildren.apply($('parts'),list().filter(function(a){return !seen[a.k]&&(seen[a.k]=1)}).map(function(a){
+    var b=document.createElement('button');b.textContent=INFO[a.k][0];b.dataset.k=a.k;b.onclick=function(){select(a.k);var to=opens(a.k);if(to){var o=document.createElement('button');o.type='button';o.className='go';o.textContent='Open inside \u203a';o.onclick=function(){open_(to,a.k)};$('info').appendChild(o)}};return b}));
+}
+/* which inside view a tapped part opens */
+var OPEN={canal:['cav','endo','ios','canal','cervix','eos','fornix','myo','fundus','peri'],wall:['vag','rugae'],vulva:['majus','minus','hair','urethra','para','barth','perineum','labia'],deep:['clit','hood','crura'],stack:['skin','fat','abw','perit','floor','levator']};
+function opens(k){
+  if(cur.nerve||cur===VIEWS.side&&nerveOn)return '';
+  if(cur===VIEWS.canal)return OPEN.wall.indexOf(k)>-1?'wall':k==='majus'||k==='minus'?'vulva':'';
+  if(cur===VIEWS.wall)return k==='w1'?'cells':'';
+  if(cur===VIEWS.vulva)return k==='clit'||k==='hood'?'deep':k==='vopen'?'canal':'';
+  if(cur.inside)return cur===VIEWS.stack&&OPEN.wall.indexOf(k)>-1?'wall':cur===VIEWS.stack&&(k==='myo'||k==='endo')?'canal':cur===VIEWS.deep&&k==='vopen'?'canal':'';
+  for(var v in OPEN)if(OPEN[v].indexOf(k)>-1)return v;
+  return '';
+}
+var trail=[],curDay=1,keptDay=null;
+function open_(id,k){trail.push(curId);show(id);if(INFO[k]&&list().some(function(a){return a.k===k}))select(k)}
+function day(d){curDay=d;$('range').value=d;setDay(d);paint()}
+function modes(){
+  var box=$('modes');box.replaceChildren();
+  function chip(t,on,fn){var b=document.createElement('button');b.type='button';b.textContent=t;if(on!==null)b.setAttribute('aria-pressed',on);b.onclick=fn;box.appendChild(b)}
+  if(curId==='canal'){
+    chip('Discharge',FL.mode==='dis',function(){if(keptDay===null)keptDay=curDay;if(curDay<=5)day(20);select(null);startFlow('dis');flowText();modes()});
+    chip('Period flow',FL.mode==='per',function(){if(keptDay===null)keptDay=curDay;if(curDay>5)day(2);select(null);startFlow('per');flowText();modes()});
+    if(FL.mode&&!still)chip(FL.paused?'Play':'Pause',null,function(){FL.paused=!FL.paused;modes()});
+  }else if(curId==='cells')STAGES.forEach(function(s,i){chip(s[0],i===stage_,function(){drawCells(i);select(null);modes();stageText()})});
+  else if(curId==='vulva')chip('Under the skin',null,function(){open_('deep')});
+  box.hidden=!box.children.length;
+}
+function stageText(){var b=document.createElement('b'),t=document.createElement('span');b.textContent=STAGES[stage_][0];t.textContent=STAGES[stage_][1];$('info').replaceChildren(b,t)}
+function back(){var id=trail.pop()||'real';if(id!=='canal'&&keptDay!==null&&trail.indexOf('canal')<0){day(keptDay);keptDay=null}show(id)}
+function show(id){
+  curId=id;
+  cur=VIEWS[id];[organs,sag,ovum,gCanal,gWall,gCells,gVulva,gDeep,gStack].forEach(function(g){g.visible=g===cur.g});skel.visible=!!cur.skel;nerv.visible=!!cur.nerve;lay.visible=!!cur.lay;
+  if(cur.g===organs)front.visible=!!cur.front;
+  rx=cur.rx;ry=cur.ry;zoom=1;enter();tune();$('hint').textContent=cur.name+': '+cur.hint;bladBtn.hidden=!cur.lay;$('plane').toggleAttribute('hidden',id!=='side'||labels);
+  $('cycle').hidden=cur.g!==organs&&id!=='canal';
+  $('views').hidden=!!cur.inside;$('back').hidden=!cur.inside;if(FL.mode)startFlow('');FL.paused=false;modes();
+  Array.prototype.forEach.call($('views').children,function(b){if(b.dataset.v)b.setAttribute('aria-pressed',b.dataset.v===id)});
+  fill();
+  select(null);
+  if(id==='cells')stageText();
+}
+var ICON={
+ real:'<path d="M3 7q9-6 18 0M3 11q5 3 6 10M21 11q-5 3-6 10M9 9h6l-3 5zM12 14v6"/>',
+ cut:'<path d="M5 5q7-3 14 0l-5 8v8h-4v-8zM9 7h6l-3 5z"/>',
+ whole:'<path d="M8 6q4-3 8 0q0 6-2 8v7h-4v-7q-2-2-2-8zM8 7Q3 4 3 10M16 7q5-3 5 3"/>',
+ body:'<path d="M4 4q-3 8 4 11l2 5h4l2-5q7-3 4-11q-4 1-6 6h-4q-2-5-6-6zM12 13v3"/>',
+ side:'<path d="M7 2q4 5 1 10t1 10M17 2q-2 5 1 9t-3 11"/><path d="M10 10q4-3 5 1t-2 5"/>',
+ nerve:'<path d="M12 2v7M12 9q-6 2-7 13M12 9q6 2 7 13M9 12l-6 1M15 12l6 1M12 9v13"/><circle cx="12" cy="9" r="2"/>',
+ ovum:'<circle cx="12" cy="12" r="10" stroke-dasharray="2 2.500"/><circle cx="12" cy="12" r="6.500"/><circle cx="10.500" cy="11" r="2"/>',
+ labels:'<path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.500" cy="7.500" r="1.200"/>',
+ bladder:'<path d="M12 3c6 0 9 5 6.500 9S14 15 13 18v4h-2v-4c-1-3-3-2-5.500-6S6 3 12 3z"/>'
+};
+function rail(icon,name,fn){var b=document.createElement('button');b.type='button';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[icon]+'</svg>';b.setAttribute('aria-label',name);b.title=name;b.onclick=function(){fn(b)};$('views').appendChild(b);return b}
+Object.keys(VIEWS).forEach(function(id){if(!VIEWS[id].inside)rail(id,VIEWS[id].name,function(){trail=[];show(id)}).dataset.v=id});
+$('back').onclick=back;
+$('views').appendChild(document.createElement('hr'));
+rail('labels','Labels',function(b){labels=!labels;b.setAttribute('aria-pressed',labels);$('plane').toggleAttribute('hidden',cur!==VIEWS.side||labels);dirty=true}).setAttribute('aria-pressed','false');
+var nerveBtn=rail('nerve','Show or hide nerves on the side view',function(b){nerveOn=!nerveOn;b.setAttribute('aria-pressed',nerveOn);tune();fill();
+  $('hint').textContent=nerveOn?'Side nerves. Gold: sympathetic. Blue: parasympathetic. Green: pudendal.':cur.name+': '+cur.hint;select(null)});
+nerveBtn.setAttribute('aria-pressed','false');nerveBtn.hidden=true;nerveBtn.style.borderStyle='dashed';
+var bladBtn=rail('bladder','Show or hide bladder',function(b){blad.visible=!blad.visible;b.setAttribute('aria-pressed',blad.visible);dirty=true});
+bladBtn.setAttribute('aria-pressed','true');
+
+/* bright signals running along every nerve */
+var sparkTex=(function(){var c=cnv(64,64),g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
+  r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+var sparks=[];
+[nerv,sagN].forEach(function(g){
+  [N.sym,N.par,N.pud].forEach(function(m){
+    var dots=[];pulses.forEach(function(p){if(p.g!==g||p.m!==m)return;var k=Math.max(1,Math.round(p.len/1.7));
+      for(var i=0;i<k;i++)dots.push({p:p,at:(i/k+p.phase)%1})});
+    if(!dots.length)return;
+    var geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(dots.length*3),3));
+    var pm=new THREE.PointsMaterial({map:sparkTex,color:m.color.clone().lerp(new THREE.Color(1,1,1),.45),size:g===sagN?.55:.62,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false});
+    var pt=new THREE.Points(geo,pm);pt.frustumCulled=false;pt.renderOrder=5;g.add(pt);sparks.push({geo:geo,dots:dots});
+  });
+});
+var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,tmp=V(0,0,0);
+function flow(time){
+  sparks.forEach(function(s){var at=s.geo.attributes.position;
+    s.dots.forEach(function(d,i){d.p.c.getPointAt((d.at+(still?0:time*2.2/Math.max(1.4,d.p.len)))%1,tmp);at.setXYZ(i,tmp.x,tmp.y,tmp.z)});at.needsUpdate=true});
+}
+function animating(){return !still&&(nerv.visible||(sag.visible&&sagN.visible)||(gCanal.visible&&FL.mode&&!FL.paused))}
+/* soft motion: what is drawn (now) eases towards what was asked for */
+var now=null,spin=[0,0],size='';
+function goal(){return [rx,ry,zoom,cur.c[0],cur.c[1],cur.c[2],cur.hx,cur.hy]}
+function enter(){
+  spin=[0,0];now=goal();
+  if(!still){now[1]-=.32;now[2]*=1.14;cv.classList.remove('in');void cv.offsetWidth;cv.classList.add('in')}
+  dirty=true;
+}
+function ease(dt){
+  if(!pts.size&&(spin[0]||spin[1])){
+    rx=Math.max(-1.4,Math.min(1.4,rx+spin[0]*dt*60));ry+=spin[1]*dt*60;
+    var fade_=Math.pow(.92,dt*60);spin[0]*=fade_;spin[1]*=fade_;
+    if(Math.abs(spin[0])+Math.abs(spin[1])<.0008)spin=[0,0];
+  }
+  var g=goal(),k=still?1:1-Math.exp(-dt*11),far=0;
+  for(var i=0;i<g.length;i++){now[i]+=(g[i]-now[i])*k;far=Math.max(far,Math.abs(g[i]-now[i]))}
+  if(far<.002)now=g;
+  return far>=.002||spin[0]!==0||spin[1]!==0;
+}
+function place(){
+  var w=stage.clientWidth||1,h=stage.clientHeight||1;if(size!==w+'x'+h){size=w+'x'+h;R.setSize(w,h,false)}cam.aspect=w/h;cam.updateProjectionMatrix();
+  var rail_=cur.inside?0:52;cam.setViewOffset(w,h,-rail_/2,0,w,h);
+  var t=Math.tan(cam.fov*PI/360),dist=Math.max(now[7]/t,now[6]/(t*cam.aspect*(w-rail_)/w))*1.02*now[2]+1;
+  var c=V(now[3],now[4],now[5]);
+  cam.position.set(c.x+dist*Math.sin(now[1])*Math.cos(now[0]),c.y+dist*Math.sin(now[0]),c.z+dist*Math.cos(now[1])*Math.cos(now[0]));
+  cam.lookAt(c);cam.updateMatrixWorld();return [w,h];
+}
+var NS='http://www.w3.org/2000/svg';
+function drawTags(w,h){
+  var ov=$('ov'),ln=$('ln');ln.replaceChildren();Array.prototype.slice.call(ov.querySelectorAll('.tag')).forEach(function(e){e.remove()});
+  var found=list().filter(function(a){return (labels||a.k===sel)&&!(cur.lay&&!blad.visible&&a.k==='bladder')}),seen={},cols={L:[],R:[]};
+  found.forEach(function(a){if(seen[a.k])return;seen[a.k]=1;var p=a.p.clone().project(cam),x=(p.x+1)/2*w,y=(1-p.y)/2*h;cols[x<w/2?'L':'R'].push({k:a.k,x:x,y:y})});
+  Object.keys(cols).forEach(function(s){
+    var c=cols[s].sort(function(a,b){return a.y-b.y}),gap=Math.min(31,(h-12)/Math.max(1,c.length)),prev=-1e9;
+    c.forEach(function(o,i){o.ty=Math.max(16,prev+gap,o.y);prev=o.ty;o.ty=Math.min(o.ty,h-14-(c.length-1-i)*gap)});
+    c.forEach(function(o){
+      var d=document.createElement('div');d.className='tag'+(o.k===sel?' on':'');d.textContent=INFO[o.k][0];d.style.top=o.ty+'px';var lx=cur.inside?4:54;d.style[s==='L'?'left':'right']=s==='L'?lx+'px':'4px';ov.appendChild(d);
+      var ex=s==='L'?lx+d.offsetWidth:w-4-d.offsetWidth,l=document.createElementNS(NS,'path');
+      l.setAttribute('d','M'+ex+' '+o.ty+'L'+o.x+' '+o.y+'m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0');l.setAttribute('stroke',o.k===sel?'#e8a0a4':'#c9c0c455');l.setAttribute('fill','none');ln.appendChild(l);
+    });
+  });
+}
+var last=0,prev=0,moving=false;
+(function loop(ms){requestAnimationFrame(loop);if(!cur)return;ms=ms||0;
+  var dt=prev?Math.min(.1,(ms-prev)/1000):0;prev=ms;
+  if(gCanal.visible&&FL.mode)stepFlow(dt);
+  if(dirty||moving){dirty=false;moving=ease(dt||.016);var s=place();flow(ms/1000);R.render(scene,cam);drawTags(s[0],s[1])}
+  else if(animating()&&ms-last>33){last=ms;flow(ms/1000);R.render(scene,cam)}
+})();
+
+/* ---------- input ---------- */
+var pts=new Map(),lastMove=0,moved=0,pinch=0,ray=new THREE.Raycaster();
+function spread(){var a=Array.from(pts.values());return a.length<2?0:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}
+function zoomBy(f){zoom=Math.max(.35,Math.min(1.8,zoom*f));dirty=true}
+cv.addEventListener('pointerdown',function(e){try{cv.setPointerCapture(e.pointerId)}catch(x){}pts.set(e.pointerId,[e.clientX,e.clientY]);moved=pts.size>1?99:0;pinch=spread();spin=[0,0]});
+cv.addEventListener('pointermove',function(e){var p=pts.get(e.pointerId);if(!p)return;var dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+  if(pts.size===1){ry-=dx*.008;rx=Math.max(-1.4,Math.min(1.4,rx+dy*.008));spin=[dy*.004,-dx*.004];lastMove=e.timeStamp;dirty=true}else{var d=spread();if(pinch&&d)zoomBy(pinch/d);pinch=d}});
+function shown(o){for(;o;o=o.parent)if(!o.visible)return false;return true}
+function up(e){
+  if(still||e.timeStamp-lastMove>90||moved<8||pts.size>1)spin=[0,0];else dirty=true;
+  if(e.type==='pointerup'&&pts.size===1&&moved<8){
+    var r=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);
+    var hit=ray.intersectObjects(pickable).filter(function(h){return shown(h.object)});
+    /* look through the see-through ligament sheet when something solid is behind it */
+    var h=hit.filter(function(h){return h.object.userData.k!=='broad'})[0]||hit[0];
+    if(h){var k=h.object.userData.kAt?h.object.userData.kAt(h.point):h.object.userData.k,to=opens(k);if(to)open_(to,k);else{select(k);if(k==='epi')stageText()}}
+  }
+  pts.delete(e.pointerId);pinch=0;
+}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',function(e){e.preventDefault();zoomBy(1+e.deltaY*.001)},{passive:false});
+cv.tabIndex=0;cv.addEventListener('keydown',function(e){var k={ArrowLeft:[.15,0],ArrowRight:[-.15,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(k){ry+=k[0];rx+=k[1];dirty=true;e.preventDefault()}else if(e.key==='+'||e.key==='='){zoomBy(.85)}else if(e.key==='-')zoomBy(1.18)});
+$('range').addEventListener('input',function(){curDay=+this.value;keptDay=null;setDay(curDay);if(FL.mode){var m=FL.mode;startFlow(m);if(!sel)flowText()}paint()});
+addEventListener('resize',function(){dirty=true});
+if(window.ResizeObserver)new ResizeObserver(function(){dirty=true}).observe(stage);
+setDay(1);show(VIEWS.hasOwnProperty(location.hash.slice(1))?location.hash.slice(1):'real');
+})();
+</script>
+</body>
+</html>

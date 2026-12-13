@@ -1,0 +1,227 @@
+<!doctype html>
+<!-- Axial section of the thorax at about T7. The picture is drawn by this page (original, simplified study drawing). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Axial section of the thorax</title>
+<style>
+:root{color-scheme:dark;--bg:#050a0f;--panel:#0d161d;--ink:#e8f1f2;--mut:#8fa6ab;--acc:#5fb8a5}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{height:100%;display:flex;flex-direction:column}
+header{padding:10px 14px 6px}
+h1{font-size:18px;margin:0 0 2px}
+.sub{color:var(--mut);font-size:12.5px}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#ov,#ov svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+button{font:13px system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid #1d2f37;border-radius:12px;cursor:pointer}
+.pin{position:absolute;left:0;top:0;width:17px;height:17px;margin:-8.5px 0 0 -8.5px;padding:0;border-radius:50%;pointer-events:auto;background:var(--acc);color:#04120e;font:700 8.5px/15px system-ui,sans-serif;text-align:center}
+.pin.on{background:#ffd65a;box-shadow:0 0 0 5px rgba(255,214,90,.45);z-index:2}
+.chip{position:absolute;pointer-events:auto;max-width:118px;padding:2px 6px;border-radius:8px;background:#101b22ee;font-size:9.5px;line-height:1.15;text-align:left;transform:translateY(-50%)}
+.chip.on,#bar button.on,.btn.act{border-color:#ffd65a;color:#ffd65a}
+.tool{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.btn{width:40px;height:40px;font-size:17px}
+.btn.t{font-size:10px;font-weight:700}
+#bar{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;scrollbar-width:none;flex:none}
+#bar button{flex:none;padding:9px 12px}
+#bar button.on{border-color:#ffd65a}
+#info{flex:none;min-height:38px;padding:4px 14px;border-top:1px solid #1d2f37}
+#info b{color:#ffd65a;display:block}
+#info span,footer{color:var(--mut);font-size:12px}
+footer{padding:0 14px 8px;font-size:10.5px}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>Axial section of the thorax</h1><div class="sub">Level of about T7, seen from below · drag to rotate, pinch to zoom · tap a pin or name</div></header>
+<div id="stage"><canvas id="c" aria-label="3D section of the thorax"></canvas><div id="ov"><svg id="lines"></svg></div>
+<div class="tool"><button class="btn" id="zi" type="button" aria-label="Zoom in">+</button><button class="btn" id="zo" type="button" aria-label="Zoom out">&#8722;</button><button class="btn" id="rs" type="button" aria-label="Reset view">&#10530;</button><button class="btn t" id="all" type="button" aria-pressed="false">ALL</button></div></div>
+<div id="info" aria-live="polite"><span>Tap a numbered pin or a name below.</span></div>
+<div id="bar"></div>
+<footer>Original simplified drawing for study, not a photograph. The patient's right side is on your left.</footer>
+</div>
+<script src="../vendor/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},PI=Math.PI,W=720,H=460;
+var col=document.createElement('canvas'),hgt=document.createElement('canvas');col.width=hgt.width=W;col.height=hgt.height=H;
+var g=col.getContext('2d'),q=hgt.getContext('2d');
+var seed=41;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+
+/* ---------- drawing ---------- */
+/* smooth closed outline through the given points */
+function path(c,p){var n=p.length;c.beginPath();c.moveTo((p[n-1][0]+p[0][0])/2,(p[n-1][1]+p[0][1])/2);
+  for(var i=0;i<n;i++){var a=p[i],b=p[(i+1)%n];c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}c.closePath()}
+function oval(x,y,a,b,r){var p=[];for(var i=0;i<14;i++){var t=i/14*2*PI,u=a*1.02*Math.cos(t),v=b*1.02*Math.sin(t);p.push([x+u*Math.cos(r||0)-v*Math.sin(r||0),y+u*Math.sin(r||0)+v*Math.cos(r||0)])}return p}
+function flip(p){return p.map(function(a){return [W-a[0],a[1]]})}
+function shade(v){v=Math.round(v*255);return 'rgb('+v+','+v+','+v+')'}
+/* one tissue: colour, height, grain */
+function part(p,fill,h,grain,edge){
+  path(g,p);g.fillStyle=fill;g.fill();
+  path(q,p);q.fillStyle=shade(h);q.fill();
+  if(grain){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;p.forEach(function(a){x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);y0=Math.min(y0,a[1]);y1=Math.max(y1,a[1])});
+    g.save();path(g,p);g.clip();grain(x0,y0,x1-x0,y1-y0);g.restore()}
+  if(edge){path(g,p);g.strokeStyle=edge;g.lineWidth=2;g.stroke()}
+}
+function dots(n,r0,r1,list){return function(x,y,w,h){var k=Math.max(8,Math.round(n*w*h/10000));for(var i=0;i<k;i++){g.fillStyle=list[i%list.length];g.beginPath();g.ellipse(x+rnd()*w,y+rnd()*h,r0+rnd()*(r1-r0),r0+rnd()*(r1-r0)*.7,rnd()*3,0,7);g.fill()}}}
+function fibres(angle){return function(x,y,w,h){var k=Math.round(w*h/45);g.lineCap='round';for(var i=0;i<k;i++){var px=x+rnd()*w,py=y+rnd()*h,l=5+rnd()*14,a=angle+(rnd()-.5)*.35;
+  g.strokeStyle=rnd()<.55?'rgba(70,8,14,.45)':'rgba(236,150,135,.4)';g.lineWidth=.6+rnd()*1.5;g.beginPath();g.moveTo(px,py);g.lineTo(px+l*Math.cos(a),py+l*Math.sin(a));g.stroke()}}}
+var fatG=dots(55,2,5,['rgba(255,236,170,.75)','rgba(196,150,70,.35)']),lungG=dots(330,.8,3,['rgba(90,30,40,.5)','rgba(240,170,165,.55)','rgba(40,30,40,.35)']),boneG=dots(260,1,2.6,['rgba(150,80,50,.55)','rgba(255,240,210,.5)']);
+var MUS='#9b3b35',FAT='#e8c777',BONE='#e9dcb4';
+function muscle(p,angle){part(p,MUS,.62,fibres(angle),'rgba(245,215,170,.85)')}
+function vessel(x,y,r,wall,blood,w){part(oval(x,y,r,r),wall,.75);part(oval(x,y,r-w,r-w),blood,.2)}
+
+var OUT=[[360,34],[300,22],[215,28],[135,62],[72,126],[34,205],[36,295],[70,372],[135,420],[230,440],[310,434],[360,426],[410,434],[490,440],[585,420],[650,372],[684,295],[686,205],[648,126],[585,62],[505,28],[420,22]];
+part(OUT,'#d9a488',.45);
+var inner=OUT.map(function(p){return [360+(p[0]-360)*.975,232+(p[1]-232)*.965]});
+part(inner,FAT,.5,fatG);
+[1,-1].forEach(function(side){
+  function S(p){return side>0?p:flip(p)}
+  muscle(S([[340,48],[270,42],[190,56],[128,96],[105,136],[140,132],[190,102],[255,86],[338,80]]),.35*side+(side>0?0:PI));       /* pectoralis major */
+  muscle(S([[186,103],[132,128],[104,170],[120,184],[152,150],[196,118]]),side>0?2.4:.75);                                           /* pectoralis minor */
+  muscle(S([[88,185],[62,235],[68,300],[92,340],[106,322],[88,280],[86,235],[104,196]]),PI/2);                                       /* serratus anterior */
+  muscle(S([[64,318],[76,366],[118,404],[176,420],[180,404],[126,384],[96,348],[82,318]]),side>0?.8:2.3);                             /* latissimus */
+  muscle(S([[350,416],[300,412],[230,424],[196,414],[240,404],[300,398],[350,388]]),side>0?-.2:PI+.2);                                /* trapezius */
+  muscle(S([[344,386],[304,394],[252,392],[232,372],[262,352],[306,346],[336,354]]),side>0?.4:PI-.4);                                 /* longissimus */
+});
+/* rib cage: intercostal muscles between pieces of rib */
+var CAGE=[[360,66],[282,66],[194,90],[135,150],[114,232],[132,304],[180,354],[250,376],[312,362],[360,330],[408,362],[470,376],[540,354],[588,304],[606,232],[585,150],[526,90],[438,66]];
+function grow(p,k){return p.map(function(a){return [360+(a[0]-360)*k,222+(a[1]-222)*k]})}
+part(grow(CAGE,1.11),'#b0524a',.6,fibres(.9));
+part(grow(CAGE,1.055),'#e3bf94',.55);
+part(grow(CAGE,1.04),'#8e332f',.6,fibres(-.9));
+[[[122,166],.95],[[99,244],1.55],[[127,322],2.2],[[194,376],2.75]].forEach(function(r){[1,-1].forEach(function(s){var x=s>0?r[0][0]:W-r[0][0];part(oval(x,r[0][1],27,11,s*-r[1]+(s>0?0:0)),BONE,.85,boneG,'#fbf3da')})});
+part(CAGE,'#e9d3c8',.35);
+/* lungs */
+var RL=[[318,84],[250,78],[186,104],[140,160],[124,232],[142,300],[186,346],[248,366],[300,352],[316,312],[300,276],[276,250],[258,210],[262,160],[292,118]];
+part(RL,'#a85a5e',.3,lungG,'#e8d0c8');
+var LL=[[402,84],[470,78],[534,104],[580,160],[596,232],[578,300],[534,346],[472,366],[420,352],[404,316],[436,292],[492,268],[540,228],[532,170],[488,130],[440,112]];
+part(LL,'#a0535a',.3,lungG,'#e8d0c8');
+function fissure(a){g.strokeStyle='#f0ded6';g.lineWidth=3;g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo(a[2],a[3],a[4],a[5]);g.stroke();q.strokeStyle='#222';q.lineWidth=3;q.beginPath();q.moveTo(a[0],a[1]);q.quadraticCurveTo(a[2],a[3],a[4],a[5]);q.stroke()}
+fissure([128,206,196,214,264,240]);fissure([594,252,556,238,512,252]);
+/* mediastinum and heart inside the pericardium */
+part([[360,78],[326,88],[296,122],[270,170],[268,214],[292,252],[318,282],[318,324],[360,334],[398,322],[404,294],[448,282],[510,254],[534,212],[524,168],[484,130],[430,106],[394,86]],'#e3c48c',.45,fatG);
+part([[352,96],[316,112],[284,150],[276,196],[296,232],[336,250],[388,248],[444,262],[498,244],[526,208],[516,168],[478,134],[424,110],[386,96]],'#d8b9a8',.5);
+var heartG=fibres(.6);
+part([[356,102],[320,120],[322,150],[356,158],[396,152],[446,150],[468,134],[424,112],[388,100]],'#8c2f2c',.65,heartG);          /* right ventricle wall */
+part(oval(384,128,50,19,.18),'#3a0d12',.15);
+part([[318,120],[288,148],[280,190],[298,218],[332,214],[340,184],[330,152],[334,132]],'#8c2f2c',.62,heartG);                      /* right atrium */
+part(oval(310,170,22,36,.12),'#3a0d12',.15);
+part([[398,152],[384,188],[398,232],[446,254],[492,240],[520,206],[510,170],[476,142],[438,148]],'#80282a',.7,heartG);             /* left ventricle */
+part(oval(456,194,27,39,-.6),'#3a0d12',.15);
+part([[336,194],[316,214],[324,240],[360,250],[398,240],[402,214],[384,196],[360,200]],'#8a3634',.6,heartG);                        /* left atrium */
+part(oval(360,221,30,19),'#4a1016',.15);
+vessel(366,176,23,'#e6d2bc','#3a0d12',6);                                                                                           /* ascending aorta */
+/* pulmonary veins and bronchus */
+function duct(a,w,c){g.lineCap='round';[[g,c,'#e6cdb8'],[q,'#444','#bbb']].forEach(function(s){var x=s[0];[[w+5,s[2]],[w,s[1]]].forEach(function(l){x.strokeStyle=l[1];x.lineWidth=l[0];x.beginPath();x.moveTo(a[0],a[1]);x.quadraticCurveTo(a[2],a[3],a[4],a[5]);x.stroke()})})}
+duct([340,222,300,232,252,250],11,'#5a1420');duct([344,230,310,252,268,274],8,'#5a1420');
+duct([382,224,424,246,486,268],11,'#5a1420');duct([386,216,436,228,500,244],8,'#5a1420');
+vessel(442,276,13,'#cfd8d6','#171317',5);
+/* vertebra, canal and spinal cord */
+part([[360,288],[326,296],[318,322],[334,340],[318,348],[296,352],[298,366],[336,366],[350,382],[352,420],[360,426],[368,420],[370,382],[384,366],[422,366],[424,352],[402,348],[386,340],[402,322],[394,296]],BONE,.85,boneG,'#fbf3da');
+part(oval(360,353,19,16),'#e9c9a0',.3);part(oval(360,353,12,10),'#efe2b0',.6);part(oval(360,353,5,4),'#b98a70',.6);
+/* structures in front of the vertebra */
+part(oval(352,268,16,13),'#c4706a',.7);part(oval(352,268,9,6),'#8a3c42',.45,null,'#e6a8a0');
+vessel(396,288,21,'#e8d6c0','#4a0c12',5);                                                                                           /* descending aorta */
+vessel(324,281,10,'#b9c2d8','#1d2450',3);                                                                                           /* azygos vein */
+vessel(357,288,5,'#f2efe0','#cfc7a0',2);                                                                                            /* thoracic duct */
+/* sternum and costal cartilages */
+part([[360,44],[330,46],[318,60],[332,72],[360,75],[388,72],[402,60],[390,46]],BONE,.85,boneG,'#fbf3da');
+[[292,66],[428,66]].forEach(function(c,i){part(oval(c[0],c[1],25,10,i?.22:-.22),'#d9e2df',.8,null,'#f4faf8')});
+
+/* ---------- labels: [name, x, y, side, region] ---------- */
+var L=[['Body of sternum',360,58,'R','Chest wall'],['Costal cartilage',292,66,'L','Chest wall'],['Pectoralis major muscle',238,64,'L','Chest wall'],['Pectoralis minor muscle',136,156,'L','Chest wall'],
+['Serratus anterior muscle',76,262,'L','Chest wall'],['Internal intercostal muscles',125,194,'L','Chest wall'],['External intercostal muscles',622,262,'R','Chest wall'],['Rib',621,244,'R','Chest wall'],
+['Middle lobe of right lung',212,146,'L','Lung'],['Inferior lobe of right lung',190,292,'L','Lung'],['Superior lobe of left lung',556,200,'R','Lung'],['Inferior lobe of left lung',536,310,'R','Lung'],['Oblique fissure of the lung',554,243,'R','Lung'],
+['Right atrium',310,170,'L','Heart'],['Right ventricle',400,128,'R','Heart'],['Left ventricle',456,194,'R','Heart'],['Left atrium',352,220,'L','Heart'],['Ascending aorta',366,176,'R','Heart'],
+['Right pulmonary veins',282,238,'L','Lung'],['Left pulmonary veins',446,256,'R','Lung'],['Left inferior lobar bronchus',442,276,'R','Lung'],
+['Oesophagus',352,268,'L','Mediastinum'],['Descending aorta',396,288,'R','Mediastinum'],['Azygos vein',324,281,'L','Mediastinum'],['Thoracic duct',357,288,'L','Mediastinum'],
+['Seventh thoracic vertebra',344,318,'L','Spine'],['Spinal cord',360,353,'R','Spine'],['Longissimus thoracis muscle',430,372,'R','Back'],['Trapezius muscle',272,414,'L','Back'],['Latissimus dorsi muscle',128,396,'L','Back']];
+
+/* ---------- 3D ---------- */
+var cv=$('c'),stage=$('stage'),R;
+try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){$('info').textContent='3D is not available on this device.';return}
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.outputEncoding=THREE.sRGBEncoding;
+var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,10,8000);
+scene.add(new THREE.HemisphereLight(0xfff4ee,0x2a1a14,.72));
+var sun=new THREE.DirectionalLight(0xffffff,.62);sun.position.set(-300,350,500);scene.add(sun);
+var rim=new THREE.DirectionalLight(0x8fc8ff,.3);rim.position.set(350,-200,200);scene.add(rim);
+var heights=q.getImageData(0,0,W,H).data,RELIEF=26;
+function hAt(x,y){x=Math.max(0,Math.min(W-1,x|0));y=Math.max(0,Math.min(H-1,y|0));return heights[(y*W+x)*4]/255}
+function soft(x,y){var s=0;for(var i=-3;i<=3;i+=3)for(var j=-3;j<=3;j+=3)s+=hAt(x+i,y+j);return s/9}
+var plane=new THREE.PlaneGeometry(W,H,360,230),at=plane.attributes.position;
+for(var i=0;i<at.count;i++)at.setZ(i,soft(at.getX(i)+W/2,H/2-at.getY(i))*RELIEF);
+plane.computeVertexNormals();
+/* cut away everything outside the body */
+var cut=document.createElement('canvas');cut.width=W;cut.height=H;var cg=cut.getContext('2d');path(cg,OUT);cg.save();cg.clip();cg.drawImage(col,0,0);cg.restore();
+var tex=new THREE.CanvasTexture(cut);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=8;
+var bump=new THREE.CanvasTexture(hgt);
+scene.add(new THREE.Mesh(plane,new THREE.MeshPhysicalMaterial({map:tex,bumpMap:bump,bumpScale:1.6,alphaTest:.5,roughness:.55,metalness:0,clearcoat:.35,clearcoatRoughness:.35})));
+var shape=new THREE.Shape(),n=OUT.length;shape.moveTo((OUT[n-1][0]+OUT[0][0])/2-W/2,H/2-(OUT[n-1][1]+OUT[0][1])/2);
+for(i=0;i<n;i++){var a=OUT[i],b=OUT[(i+1)%n];shape.quadraticCurveTo(a[0]-W/2,H/2-a[1],(a[0]+b[0])/2-W/2,H/2-(a[1]+b[1])/2)}
+var slab=new THREE.ExtrudeGeometry(shape,{depth:80,bevelEnabled:true,bevelThickness:14,bevelSize:0,bevelSegments:5,curveSegments:12});slab.translate(0,0,-96);
+scene.add(new THREE.Mesh(slab,[new THREE.MeshStandardMaterial({color:0x7a4a40,roughness:.9}),new THREE.MeshStandardMaterial({color:0xd29c82,roughness:.6})]));
+
+/* ---------- pins, names and motion ---------- */
+var ov=$('ov'),svg=$('lines'),bar=$('bar'),pins=[],chips=[],tabs=[],sel=-1,all=window.innerWidth>=700,dirty=true;
+$('all').setAttribute('aria-pressed',all);$('all').classList.toggle('act',all);
+function button(cls,text,parent,fn){var b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.onclick=fn;parent.appendChild(b);return b}
+L.forEach(function(l,i){
+  var pick_=function(){pick(i)};
+  l.p=new THREE.Vector3(l[1]-W/2,H/2-l[2],soft(l[1],l[2])*RELIEF+3);
+  pins.push(button('pin',String(i+1),ov,pick_));chips.push(button('chip',(i+1)+' · '+l[0],ov,pick_));tabs.push(button('',(i+1)+' · '+l[0],bar,pick_));
+});
+function pick(i){
+  sel=sel===i?-1:i;dirty=true;
+  [pins,chips,tabs].forEach(function(set){set.forEach(function(e,j){e.classList.toggle('on',j===sel)})});
+  var info=$('info');info.replaceChildren();var b=document.createElement(sel<0?'span':'b');b.textContent=sel<0?'Tap a numbered pin or a name below.':L[sel][0];info.appendChild(b);
+  if(sel>-1){var s=document.createElement('span');s.textContent=L[sel][4];info.appendChild(s);bar.scrollTo({left:tabs[sel].offsetLeft-bar.clientWidth/2+tabs[sel].offsetWidth/2,behavior:'smooth'})}
+}
+var want={rx:-.12,ry:0,z:1},now={rx:-.12,ry:-.5,z:1.15},spin=[0,0],pts=new Map(),pinch=0,last=0,moved=0;
+var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(still){now.ry=0;now.z=1}
+function zoom(f){want.z=Math.max(.45,Math.min(1.7,want.z*f));dirty=true}
+$('zi').onclick=function(){zoom(.82)};$('zo').onclick=function(){zoom(1.22)};
+$('rs').onclick=function(){want.rx=-.12;want.ry=0;want.z=1;spin=[0,0];dirty=true};
+$('all').onclick=function(){all=!all;this.setAttribute('aria-pressed',all);this.classList.toggle('act',all);dirty=true};
+function spread(){var a=Array.from(pts.values());return a.length<2?0:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}
+cv.addEventListener('pointerdown',function(e){try{cv.setPointerCapture(e.pointerId)}catch(x){}pts.set(e.pointerId,[e.clientX,e.clientY]);pinch=spread();spin=[0,0];moved=0});
+cv.addEventListener('pointermove',function(e){var p=pts.get(e.pointerId);if(!p)return;var dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);dirty=true;
+  if(pts.size===1){want.ry-=dx*.008;want.rx=Math.max(-1.35,Math.min(1.35,want.rx+dy*.008));spin=[dy*.003,-dx*.003];last=e.timeStamp}else{var d=spread();if(pinch&&d)zoom(pinch/d);pinch=d}});
+function up(e){pts.delete(e.pointerId);pinch=0;if(still||e.timeStamp-last>90||moved<8)spin=[0,0];dirty=true}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',function(e){e.preventDefault();zoom(1+e.deltaY*.001)},{passive:false});
+var size='';
+function place(){
+  var w=stage.clientWidth||1,h=stage.clientHeight||1;if(size!==w+'x'+h){size=w+'x'+h;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  var t=Math.tan(cam.fov*PI/360),d=Math.max((H/2+20)/t,(W/2+(all?260:14))/(t*cam.aspect))*now.z;
+  cam.position.set(d*Math.sin(now.ry)*Math.cos(now.rx),d*Math.sin(now.rx),d*Math.cos(now.ry)*Math.cos(now.rx));cam.lookAt(0,0,0);cam.updateMatrixWorld();
+  return [w,h];
+}
+var v=new THREE.Vector3();
+function draw(){
+  var s=place(),w=s[0],h=s[1],front=Math.cos(now.ry)*Math.cos(now.rx)>.1,sides={L:[],R:[]},lines='';
+  R.render(scene,cam);
+  L.forEach(function(l,i){v.copy(l.p).project(cam);var x=(v.x+1)/2*w,y=(1-v.y)/2*h;
+    pins[i].style.display=front?'block':'none';pins[i].style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+    chips[i].style.display=front&&(all||i===sel)?'block':'none';
+    if(front&&all)sides[l[3]].push({i:i,x:x,y:y});
+    else if(front&&i===sel){chips[i].style.left=Math.max(4,Math.min(x+14,w-175))+'px';chips[i].style.top=Math.max(y-24,16)+'px'}});
+  if(front&&all)['L','R'].forEach(function(k){var a=sides[k].sort(function(p,r){return p.y-r.y}),step=Math.min(34,(h-16)/Math.max(1,a.length)),y0=(h-step*a.length)/2+step/2;
+    a.forEach(function(o,j){var c=chips[o.i],cy=y0+j*step,cw=c.offsetWidth,cx=k==='L'?4:w-cw-(k==='R'?54:4);c.style.left=cx+'px';c.style.top=cy+'px';
+      lines+='<line x1="'+(k==='L'?cx+cw:cx)+'" y1="'+cy+'" x2="'+o.x+'" y2="'+o.y+'" stroke="'+(o.i===sel?'#ffd65a':'#5fb8a5')+'" stroke-opacity=".65"/>'})});
+  svg.innerHTML=lines;
+}
+addEventListener('resize',function(){dirty=true});
+var prev=0;
+(function loop(ms){
+  requestAnimationFrame(loop);var dt=prev&&ms?Math.min(.1,(ms-prev)/1000):.016;prev=ms||0;
+  if(!pts.size&&(spin[0]||spin[1])){want.rx=Math.max(-1.35,Math.min(1.35,want.rx+spin[0]*dt*60));want.ry+=spin[1]*dt*60;var f=Math.pow(.92,dt*60);spin[0]*=f;spin[1]*=f;if(Math.abs(spin[0])+Math.abs(spin[1])<.0008)spin=[0,0]}
+  var k=still?1:1-Math.exp(-dt*10),far=0;['rx','ry','z'].forEach(function(n){now[n]+=(want[n]-now[n])*k;far=Math.max(far,Math.abs(want[n]-now[n]))});
+  if(dirty||far>.001){dirty=false;draw()}
+})();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Placenta and umbilical cord</title>
+<style>
+/* layout: header + view tabs, full 3D stage, bottom info sheet. Single dark look, matches the atlas. */
+:root{--bg:#05090d;--panel:#0d141a;--line:#22313b;--fg:#eaf2f3;--mute:#93a8ae;--teal:#6bc8c2;--art:#4c7fe0;--vein:#e0424b;color-scheme:dark}
+html,body{height:100%;margin:0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif}
+#app{display:flex;flex-direction:column;height:100%}
+header{padding-block:10px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.path{color:var(--teal);font-size:11px;font-weight:700;letter-spacing:.08em}
+h1{font-size:18px;margin:2px 0 8px}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:#0e2224}
+button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#stage{position:relative;flex:1;min-height:200px;overflow:hidden;touch-action:none}
+canvas{display:block}
+#pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;padding:0;border-radius:50%;pointer-events:auto;font-size:12px;font-weight:700;background:#05090dd9;border-color:var(--teal);color:var(--fg)}
+.pin[aria-pressed=true]{background:var(--teal);color:#04201f}
+.zoom{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;display:grid;gap:6px}
+.zoom button{width:40px;height:40px;padding:0;font-size:20px;background:#0d141acc}
+footer{border-top:1px solid var(--line);padding-block:8px 10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:8px}
+.row{display:flex;gap:6px;overflow-x:auto;min-width:0;scrollbar-width:thin}
+.row button{white-space:nowrap;padding:6px 10px;font-size:13px}
+#tools{align-items:center}
+#tools label{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px;white-space:nowrap}
+#info{min-height:62px;max-height:96px;overflow:auto;color:var(--mute);font-size:13px}
+#info b{color:var(--fg);display:block;font-size:14px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tabs button,.ib{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;font-size:10.5px;line-height:1.2;min-width:0}
+#tools .ib{flex:1;max-width:76px}
+#tools input{flex:1;min-width:0}
+.zoom button,.round{display:grid;place-items:center}
+.round{width:40px;height:40px;padding:0;border-radius:50%;flex:none}
+.round.main{border-color:var(--teal);color:var(--teal)}
+.round svg{width:18px;height:18px}
+#chips{align-items:center;overflow:visible}
+.track{position:relative;flex:1;min-width:0;height:28px;margin-inline:8px 6px}
+.track input{position:absolute;inset:0;width:100%;margin:0;accent-color:var(--teal)}
+.keys{position:absolute;inset:0 7px;pointer-events:none}
+.keys i{position:absolute;bottom:0;width:5px;height:5px;margin-left:-2px;background:var(--teal);transform:rotate(45deg)}
+input[type=range]{accent-color:var(--teal)}
+#info{min-height:44px}
+#info i{font-style:normal;color:var(--teal);margin-right:4px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+body.embed header{padding-top:calc(env(safe-area-inset-top,0px) + 48px)}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="head"><div><div class="path">BODY / PLACENTA</div><h1>Placenta and cord</h1></div>
+    <button class="round" id="x" data-ic="close" aria-label="Close" hidden></button></div>
+  <div class="tabs" id="tabs">
+    <button data-v="journey" data-ic="journey"><span>Journey</span></button><button data-v="circuit" data-ic="circuit"><span>Body</span></button><button data-v="whole" data-ic="whole"><span>Whole</span></button><button data-v="layers" data-ic="layers"><span>Layers</span></button><button data-v="cord" data-ic="cord"><span>Cord</span></button><button data-v="villus" data-ic="villus"><span>Villus</span></button>
+  </div>
+</header>
+<div id="stage"><div id="pins"></div>
+  <div class="zoom"><button id="zi" data-ic="plus" aria-label="Zoom in"></button><button id="zo" data-ic="minus" aria-label="Zoom out"></button><button id="rs" data-ic="reset" aria-label="Reset view"></button></div>
+</div>
+<footer>
+  <div class="row" id="tools"></div>
+  <div class="row" id="chips"></div>
+  <div id="info" aria-live="polite"></div>
+</footer>
+</div>
+<script src="../vendor/three.min.js"></script>
+<script src="./placenta.js"></script>
+</body>
+</html>

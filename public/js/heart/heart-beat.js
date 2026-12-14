@@ -239,7 +239,7 @@ function tidy(p){
   var r=b.getBoundingClientRect();
   return !b.closest('#hbp,#hbe,#hb12')&&r.width>35&&r.width<70&&r.left<60&&r.top>top+150&&b.textContent.trim().length<3;
  })||null;
- if(wheel){old=wheel.style.cssText;wheel.style.cssText+=';position:fixed;left:10px;right:auto;bottom:auto;transform:none;z-index:8;top:'+(top+8)+'px'}
+ if(wheel){old=wheel.style.cssText;wheel.style.cssText+=';position:fixed;left:10px;right:auto;bottom:auto;transform:none;z-index:8;top:'+(top+34)+'px'}
 }
 var wait=setInterval(function(){
  var p=document.getElementById('hbp'),e=document.getElementById('hbe');
@@ -252,5 +252,35 @@ var wait=setInterval(function(){
  g.onpointerup=function(ev){var d=ev.clientY-y;e.classList.toggle('down',Math.abs(d)<15?!e.classList.contains('down'):d>0)};
  e.insertBefore(g,e.firstChild);
  setInterval(function(){tidy(p)},200);
+},300);
+})();
+/* Heart: hide labels + pan left/right */
+(function(){
+var st=document.createElement('style');
+st.textContent='.hb-nolab{opacity:0!important;pointer-events:none!important}';
+document.head.appendChild(st);
+var off=false,x=0,cv=null;
+var wait=setInterval(function(){
+ var p=document.getElementById('hbp');
+ if(!p||!p.querySelector('[data-clean]'))return;clearInterval(wait);
+ var row=document.createElement('div');row.className='hbs';
+ function add(txt,label,fn){
+  var b=document.createElement('button');b.type='button';b.textContent=txt;b.setAttribute('aria-label',label);
+  b.onclick=function(e){e.stopPropagation();fn(b)};row.appendChild(b);
+ }
+ add('\u25C0','Move heart left',function(){x=Math.max(x-30,-120)});
+ add('\uD83C\uDFF7','Hide or show labels',function(b){off=!off;b.classList.toggle('on',off)});
+ add('\u25B6','Move heart right',function(){x=Math.min(x+30,120)});
+ p.insertBefore(row,p.querySelector('.hbv'));
+ setInterval(function(){
+  var open=p.style.display!=='none';
+  document.querySelectorAll('body *').forEach(function(el){
+   if(el.closest('#hbp,#hbe,#hb12,script,style'))return;
+   var t=el.textContent.trim();
+   if(t.length<120&&/^(superior|inferior|pulmonary|aorta|right|left|coronary)[^:]{0,40}:/i.test(t))el.classList.toggle('hb-nolab',open&&off);
+  });
+  if(!cv)cv=Array.prototype.filter.call(document.querySelectorAll('canvas'),function(c){return !c.closest('#hbp,#hbe,#hb12')&&c.clientWidth>200&&c.clientHeight>200})[0];
+  if(cv)cv.style.translate=open&&x?x+'px 0':'';
+ },150);
 },300);
 })();

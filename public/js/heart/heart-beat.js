@@ -226,7 +226,7 @@ css.textContent='@media(max-width:600px){#hbp{top:calc(env(safe-area-inset-top,0
 '#hbp button{flex:none;width:34px;min-height:34px!important;justify-content:center;font-size:0!important}'+
 '#hbp [data-graph]::after{content:"PV";font-size:11px}#hbp [data-ecg]::after{content:"\u223F";font-size:20px}#hbp [data-twelve]::after{content:"12";font-size:12px}#hbp [data-clean]::after{content:"\uD83D\uDC41";font-size:16px}'+
 '#hbp.clean button:not([data-clean]){display:none}#hbp.clean~#hbe,#hbp.clean canvas{display:none}}'+
-'#hbe .grip{display:block;width:100%;height:22px;border:0;background:none;color:#6bc8c2;pointer-events:auto;touch-action:none}#hbe.down>:not(.grip){display:none}';
+'#hbe .grip{display:block;width:50%;height:22px;border:0;background:none;color:#6bc8c2;pointer-events:auto;touch-action:none}#hbe.down>:not(.grip){display:none}';
 document.head.appendChild(css);
 var t=setInterval(function(){
  var p=document.getElementById('hbp'),e=document.getElementById('hbe');

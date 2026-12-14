@@ -23,3 +23,4 @@ No quiz, test or assessment feature in any mode. The platform only visualises an
 4. Each module keeps its tags in its own `*-modes.js` file next to its other files.
 5. Main-viewer live motion (heartbeat, breathing, muscle contraction) runs only when `AtlasModes.isLive()`.
 6. 5D function modules live in `public/js/function/` and register through `AtlasModes.tag` + the module's own node.
+7. The 5D heart takes motion, valve timing, sounds and pressures from `public/js/heart/heart-model.js`, a port of `scripts/model/heart_model.py`. Change both together.

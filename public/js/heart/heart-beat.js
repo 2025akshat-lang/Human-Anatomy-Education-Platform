@@ -344,7 +344,9 @@ st.textContent='@media(max-width:600px){'+
 'html #hbp.hbmin .hbr [data-clean]{display:none!important}'+
 'html #hbp .hbr{cursor:pointer;-webkit-user-select:none;user-select:none}'+
 'html #hbp.hbmin .hbr::after{content:"\\25BE";margin-left:6px;font-size:12px;opacity:.7}'+
-'}';
+'}'+
+'#dv.hb-open #dtt{font-size:0!important}'+
+'#dv.hb-open .tx-btn{display:none!important}';
 document.head.appendChild(st);
 var min=false,tries=0;
 var wait=setInterval(function(){
@@ -358,15 +360,17 @@ var wait=setInterval(function(){
  });
  setInterval(function(){
   document.querySelectorAll('body *').forEach(function(el){
-   if(el.closest('#hbp,#hbe,#hb12,#hbx,#hbpan,script,style')||el.querySelector('button'))return;
-   var t=el.textContent.trim().toLowerCase().replace(/\s+/g,' ');
-   if(t==='heart: live pumping'||t==='5d function heart: live pumping'||t==='5d functionheart: live pumping')el.style.display='none';
+   if(el.closest('#hbp,#hbe,#hb12,#hbx,#hbpan,script,style,button,a,select,option,li,nav,[data-hbtitle]'))return;
+   Array.prototype.slice.call(el.childNodes).forEach(function(n){
+    if(n.nodeType!==3)return;
+    var v=n.nodeValue||'';
+    if(v.trim().length<40&&/heart:\s*live\s*pumping/i.test(v)){
+     var w=document.createElement('span');w.style.display='none';w.setAttribute('data-hbtitle','');
+     n.parentNode.insertBefore(w,n);w.appendChild(n);
+    }
+   });
   });
-  document.querySelectorAll('button').forEach(function(b){
-   if(b.closest('#hbp,#hbe,#hb12,#hbx,#hbpan,#lockpanel'))return;
-   var h=b.innerHTML||'';
-   if((h.match(/<circle/g)||[]).length>=2&&!b.textContent.trim())b.style.display='none';
-  });
+  document.querySelectorAll('.tx-btn').forEach(function(b){b.style.display='none'});
  },400);
 },300);
 })();

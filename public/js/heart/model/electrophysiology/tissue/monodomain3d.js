@@ -33,9 +33,16 @@ export function createTissue3D(options) {
     );
   }
 
-  const geo = o.mask
-    ? { mask: o.mask, nx, ny, nz, tissueCells: countMask(o.mask) }
-    : ventricleMask({ nx, ny, nz, outer: o.outer, inner: o.inner });
+  /* A solid box of tissue. Needed for any comparison against another solver:
+     the ventricle shell has a cavity, so a probe placed at its centre sits in
+     empty space and never activates, and a probe near the axis measures a
+     different path length than one in a box. Comparisons across geometries
+     produced two wrong conclusions before this option existed. */
+  const geo = o.geometry === 'box'
+    ? { mask: new Uint8Array(nx * ny * nz).fill(1), nx, ny, nz, tissueCells: nx * ny * nz }
+    : (o.mask
+        ? { mask: o.mask, nx, ny, nz, tissueCells: countMask(o.mask) }
+        : ventricleMask({ nx, ny, nz, outer: o.outer, inner: o.inner }));
 
   const mask = geo.mask;
   const n = nx * ny * nz;
@@ -130,7 +137,7 @@ export function createTissue3D(options) {
 
   return {
     nx, ny, nz, dx, dt, D, params,
-    mask, u, v, tissueCells: geo.tissueCells,
+    mask, u, v, tissueCells: geo.tissueCells, geometry: o.geometry || 'shell',
     idx, step, run, reset, stimulusSlab, activity, excitedCount,
     time: () => time,
     steps: () => steps,

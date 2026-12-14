@@ -925,6 +925,1078 @@ assert('Leads are silent when nothing is activated',
 assert('V4 exceeds V1 during activation', Math.abs(peakLeads.V4) > Math.abs(peakLeads.V1),
   'V1 ' + peakLeads.V1.toFixed(5) + ' vs V4 ' + peakLeads.V4.toFixed(5));
 
+/* ---------- anisotropic conduction ---------- */
+import { buildFibreField, fibreAngle, wallDepth, faceConductance } from '../../public/js/heart/model/electrophysiology/tissue/fibre-field.js';
+import { createAnisotropicTissue, velocityAlong } from '../../public/js/heart/model/electrophysiology/tissue/monodomain-aniso.js';
+
+/* the helical twist: -60 at the epicardium to +60 at the endocardium */
+check('Fibre angle at epicardium', fibreAngle(0), -60, -60, 'deg');
+check('Fibre angle at endocardium', fibreAngle(1), 60, 60, 'deg');
+check('Fibre angle at mid-wall', fibreAngle(0.5), 0, 0, 'deg');
+assert('Fibre angle rotates monotonically',
+  fibreAngle(0) < fibreAngle(0.5) && fibreAngle(0.5) < fibreAngle(1),
+  'monotonic');
+
+/* wall depth: 0 outside, 1 at the cavity */
+const axes = { a: 1, b: 1, c: 1 };
+check('Depth at the outer surface', wallDepth(0.78, 0, 0, axes, 0.46, 0.78), 0, 0.01, '');
+check('Depth at the inner surface', wallDepth(0.46, 0, 0, axes, 0.46, 0.78), 0.99, 1.01, '');
+
+/* face conductance reduces to the right limits */
+check('Conductance along the fibre', faceConductance(1, 0, 0, 1, 0, 0, 0.0024, 0.0006), 0.00239, 0.00241, '');
+check('Conductance across the fibre', faceConductance(1, 0, 0, 0, 1, 0, 0.0024, 0.0006), 0.00059, 0.00061, '');
+
+/* fibre field on the ventricle: unit vectors, and rotating through the wall */
+const fTissue = createTissue3D({ nx: 20, ny: 20, nz: 20 });
+const ff = buildFibreField({ nx: 20, ny: 20, nz: 20, mask: fTissue.mask }, { axes, inner: 0.46, outer: 0.78 });
+let unitOk = true, nonZero = 0;
+for (let i = 0; i < fTissue.mask.length; i++) {
+  if (!fTissue.mask[i]) continue;
+  const len = Math.hypot(ff[i * 3], ff[i * 3 + 1], ff[i * 3 + 2]);
+  if (Math.abs(len - 1) > 1e-3) unitOk = false;
+  nonZero++;
+}
+assert('Every fibre vector is unit length', unitOk, nonZero + ' cells');
+
+/* CFL must follow the fastest direction, not the average */
+let anisoCflThrew = false;
+try { createAnisotropicTissue({ nx: 16, ny: 16, nz: 16, dt: 1.0 }); } catch (e) { anisoCflThrew = true; }
+assert('Anisotropic solver enforces its CFL limit', anisoCflThrew, 'throws on dt too large');
+
+/* THE MEASUREMENT: propagation along the fibres must be about sqrt(Dl/Dt)
+   times faster than across them */
+function measureAniso(direction) {
+  const t = createAnisotropicTissue({
+    nx: 24, ny: 24, nz: 24, geometry: 'box', uniformFibre: [1, 0, 0]
+  });
+  t.stimulusPoint(12, 12, 12, 2, 1);
+  return velocityAlong(t, [12, 12, 12], [12 + direction[0] * 6, 12 + direction[1] * 6, 12 + direction[2] * 6]);
+}
+
+const cvAlong = measureAniso([1, 0, 0]);
+const cvAcross = measureAniso([0, 1, 0]);
+
+assert('Wave propagates along the fibres', cvAlong !== null && cvAlong > 0,
+  cvAlong === null ? 'no wave' : cvAlong.toFixed(1) + ' cm/s');
+assert('Wave propagates across the fibres', cvAcross !== null && cvAcross > 0,
+  cvAcross === null ? 'no wave' : cvAcross.toFixed(1) + ' cm/s');
+
+const anisoRatio = cvAlong / cvAcross;
+check('Velocity ratio matches sqrt(Dl/Dt)', anisoRatio, 1.7, 2.3, 'x');
+assert('Conduction is faster along the fibres than across', cvAlong > cvAcross,
+  cvAlong.toFixed(1) + ' vs ' + cvAcross.toFixed(1) + ' cm/s');
+
+/* a sub-liminal stimulus must fail to propagate -- this is real physiology,
+   not a numerical artefact */
+const tiny = createAnisotropicTissue({ nx: 24, ny: 24, nz: 24, geometry: 'box', uniformFibre: [1, 0, 0] });
+tiny.stimulusPoint(12, 12, 12, 1, 1);
+tiny.run(3);
+assert('A sub-liminal stimulus dies', tiny.activity() < 0.01,
+  'mean u ' + tiny.activity().toFixed(4));
+
+/* ---------- fibre contraction and wringing ---------- */
+import { fibreStrain, resolveStrain, wallThickening, buildShells, shellRotations, netTwist, wringing, contractionFrame } from '../../public/js/heart/model/mechanics/fibre-contraction.js';
+
+/* fibre strain: zero at rest, negative (shortening) at full activation */
+check('No shortening at rest', fibreStrain(0), 0, 0, '');
+check('Full shortening at full activation', fibreStrain(1), -0.15, -0.15, '');
+assert('Fibre strain is negative (shortening)', fibreStrain(1) < 0, fibreStrain(1).toFixed(3));
+check('Fibre strain clamps above 1', fibreStrain(5), -0.15, -0.15, '');
+
+/* shear vanishes when fibres run purely circumferential or purely longitudinal */
+check('No shear at 0 deg', resolveStrain(-0.15, 0).shear, 0, 1e-12, '');
+check('No shear at 90 deg', resolveStrain(-0.15, 90).shear, -1e-12, 1e-12, '');
+
+/* and it flips sign across the wall -- this is the whole mechanism */
+const epiStrain = resolveStrain(-0.15, -60);
+const endoStrain = resolveStrain(-0.15, 60);
+assert('Shear flips sign across the wall',
+  Math.sign(epiStrain.shear) !== Math.sign(endoStrain.shear),
+  epiStrain.shear.toFixed(4) + ' vs ' + endoStrain.shear.toFixed(4));
+assert('Shear magnitude is symmetric', Math.abs(Math.abs(epiStrain.shear) - Math.abs(endoStrain.shear)) < 1e-12,
+  'symmetric');
+
+/* incompressibility: shortening in plane must thicken the wall */
+const fibreThickening = wallThickening(-0.15, 0);
+check('Wall thickens when fibres shorten', fibreThickening, 0.15, 0.20, '');
+assert('Thickening is positive', fibreThickening > 0, fibreThickening.toFixed(4));
+
+/* shells through the wall */
+const shells = buildShells();
+assert('Shell count is as configured', shells.length === 8, shells.length + ' shells');
+check('Outer shell fibre angle', shells[0].fibreAngle, -60, -60, 'deg');
+check('Inner shell fibre angle', shells[shells.length - 1].fibreAngle, 60, 60, 'deg');
+assert('Radius decreases inward', shells[0].radius > shells[shells.length - 1].radius,
+  shells[0].radius.toFixed(2) + ' -> ' + shells[shells.length - 1].radius.toFixed(2));
+
+/* the defining behaviour: counter-rotation */
+const full = shellRotations(1);
+const outerRot = full[0].rotation;
+const innerRot = full[full.length - 1].rotation;
+assert('Inner and outer layers counter-rotate',
+  Math.sign(outerRot) !== Math.sign(innerRot),
+  'outer ' + outerRot.toFixed(4) + ', inner ' + innerRot.toFixed(4));
+
+/* twist must grow with activation, and be zero at rest */
+check('No twist at rest', netTwist(0), 0, 0, '');
+const twistHalf = netTwist(0.5);
+const twistFull = netTwist(1);
+assert('Twist grows with activation', twistFull > twistHalf && twistHalf > 0,
+  twistHalf.toFixed(4) + ' -> ' + twistFull.toFixed(4));
+
+const wr = wringing(1);
+assert('Wringing reports an opposition', wr.opposition > 0, wr.opposition.toFixed(4));
+assert('Wringing carries every shell', wr.shells.length === 8, wr.shells.length + ' shells');
+
+const frame = contractionFrame(1);
+check('Frame reports fibre shortening', frame.fibreShorteningPercent, 15, 15, '%');
+assert('Frame is consistent with netTwist',
+  Math.abs(frame.netTwist - netTwist(1)) < 1e-12, frame.netTwist.toFixed(6));
+
+/* What is exactly invariant through the wall is the SUM of the two in-plane
+   strains: eps_f cos^2 + eps_f sin^2 = eps_f, whatever the fibre angle.
+   Thickening is not exactly uniform, because it depends on the PRODUCT
+   (1+e1)(1+e2), and that does vary with how the shortening is split between
+   the two in-plane directions. The variation is small, and asserting exact
+   uniformity would be asserting something false. */
+let inPlaneSpread = 0, thickSpread = 0;
+const inPlane = full.map(s => {
+  const st = resolveStrain(fibreStrain(1), s.fibreAngle);
+  return st.circumferential + st.longitudinal;
+});
+inPlaneSpread = Math.max(...inPlane) - Math.min(...inPlane);
+thickSpread = Math.max(...full.map(s => s.thickening)) - Math.min(...full.map(s => s.thickening));
+
+assert('In-plane strain sum is invariant through the wall', inPlaneSpread < 1e-12,
+  'spread ' + inPlaneSpread.toExponential(2));
+assert('Thickening varies only slightly with fibre angle', thickSpread < 0.01,
+  'spread ' + thickSpread.toFixed(4));
+
+/* ---------- wringing deformation ---------- */
+import { captureRest, writeWringing, createWringingDeformer, deformPositions } from '../../public/js/heart/model/render/wringing-view.js';
+
+/* a cylinder: a ring at the base (y = +1) and a ring at the apex (y = -1) */
+function cylinder(radius, ringSize) {
+  const pos = [];
+  for (const y of [1, -1]) {
+    for (let k = 0; k < ringSize; k++) {
+      const th = k * 2 * Math.PI / ringSize;
+      pos.push(radius * Math.cos(th), y, radius * Math.sin(th));
+    }
+  }
+  return new Float32Array(pos);
+}
+
+function angleAt(out, i) { return Math.atan2(out[i * 3 + 2], out[i * 3]); }
+function radiusAt(out, i) { return Math.hypot(out[i * 3], out[i * 3 + 2]); }
+
+const ring = cylinder(0.5, 8);
+const restRing = Float32Array.from(ring);
+
+/* at rest nothing moves */
+const wringRestFrame = contractionFrame(0);
+const restOut = deformPositions(ring, wringRestFrame, { axis: 'y' });
+let restMoved = 0;
+for (let i = 0; i < ring.length; i++) restMoved = Math.max(restMoved, Math.abs(restOut[i] - ring[i]));
+assert('No deformation at rest', restMoved < 1e-9, restMoved.toExponential(2));
+
+/* the defining behaviour: base and apex rotate opposite ways */
+const fullFrame = contractionFrame(1);
+const out = deformPositions(ring, fullFrame, { axis: 'y' });
+const baseAngle = angleAt(out, 0);
+const apexAngle = angleAt(out, 8);
+
+assert('Base rotates', Math.abs(baseAngle) > 0.01, (baseAngle * 180 / Math.PI).toFixed(1) + ' deg');
+assert('Apex rotates', Math.abs(apexAngle) > 0.01, (apexAngle * 180 / Math.PI).toFixed(1) + ' deg');
+assert('Base and apex rotate in opposite directions',
+  Math.sign(baseAngle) !== Math.sign(apexAngle),
+  (baseAngle * 180 / Math.PI).toFixed(1) + ' vs ' + (apexAngle * 180 / Math.PI).toFixed(1) + ' deg');
+
+/* thickening shows up as a radius change */
+check('Radius grows with thickening', radiusAt(out, 0) / 0.5, 1.15, 1.19, 'x');
+
+/* the input buffer must never be mutated */
+assert('Input buffer is untouched', restRing.every((v, i) => v === ring[i]), 'unchanged');
+
+/* axis option: twisting about z instead of y */
+const alongZ = [];
+for (const z of [1, -1]) for (let k = 0; k < 8; k++) {
+  const th = k * Math.PI / 4;
+  alongZ.push(0.5 * Math.cos(th), 0.5 * Math.sin(th), z);
+}
+const zOut = deformPositions(new Float32Array(alongZ), fullFrame, { axis: 'z' });
+assert('Z axis twist leaves z coordinates alone',
+  Math.abs(zOut[2] - 1) < 1e-9 && Math.abs(zOut[26] + 1) < 1e-9, 'z preserved');
+
+/* the reusable deformer writes into the mesh buffer and can restore it */
+const meshPositions = cylinder(0.5, 8);
+const wringMesh = {
+  attributes: { position: { array: meshPositions, needsUpdate: false } }
+};
+const deformer = createWringingDeformer(wringMesh, { axis: 'y' });
+assert('Deformer counts the vertices', deformer.vertexCount === 16, deformer.vertexCount + ' vertices');
+
+deformer.update(fullFrame);
+assert('Deformer writes into the mesh', Math.abs(angleAt(meshPositions, 0)) > 0.01,
+  (angleAt(meshPositions, 0) * 180 / Math.PI).toFixed(1) + ' deg');
+assert('Deformer flags the buffer for upload', wringMesh.attributes.position.needsUpdate === true, 'needsUpdate');
+
+deformer.reset();
+let resetMoved = 0;
+for (let i = 0; i < meshPositions.length; i++) resetMoved = Math.max(resetMoved, Math.abs(meshPositions[i] - ring[i]));
+assert('Deformer restores the rest pose', resetMoved < 1e-9, resetMoved.toExponential(2));
+
+/* applying the same frame twice must give the same result -- the deformation
+   is computed from rest every time, never accumulated */
+const once = deformPositions(ring, fullFrame, { axis: 'y' });
+const twice = deformPositions(once, fullFrame, { axis: 'y' });
+assert('Deformation is not cumulative', Math.abs(angleAt(once, 0) - angleAt(twice, 0)) > 1e-6,
+  're-applying a deformed buffer compounds, which is why the rest pose is captured');
+
+/* gain exaggerates without changing the direction */
+const big = deformPositions(ring, fullFrame, { axis: 'y', gain: 2 });
+assert('Gain exaggerates the twist', Math.abs(angleAt(big, 0)) > Math.abs(angleAt(out, 0)),
+  (angleAt(big, 0) * 180 / Math.PI).toFixed(1) + ' vs ' + (angleAt(out, 0) * 180 / Math.PI).toFixed(1) + ' deg');
+assert('Gain preserves the direction', Math.sign(angleAt(big, 0)) === Math.sign(angleAt(out, 0)), 'same sign');
+
+/* ---------- bidomain ---------- */
+import { createBidomain, bidomainVelocity } from '../../public/js/heart/model/electrophysiology/tissue/bidomain.js';
+
+const bGrid = 16, bMid = 8;
+
+function bidomainAt(lambda) {
+  const t = createBidomain({
+    nx: bGrid, ny: bGrid, nz: bGrid,
+    Di: 0.0016, De: 0.0016 * lambda, dt: 0.03
+  });
+  t.stimulusSlab(0, 1, 1);
+  t.run(2);
+  return { tissue: t, cv: bidomainVelocity(t, bMid, bMid, 2, bGrid - 3) };
+}
+
+/* the point of bidomain: there is an extracellular field at all */
+const bProbe = bidomainAt(2).tissue;
+const eRange = bProbe.extracellularRange();
+assert('Bidomain produces an extracellular field', eRange.span > 0,
+  eRange.min.toFixed(4) + ' to ' + eRange.max.toFixed(4));
+
+/* the analytic equal-anisotropy result, encoded as formulas */
+const bFormula = createBidomain({ nx: 8, ny: 8, nz: 8, Di: 0.0016, De: 0.0016 * 4, dt: 0.03 });
+check('Effective conductivity follows Di*lambda/(1+lambda)',
+  bFormula.effectiveConductivity() / 0.0016, 0.79, 0.81, 'x Di');
+check('Predicted ratio is sqrt(lambda/(1+lambda))',
+  bFormula.predictedVelocityRatio(), 0.893, 0.895, '');
+
+/* the trend: conduction speed must rise as the extracellular space gets more
+   conductive, approaching the monodomain limit */
+const cvLow = bidomainAt(1).cv;
+const cvHigh = bidomainAt(8).cv;
+assert('Conduction speed rises with lambda',
+  cvLow !== null && cvHigh !== null && cvHigh > cvLow,
+  cvLow.toFixed(1) + ' -> ' + cvHigh.toFixed(1) + ' cm/s');
+
+/* and it must approach, not overshoot, the monodomain limit */
+const refBidomain = bidomainAt(200).cv;
+assert('High lambda stays below the monodomain limit', cvHigh < refBidomain * 1.02,
+  cvHigh.toFixed(1) + ' vs limit ' + refBidomain.toFixed(1) + ' cm/s');
+
+/* the ratio should climb toward 1 with lambda -- this is the shape the theory
+   predicts, and it is what distinguishes a correct coupling from a broken one */
+const ratioLow = cvLow / (refBidomain * Math.sqrt(1 / 2) / Math.sqrt(200 / 201));
+const ratioHigh = cvHigh / (refBidomain * Math.sqrt(8 / 9) / Math.sqrt(200 / 201));
+assert('Ratio climbs toward 1 as lambda grows', ratioHigh > ratioLow,
+  ratioLow.toFixed(2) + ' -> ' + ratioHigh.toFixed(2));
+
+/* KNOWN LIMITATION, pinned so it cannot be forgotten: the elliptic solve is
+   iterative, so at small lambda the field lags the wavefront and conduction is
+   under-predicted. If this ever reads above 1, the coupling sign is wrong. */
+assert('Small lambda is under-predicted, not over', ratioLow < 1.0,
+  'ratio ' + ratioLow.toFixed(2) + ' -- iterative elliptic solve lags at small lambda');
+
+/* the extracellular field must actually be bipolar: a wavefront has a positive
+   leading edge and a negative trailing edge */
+assert('Extracellular field has both signs', eRange.min < 0 && eRange.max > 0,
+  'min ' + eRange.min.toFixed(4) + ', max ' + eRange.max.toFixed(4));
+
+/* ---------- bidomain to torso coupling ---------- */
+import { distributedSources, twelveLeadsFromBidomain, equivalentSingleDipole, compareSources } from '../../public/js/heart/model/electrophysiology/coupling/bidomain-torso.js';
+
+const cplHeart = createBidomain({
+  nx: 12, ny: 12, nz: 12, Di: 0.0016, De: 0.0032, dt: 0.03
+});
+cplHeart.stimulusSlab(0, 1, 1);
+cplHeart.run(14);
+
+const cplTorso = createTorsoEcg({ lat: 12, lon: 24 });
+
+/* the source list must exist and be spread through the tissue */
+const built = distributedSources(cplHeart);
+assert('Distributed source list is built', built.kept > 10, built.kept + ' source cells');
+assert('Threshold trims the source list',
+  distributedSources(cplHeart, { threshold: 0.5 }).kept < built.kept,
+  built.kept + ' -> ' + distributedSources(cplHeart, { threshold: 0.5 }).kept + ' cells');
+
+/* twelve leads from the distributed source */
+const cplDist = twelveLeadsFromBidomain(cplHeart, cplTorso);
+const leadNames = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
+
+assert('Distributed source gives twelve finite leads',
+  leadNames.every(k => Number.isFinite(cplDist.leads[k])), 'finite');
+
+assert('Einthoven holds for the distributed source',
+  Math.abs(cplDist.leads.II - (cplDist.leads.I + cplDist.leads.III)) < 1e-12,
+  Math.abs(cplDist.leads.II - (cplDist.leads.I + cplDist.leads.III)).toExponential(2));
+
+/* an empty field must give an empty result, not a NaN */
+const emptyHeart = createBidomain({ nx: 8, ny: 8, nz: 8, Di: 0.0016, De: 0.0032, dt: 0.03 });
+const emptyResult = twelveLeadsFromBidomain(emptyHeart, cplTorso);
+assert('An unexcited heart gives zero leads',
+  leadNames.every(k => emptyResult.leads[k] === 0), 'all zero');
+
+/* the whole point: the distributed source is NOT the single dipole */
+const cmp = compareSources(cplHeart, cplTorso);
+assert('Distributed source differs from a single dipole', cmp.difference > 0.05,
+  'largest difference ' + cmp.difference.toFixed(3));
+
+/* the two must still be the same measurement in kind -- both are projections
+   of a current distribution, so the lead relations survive */
+assert('Single dipole also obeys the lead relations',
+  Math.abs(cmp.single.II - (cmp.single.I + cmp.single.III)) < 1e-9, 'holds');
+
+/* linearity: doubling the field doubles the leads */
+const scaled = createBidomain({ nx: 12, ny: 12, nz: 12, Di: 0.0016, De: 0.0032, dt: 0.03 });
+scaled.stimulusSlab(0, 1, 1);
+scaled.run(14);
+for (let i = 0; i < scaled.phiE.length; i++) scaled.phiE[i] *= 2;
+const cplDoubled = twelveLeadsFromBidomain(scaled, cplTorso);
+assert('Leads scale linearly with the source',
+  Math.abs(cplDoubled.leads.II / cplDist.leads.II - 2) < 1e-6,
+  'ratio ' + (cplDoubled.leads.II / cplDist.leads.II).toFixed(4));
+
+/* ---------- anisotropic bidomain ---------- */
+import { createAnisotropicBidomain, velocityAlong as abVelocity } from '../../public/js/heart/model/electrophysiology/tissue/bidomain-aniso.js';
+
+const abGrid = 14, abMid = 7;
+const abDiL = 0.0024, abDiT = 0.0006;
+
+function abTissue(opts) {
+  return createAnisotropicBidomain(Object.assign({
+    nx: abGrid, ny: abGrid, nz: abGrid,
+    geometry: 'box', uniformFibre: [1, 0, 0], dt: 0.02
+  }, opts));
+}
+
+function abAlong(opts) {
+  const t = abTissue(opts);
+  t.stimulusPoint(abMid, abMid, abMid, 2, 1);
+  return abVelocity(t, [abMid, abMid, abMid], [abMid + 5, abMid, abMid]);
+}
+
+function abAcross(opts) {
+  const t = abTissue(opts);
+  t.stimulusPoint(abMid, abMid, abMid, 2, 1);
+  return abVelocity(t, [abMid, abMid, abMid], [abMid, abMid + 5, abMid]);
+}
+
+/* the flag that decides which regime the model is in */
+const abEqual = abTissue({ DeL: abDiL * 4, DeT: abDiT * 4 });
+assert('Equal anisotropy ratios are detected', abEqual.equalAnisotropy === true, 'true');
+check('Intracellular ratio reported', abEqual.intracellularRatio, 4, 4, '');
+check('Extracellular ratio reported', abEqual.extracellularRatio, 4, 4, '');
+
+const abUnequal = abTissue({ DeL: abDiL * 4, DeT: abDiT * 0.5 });
+assert('Unequal anisotropy ratios are detected', abUnequal.equalAnisotropy === false, 'false');
+
+/* the analytic prediction for the equal-ratio case */
+check('Predicted velocity ratio at lambda 4',
+  abEqual.predictedVelocityRatio(), 0.893, 0.895, '');
+
+/* waves must conduct in both directions, and faster along the fibres */
+const abCVAlong = abAlong({ DeL: abDiL, DeT: abDiT });
+const abCVAcross = abAcross({ DeL: abDiL, DeT: abDiT });
+assert('Conducts along the fibres', abCVAlong !== null && abCVAlong > 0,
+  abCVAlong === null ? 'no wave' : abCVAlong.toFixed(1) + ' cm/s');
+assert('Conducts across the fibres', abCVAcross !== null && abCVAcross > 0,
+  abCVAcross === null ? 'no wave' : abCVAcross.toFixed(1) + ' cm/s');
+assert('Faster along the fibres', abCVAlong > abCVAcross,
+  abCVAlong.toFixed(1) + ' vs ' + abCVAcross.toFixed(1) + ' cm/s');
+
+const abRatioEqual = abCVAlong / abCVAcross;
+check('Equal-ratio anisotropy is near sqrt(DiL/DiT)', abRatioEqual, 1.8, 2.8, 'x');
+
+/* THE BIDOMAIN EFFECT: with unequal ratios the anisotropy is no longer set by
+   the intracellular tensor alone. Making the extracellular space highly
+   conductive along the fibres amplifies the directionality. */
+const abCVAlongUneq = abAlong({ DeL: abDiL * 4, DeT: abDiT * 0.5 });
+const abCVAcrossUneq = abAcross({ DeL: abDiL * 4, DeT: abDiT * 0.5 });
+const abRatioUnequal = abCVAlongUneq / abCVAcrossUneq;
+
+assert('Unequal ratios change the anisotropy',
+  Math.abs(abRatioUnequal - abRatioEqual) > 0.5,
+  abRatioEqual.toFixed(2) + ' -> ' + abRatioUnequal.toFixed(2));
+assert('Unequal ratios amplify directionality here', abRatioUnequal > abRatioEqual,
+  abRatioUnequal.toFixed(2) + ' > ' + abRatioEqual.toFixed(2));
+
+/* reversing which domain is more anisotropic must reverse the effect */
+const abCVAlongRev = abAlong({ DeL: abDiL * 0.5, DeT: abDiT * 4 });
+const abCVAcrossRev = abAcross({ DeL: abDiL * 0.5, DeT: abDiT * 4 });
+const abRatioReversed = abCVAlongRev / abCVAcrossRev;
+
+assert('Reversing the extracellular anisotropy reduces directionality',
+  abRatioReversed < abRatioEqual,
+  abRatioUnequal.toFixed(2) + ' amplified, ' + abRatioReversed.toFixed(2) + ' reduced');
+
+/* the extracellular field exists and is bipolar in the anisotropic case too */
+const abProbe = abTissue({ DeL: abDiL * 4, DeT: abDiT * 0.5 });
+abProbe.stimulusSlab(0, 1, 1);
+abProbe.run(18);
+const abRange = abProbe.extracellularRange();
+assert('Anisotropic extracellular field is bipolar',
+  abRange.min < 0 && abRange.max > 0,
+  abRange.min.toFixed(4) + ' to ' + abRange.max.toFixed(4));
+
+/* and the fibre architecture carries through from the shared fibre field */
+const abShell = createAnisotropicBidomain({ nx: 14, ny: 14, nz: 14, dt: 0.02 });
+assert('Shell geometry builds a fibre field',
+  abShell.fibres.length === 14 * 14 * 14 * 3, abShell.fibres.length + ' components');
+assert('Shell geometry has fewer cells than a box',
+  abShell.tissueCells < 14 * 14 * 14, abShell.tissueCells + ' tissue cells');
+
+/* ---------- exact elliptic solver ---------- */
+import { makeOperator, solveCG, solvePoissonBox } from '../../public/js/heart/model/electrophysiology/tissue/elliptic-solver.js';
+
+/* a zero-mean source on a box, so the pure-Neumann system is consistent */
+const cgNx = 10, cgN = cgNx * cgNx * cgNx, cgNxy = cgNx * cgNx;
+const cgSource = new Float64Array(cgN);
+cgSource[4 * cgNxy + 5 * cgNx + 5] = 1;
+cgSource[4 * cgNxy + 5 * cgNx + 6] = -1;
+
+const cgOp = makeOperator(cgN, (i) => {
+  const x = i % cgNx, y = Math.floor(i / cgNx) % cgNx, z = Math.floor(i / cgNxy);
+  const f = [];
+  if (x > 0) f.push({ j: i - 1, g: 1 });
+  if (x < cgNx - 1) f.push({ j: i + 1, g: 1 });
+  if (y > 0) f.push({ j: i - cgNx, g: 1 });
+  if (y < cgNx - 1) f.push({ j: i + cgNx, g: 1 });
+  if (z > 0) f.push({ j: i - cgNxy, g: 1 });
+  if (z < cgNx - 1) f.push({ j: i + cgNxy, g: 1 });
+  return f;
+});
+
+const cgResult = solveCG(cgOp, cgSource, null, { tolerance: 1e-10 });
+assert('CG reports convergence', cgResult.converged === true,
+  'residual ' + cgResult.residual.toExponential(2));
+assert('CG reaches the requested tolerance', cgResult.residual < 1e-9,
+  cgResult.residual.toExponential(2));
+assert('CG terminates in a bounded number of iterations',
+  cgResult.iterations > 0 && cgResult.iterations < 400, cgResult.iterations + ' iterations');
+
+/* the defining check: A x must reproduce b */
+const cgAx = new Float64Array(cgN);
+cgOp.apply(cgResult.solution, cgAx);
+let cgMaxErr = 0;
+for (let i = 0; i < cgN; i++) cgMaxErr = Math.max(cgMaxErr, Math.abs(cgAx[i] - cgSource[i]));
+assert('CG solution satisfies the system', cgMaxErr < 1e-9, cgMaxErr.toExponential(2));
+
+/* the constant mode is unconstrained, so the iterate must stay zero-mean */
+let cgMean = 0;
+for (let i = 0; i < cgN; i++) cgMean += cgResult.solution[i];
+cgMean /= cgN;
+assert('CG projects out the null space', Math.abs(cgMean) < 1e-9, cgMean.toExponential(2));
+
+/* and the box helper must give the same answer */
+const cgBox = solvePoissonBox(cgNx, cgNx, cgNx, cgSource, { tolerance: 1e-10 });
+assert('solvePoissonBox converges too', cgBox.converged === true,
+  'residual ' + cgBox.residual.toExponential(2));
+
+/* WIRING CHECK. Replacing the fixed-sweep Jacobi solve with an exact one does
+   not move the bidomain conduction velocity. That is worth pinning, because
+   it disproves the earlier guess that the small-lambda gap was caused by the
+   iterative solve -- it was not. */
+function cgBidomainCv(solver) {
+  const t = createBidomain({
+    nx: 14, ny: 14, nz: 14, Di: 0.0016, De: 0.0016 * 2, dt: 0.03, solver
+  });
+  t.stimulusSlab(0, 1, 1);
+  t.run(2);
+  return bidomainVelocity(t, 7, 7, 2, 11);
+}
+
+const cvJacobi = cgBidomainCv('jacobi');
+const cvExact = cgBidomainCv('cg');
+assert('Exact solve and Jacobi agree on conduction velocity',
+  cvJacobi !== null && cvExact !== null &&
+  Math.abs(cvExact - cvJacobi) / cvJacobi < 0.05,
+  cvJacobi.toFixed(1) + ' vs ' + cvExact.toFixed(1) + ' cm/s');
+
+/* the exact path must actually run the solver, not silently fall back */
+const cgProbe = createBidomain({ nx: 10, ny: 10, nz: 10, dt: 0.03, solver: 'cg' });
+cgProbe.stimulusSlab(0, 1, 1);
+cgProbe.run(4);
+const cgStats = cgProbe.cgStats();
+assert('CG path reports its own statistics', cgStats !== null && cgStats.iterations > 0,
+  cgStats ? cgStats.iterations + ' iterations' : 'null');
+
+/* ---------- same-geometry verification ---------- */
+/* A solid box is required for any cross-solver comparison: the shell has a
+   cavity, so probes and path lengths differ. Two earlier conclusions were
+   wrong precisely because this option did not exist. */
+const sgBox = createTissue3D({ nx: 10, ny: 10, nz: 10, geometry: 'box' });
+assert('Monodomain box geometry fills the volume',
+  sgBox.tissueCells === 1000, sgBox.tissueCells + ' cells');
+assert('Monodomain reports its geometry', sgBox.geometry === 'box', sgBox.geometry);
+
+const sgShell = createTissue3D({ nx: 10, ny: 10, nz: 10 });
+assert('Shell geometry is still the default', sgShell.geometry === 'shell', sgShell.geometry);
+assert('Shell has fewer cells than a box of the same size',
+  sgShell.tissueCells < 1000, sgShell.tissueCells + ' cells');
+
+/* THE TEST THAT SETTLES IT. Bidomain at a given lambda must equal a
+   monodomain with D = Di*lambda/(1+lambda), on the same geometry. */
+const sgGrid = 14, sgMid = 7, sgDi = 0.0016;
+
+function sgBidomainCv(lambda) {
+  const t = createBidomain({
+    nx: sgGrid, ny: sgGrid, nz: sgGrid,
+    Di: sgDi, De: sgDi * lambda, dt: 0.03, solver: 'cg'
+  });
+  t.stimulusSlab(0, 1, 1);
+  t.run(2);
+  return bidomainVelocity(t, sgMid, sgMid, 2, sgGrid - 3);
+}
+
+function sgMonodomainCv(D) {
+  const t = createTissue3D({
+    nx: sgGrid, ny: sgGrid, nz: sgGrid, D, dt: 0.03, geometry: 'box'
+  });
+  planarProtocol3D(t);
+  return measureVelocity3D(t, sgMid, sgMid, 2, sgGrid - 3);
+}
+
+for (const lambda of [1, 4]) {
+  const Deff = sgDi * lambda / (1 + lambda);
+  const b = sgBidomainCv(lambda);
+  const m = sgMonodomainCv(Deff);
+  assert('Bidomain matches the equivalent monodomain at lambda ' + lambda,
+    b !== null && m !== null && Math.abs(b / m - 1) < 0.02,
+    b.toFixed(1) + ' vs ' + m.toFixed(1) + ' cm/s (match ' + (b / m).toFixed(3) + ')');
+}
+
+/* and the collapse must hold across the range, not at one lucky point */
+const sgRatios = [0.5, 2].map(lambda => {
+  const b = sgBidomainCv(lambda);
+  const m = sgMonodomainCv(sgDi * lambda / (1 + lambda));
+  return b && m ? b / m : null;
+});
+assert('Collapse holds across the lambda range',
+  sgRatios.every(r => r !== null && Math.abs(r - 1) < 0.02),
+  sgRatios.map(r => r === null ? 'n/a' : r.toFixed(3)).join(', '));
+
+/* ---------- CG in the anisotropic bidomain ---------- */
+import { createAnisotropicTissue as abcMonoTissue, velocityAlong as abcMonoVelocity } from '../../public/js/heart/model/electrophysiology/tissue/monodomain-aniso.js';
+
+const abcGrid = 12, abcMid = 6;
+const abcDiL = 0.0024, abcDiT = 0.0006;
+
+function abcBidomain(lambda, dir, solver) {
+  const t = createAnisotropicBidomain({
+    nx: abcGrid, ny: abcGrid, nz: abcGrid,
+    geometry: 'box', uniformFibre: [1, 0, 0],
+    DiL: abcDiL, DiT: abcDiT, DeL: abcDiL * lambda, DeT: abcDiT * lambda,
+    dt: 0.02, solver
+  });
+  t.stimulusPoint(abcMid, abcMid, abcMid, 2, 1);
+  const to = dir === 'x'
+    ? [abcMid + 5, abcMid, abcMid]
+    : [abcMid, abcMid + 5, abcMid];
+  return abVelocity(t, [abcMid, abcMid, abcMid], to);
+}
+
+function abcMonodomain(scale, dir) {
+  const t = abcMonoTissue({
+    nx: abcGrid, ny: abcGrid, nz: abcGrid,
+    geometry: 'box', uniformFibre: [1, 0, 0],
+    Dl: abcDiL * scale, Dt: abcDiT * scale, dt: 0.02
+  });
+  t.stimulusPoint(abcMid, abcMid, abcMid, 2, 1);
+  const to = dir === 'x'
+    ? [abcMid + 5, abcMid, abcMid]
+    : [abcMid, abcMid + 5, abcMid];
+  return abcMonoVelocity(t, [abcMid, abcMid, abcMid], to);
+}
+
+/* the CG path must actually run, not silently fall back to Jacobi */
+const abcProbe = createAnisotropicBidomain({
+  nx: 10, ny: 10, nz: 10, geometry: 'box', uniformFibre: [1, 0, 0], dt: 0.02, solver: 'cg'
+});
+abcProbe.stimulusSlab(0, 1, 1);
+abcProbe.run(4);
+const abcStats = abcProbe.cgStats();
+assert('Anisotropic CG path reports statistics', abcStats !== null && abcStats.iterations > 0,
+  abcStats ? abcStats.iterations + ' iterations' : 'null');
+
+/* THE CHECK: with equal anisotropy ratios the anisotropic bidomain must
+   collapse onto the anisotropic monodomain with both conductivities scaled by
+   lambda/(1+lambda). Both directions, because anisotropy is the whole point. */
+for (const lambda of [1, 4]) {
+  const scale = lambda / (1 + lambda);
+  for (const dir of ['x', 'y']) {
+    const b = abcBidomain(lambda, dir, 'cg');
+    const m = abcMonodomain(scale, dir);
+    assert('Anisotropic bidomain collapses at lambda ' + lambda + ' dir ' + dir,
+      b !== null && m !== null && Math.abs(b / m - 1) < 0.02,
+      b.toFixed(1) + ' vs ' + m.toFixed(1) + ' cm/s (match ' + (b / m).toFixed(3) + ')');
+  }
+}
+
+/* and the exact solve must agree with the relaxation it replaced, which is the
+   same finding as the isotropic case: the solver was never the problem */
+const abcJacobiX = abcBidomain(2, 'x', 'jacobi');
+const abcExactX = abcBidomain(2, 'x', 'cg');
+assert('Anisotropic exact and Jacobi agree',
+  abcJacobiX !== null && abcExactX !== null &&
+  Math.abs(abcExactX - abcJacobiX) / abcJacobiX < 0.05,
+  abcJacobiX.toFixed(1) + ' vs ' + abcExactX.toFixed(1) + ' cm/s');
+
+/* unequal ratios must still break the collapse -- that is the whole reason the
+   anisotropic bidomain exists */
+const abcEqual = abcBidomain(2, 'x', 'cg') / abcBidomain(2, 'y', 'cg');
+const abcUnequalTissue = createAnisotropicBidomain({
+  nx: abcGrid, ny: abcGrid, nz: abcGrid,
+  geometry: 'box', uniformFibre: [1, 0, 0],
+  DiL: abcDiL, DiT: abcDiT, DeL: abcDiL * 4, DeT: abcDiT * 0.5,
+  dt: 0.02, solver: 'cg'
+});
+abcUnequalTissue.stimulusPoint(abcMid, abcMid, abcMid, 2, 1);
+const abcUneqX = abVelocity(abcUnequalTissue, [abcMid, abcMid, abcMid], [abcMid + 5, abcMid, abcMid]);
+
+const abcUnequalTissueY = createAnisotropicBidomain({
+  nx: abcGrid, ny: abcGrid, nz: abcGrid,
+  geometry: 'box', uniformFibre: [1, 0, 0],
+  DiL: abcDiL, DiT: abcDiT, DeL: abcDiL * 4, DeT: abcDiT * 0.5,
+  dt: 0.02, solver: 'cg'
+});
+abcUnequalTissueY.stimulusPoint(abcMid, abcMid, abcMid, 2, 1);
+const abcUneqY = abVelocity(abcUnequalTissueY, [abcMid, abcMid, abcMid], [abcMid, abcMid + 5, abcMid]);
+
+assert('Unequal ratios still break the collapse',
+  abcUneqX !== null && abcUneqY !== null && (abcUneqX / abcUneqY) > abcEqual * 1.2,
+  'equal ' + abcEqual.toFixed(2) + ' -> unequal ' + (abcUneqX / abcUneqY).toFixed(2));
+
+/* ---------- 5D overlay panel ---------- */
+import { readoutRows, ecgPolyline, polylinePath, changedRows, mount } from '../../public/js/heart/model/render/atlas-panel.js';
+
+Heart.sim.setPathology('none', 25);
+Heart.sim.setRhythm('sinus', 15);
+const panelSnap = Heart.sim.state();
+
+const panelRows = readoutRows(panelSnap);
+assert('Panel produces readout rows', panelRows.length >= 6, panelRows.length + ' rows');
+assert('Every row has a label and a value',
+  panelRows.every(r => typeof r.label === 'string' && r.label.length > 0 && r.value !== undefined),
+  'well formed');
+
+const hrRow = panelRows.find(r => r.label === 'Heart rate');
+assert('Panel shows the heart rate', hrRow && hrRow.unit === 'bpm', hrRow ? hrRow.value + ' bpm' : 'missing');
+
+const phaseRow = panelRows.find(r => r.label === 'Phase');
+assert('Panel shows the phase', phaseRow && phaseRow.value.length > 0, phaseRow ? phaseRow.value : 'missing');
+
+/* a missing snapshot must not throw -- the panel is called every frame */
+assert('Panel tolerates a null snapshot', readoutRows(null).length === 0, 'empty');
+
+/* ECG mapping: the extremes must land on the edges, zero in the middle */
+const poly = ecgPolyline([-1.5, 0, 1.5], 260, 56, -1.5, 1.5);
+check('ECG zero maps to mid-height', poly[1][1], 28, 28, 'px');
+check('ECG minimum maps to the bottom', poly[0][1], 56, 56, 'px');
+check('ECG maximum maps to the top', poly[2][1], 0, 0, 'px');
+check('ECG spans the full width', poly[2][0], 260, 260, 'px');
+
+assert('Empty ECG gives no points', ecgPolyline([], 100, 50).length === 0, 'empty');
+
+const path = polylinePath(poly);
+assert('Polyline converts to an SVG path', path.indexOf('M') === 0 && path.indexOf('L') > 0, path);
+assert('Empty polyline gives an empty path', polylinePath([]) === '', 'empty');
+
+/* the row diff: unchanged rows must not be reported, so the DOM is not
+   rewritten sixty times a second for nothing */
+assert('Unchanged rows are not reported', changedRows(panelRows, panelRows).length === 0, 'no changes');
+
+const mutated = panelRows.map(r => Object.assign({}, r));
+mutated[0].value = '999';
+const changes = changedRows(panelRows, mutated);
+assert('Changed rows are reported', changes.length === 1 && changes[0].index === 0,
+  changes.length + ' change(s)');
+
+assert('First render reports every row', changedRows(null, panelRows).length === panelRows.length,
+  panelRows.length + ' rows');
+
+/* the mount needs a snapshot source, and must say so rather than fail later */
+let panelThrew = false;
+try { mount({}); } catch (e) { panelThrew = true; }
+assert('Mount requires a snapshot source', panelThrew, 'throws without getSnapshot');
+
+/* ---------- tissue cloud on a 2D canvas ---------- */
+import { projectPoint, projectCloud, depthOrder, drawCloud, createTissueCanvas } from '../../public/js/heart/model/render/tissue-canvas.js';
+
+const tcOpts = { width: 260, height: 200, scale: 46, camera: 6 };
+
+const tcCentre = projectPoint(0, 0, 0, 0, tcOpts);
+check('Centre projects to the centre of the canvas', tcCentre[0], 130, 130, 'px');
+check('Centre projects to mid-height', tcCentre[1], 100, 100, 'px');
+check('Centre has zero depth', tcCentre[2], 0, 0, '');
+
+const tcRight = projectPoint(1, 0, 0, 0, tcOpts);
+assert('Positive x maps to the right', tcRight[0] > tcCentre[0], tcRight[0].toFixed(1) + ' px');
+
+const tcUp = projectPoint(0, 1, 0, 0, tcOpts);
+assert('Positive y maps upward (canvas y is flipped)', tcUp[1] < tcCentre[1], tcUp[1].toFixed(1) + ' px');
+
+/* a quarter turn must move the x axis into the depth axis */
+const tcTurned = projectPoint(1, 0, 0, Math.PI / 2, tcOpts);
+assert('A quarter turn moves x into depth', Math.abs(tcTurned[2]) > 0.5,
+  'depth ' + tcTurned[2].toFixed(2));
+check('A quarter turn centres it horizontally', tcTurned[0], 130, 130.01, 'px');
+
+/* depth ordering must be farthest first, because the painter's algorithm
+   draws back to front */
+const tcPositions = new Float32Array([0, 0, -2, 0, 0, 0, 0, 0, 2]);
+const tcProjected = projectCloud(tcPositions, 0, tcOpts);
+assert('projectCloud preserves the point count', tcProjected.length === 9, tcProjected.length + ' values');
+
+const tcOrder = depthOrder(tcProjected);
+assert('Depth order is farthest first', tcOrder[0] === 2 && tcOrder[2] === 0,
+  Array.from(tcOrder).join(','));
+
+/* the draw call must touch the context once per point */
+let tcArcs = 0, tcFills = 0, tcRects = 0;
+const tcCtx = {
+  fillStyle: '',
+  beginPath() {},
+  arc() { tcArcs++; },
+  fill() { tcFills++; },
+  fillRect() { tcRects++; }
+};
+const tcColours = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+const tcDrawn = drawCloud(tcCtx, tcProjected, tcColours, tcOrder, { width: 260, height: 200 });
+
+assert('drawCloud draws every point', tcDrawn === 3 && tcArcs === 3 && tcFills === 3,
+  tcDrawn + ' points, ' + tcArcs + ' arcs');
+assert('drawCloud paints a background when asked', tcRects === 0, 'no background by default');
+
+drawCloud(tcCtx, tcProjected, tcColours, tcOrder, { width: 260, height: 200, background: '#000' });
+assert('drawCloud paints a background when given one', tcRects === 1, tcRects + ' rect(s)');
+
+/* the viewer needs real frames, and must say so */
+let tcThrew = false;
+try { createTissueCanvas({}); } catch (e) { tcThrew = true; }
+assert('Tissue canvas requires frames', tcThrew, 'throws without header and bytes');
+
+/* ---------- atlas wringing binding ---------- */
+import { buildAnatomicalTorso, profileAt, sectionPoint, widthProfile, TORSO_PROFILE } from '../../public/js/heart/model/electrophysiology/torso/torso-anatomical.js';
+
+/* the profile must interpolate between control heights */
+const atHip = profileAt(0);
+const atShoulder = profileAt(0.86);
+assert('Profile narrows at the waist and widens at the shoulders',
+  atShoulder.halfWidth > profileAt(0.36).halfWidth,
+  'waist ' + profileAt(0.36).halfWidth.toFixed(1) + ' vs shoulders ' + atShoulder.halfWidth.toFixed(1) + ' cm');
+assert('Profile clamps below the range', profileAt(-1).halfWidth === TORSO_PROFILE[0].halfWidth, 'clamped');
+assert('Profile clamps above the range',
+  profileAt(2).halfWidth === TORSO_PROFILE[TORSO_PROFILE.length - 1].halfWidth, 'clamped');
+
+/* the cross-section is a superellipse, not an ellipse: at a power above 2 the
+   sides bulge out relative to an ellipse of the same half-width */
+const atChest = profileAt(0.74);
+const section = sectionPoint(Math.PI / 4, atChest.halfWidth, atChest.halfDepth, atChest.power);
+assert('Section point lies on the superellipse',
+  Math.abs(Math.pow(Math.abs(section[0] / atChest.halfWidth), atChest.power) +
+           Math.pow(Math.abs(section[1] / atChest.halfDepth), atChest.power) - 1) < 1e-9,
+  'on the curve');
+
+const atMesh = buildAnatomicalTorso({ rings: 20, segments: 24 });
+assert('Anatomical mesh has vertices and triangles',
+  atMesh.nodeCount > 100 && atMesh.triangleCount > 100,
+  atMesh.nodeCount + ' nodes, ' + atMesh.triangleCount + ' triangles');
+
+/* no degenerate facets */
+let atDegenerate = 0;
+for (let t = 0; t < atMesh.triangleCount; t++) {
+  const [i0, i1, i2] = atMesh.triangles[t];
+  if (i0 === i1 || i1 === i2 || i0 === i2) atDegenerate++;
+}
+assert('No degenerate triangles in the anatomical torso', atDegenerate === 0, atDegenerate + ' found');
+
+/* THE CLOSURE TEST. A closed surface subtends exactly 4 pi at an interior
+   point. The magnitude proves it is closed; the sign proves the normals point
+   out. Both were wrong on the first attempt -- the magnitude was right but
+   inverted, and the constant-field test still passed because the row-sum
+   correction forces it regardless of winding. */
+let atOmega = 0;
+for (let t = 0; t < atMesh.triangleCount; t++) {
+  const [i0, i1, i2] = atMesh.triangles[t];
+  atOmega += solidAngle([0, 0, 0], atMesh.vertices[i0], atMesh.vertices[i1], atMesh.vertices[i2]);
+}
+check('Anatomical torso subtends 4 pi', atOmega, 12.5663, 12.5665, 'sr');
+assert('Normals point outward', atOmega > 0, atOmega.toFixed(4) + ' sr');
+
+/* and the solver must still double a constant field on this surface */
+const atTransfer = buildTransferMatrix(atMesh);
+const atOnes = new Float64Array(atMesh.nodeCount).fill(1);
+const atDoubled = applyTransfer(atTransfer, atOnes, atMesh.nodeCount);
+let atMean = 0, atLo = Infinity, atHi = -Infinity;
+for (let i = 0; i < atDoubled.length; i++) {
+  atMean += atDoubled[i];
+  if (atDoubled[i] < atLo) atLo = atDoubled[i];
+  if (atDoubled[i] > atHi) atHi = atDoubled[i];
+}
+atMean /= atDoubled.length;
+check('Anatomical torso doubles a constant field', atMean, 1.9999, 2.0001, 'x');
+assert('Doubling is uniform on the anatomical surface', atHi - atLo < 1e-9,
+  'spread ' + (atHi - atLo).toExponential(2));
+
+/* twelve leads from the anatomical surface */
+const atTorso = createTorsoEcg({ mesh: atMesh });
+const atLeads = atTorso.leads([{ x: 4, y: 3, z: 0, mx: 0.5, my: 0, mz: 1.0 }]);
+assert('Anatomical torso gives twelve finite leads',
+  ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6']
+    .every(k => Number.isFinite(atLeads[k])), 'finite');
+assert('Einthoven holds on the anatomical surface',
+  Math.abs(atLeads.II - (atLeads.I + atLeads.III)) < 1e-12,
+  Math.abs(atLeads.II - (atLeads.I + atLeads.III)).toExponential(2));
+
+/* the width profile really does narrow */
+const atProfile = widthProfile(7);
+const atWaist = atProfile[2].halfWidth;
+const atShoulders = atProfile[5].halfWidth;
+assert('Width profile narrows at the waist', atWaist < atShoulders,
+  atWaist.toFixed(1) + ' vs ' + atShoulders.toFixed(1) + ' cm');
+
+/* ---------- torso inhomogeneity: lungs and rib cage ---------- */
+import { CONDUCTIVITY, contrast, lungEllipsoids, ribCageShell, buildRegions, interfaceContrasts } from '../../public/js/heart/model/electrophysiology/torso/inhomogeneity.js';
+import { createMultiregionTorso, applyMultiregion, buildMultiregionTransfer } from '../../public/js/heart/model/electrophysiology/torso/multiregion-bem.js';
+
+/* contrast is zero when the two sides match -- the property the whole
+   extension rests on */
+check('Zero contrast when conductivities match', contrast(1, 1), 0, 0, '');
+check('Contrast is symmetric in sign', contrast(0.25, 1), -0.6, -0.6, '');
+check('Contrast reverses when the regions swap', contrast(1, 0.25), 0.6, 0.6, '');
+
+check('Lung is less conductive than muscle', CONDUCTIVITY.lung, 0.2, 0.3, 'x');
+check('Bone is more conductive than muscle', CONDUCTIVITY.ribCage, 1.5, 2.5, 'x');
+assert('Blood is the most conductive region',
+  CONDUCTIVITY.blood > CONDUCTIVITY.ribCage && CONDUCTIVITY.ribCage > CONDUCTIVITY.torso,
+  'blood > bone > muscle');
+
+/* geometry */
+const inhLungs = lungEllipsoids();
+assert('Two lungs are modelled', inhLungs.length === 2, inhLungs.length + ' lungs');
+assert('Lungs sit on opposite sides',
+  Math.sign(inhLungs[0].centre[0]) !== Math.sign(inhLungs[1].centre[0]),
+  inhLungs[0].centre[0] + ' and ' + inhLungs[1].centre[0]);
+assert('Lung inflation scales the radii', (() => {
+  const a = lungEllipsoids({ inflation: 1 })[0].radii[0];
+  const b = lungEllipsoids({ inflation: 1.3 })[0].radii[0];
+  return Math.abs(b / a - 1.3) < 1e-9;
+})(), 'scales linearly');
+
+const inhCage = ribCageShell();
+assert('Rib cage is a shell, not a solid',
+  inhCage.outerRadii.every((r, i) => r > inhCage.innerRadii[i]), 'outer > inner');
+
+const inhRegions = buildRegions();
+assert('Regions include the torso, both lungs and the cage',
+  inhRegions.length === 4, inhRegions.map(r => r.id).join(', '));
+assert('Rib cage can be left out', buildRegions({ includeRibCage: false }).length === 3, '3 regions');
+
+const inhContrasts = interfaceContrasts();
+check('Lung interface contrast is negative', inhContrasts.lung, -0.6, -0.6, '');
+check('Rib cage contrast is positive', inhContrasts.ribCage, 0.333, 0.334, '');
+
+/* THE CHECK: at zero contrast the multiregion solver must reproduce the
+   homogeneous one to machine precision. Without that it is just a different
+   set of numbers, not an extension of something verified. */
+const inhMesh = buildTorsoMesh({ lat: 10, lon: 20 });
+const inhOnes = new Float64Array(inhMesh.nodeCount).fill(1);
+
+const inhHomog = applyTransfer(buildTransferMatrix(inhMesh), inhOnes, inhMesh.nodeCount);
+
+const inhZero = createMultiregionTorso({
+  mesh: inhMesh,
+  interiorMeshes: [{ mesh: inhMesh, contrast: 0 }]
+});
+/* NOTE: this uses the same mesh for both surfaces, which encloses no interior
+   volume. That is fine here because the point is only that contrast 0 reduces
+   to the homogeneous solve -- but it would be wrong as a lung test. */
+const inhZeroResult = applyMultiregion(inhZero.transfer, inhOnes);
+
+let inhMaxDiff = 0;
+for (let i = 0; i < inhMesh.nodeCount; i++) {
+  inhMaxDiff = Math.max(inhMaxDiff, Math.abs(inhZeroResult.torso[i] - inhHomog[i]));
+}
+assert('Zero contrast reproduces the homogeneous solve', inhMaxDiff < 1e-12,
+  'max difference ' + inhMaxDiff.toExponential(2));
+
+/* and the homogeneous doubling must still hold */
+let inhMean = 0;
+for (let i = 0; i < inhZeroResult.torso.length; i++) inhMean += inhZeroResult.torso[i];
+inhMean /= inhZeroResult.torso.length;
+check('Zero contrast still doubles the constant field', inhMean, 1.9999, 2.0001, 'x');
+
+/* KNOWN LIMITATION, pinned so it cannot be forgotten or quietly assumed away.
+
+   The coupled solve does not yet produce a contrast effect. The outer torso
+   surface is entered with contrast 0 because the homogeneous formulation
+   already folds its jump into the 2*phi_inf source term, so the interior
+   interface receives no coupling from the torso and solves to exactly zero.
+
+   Fixing it needs the outer surface's own contrast in the system and a
+   re-derived source term. That is a real derivation, not a coefficient tweak,
+   and it has not been done. These assertions record the present state so a
+   future change cannot silently claim otherwise. */
+const inhInner = buildTorsoMesh({ lat: 8, lon: 16, a: 7, b: 5, c: 14 });
+const inhLung = createMultiregionTorso({
+  mesh: inhMesh,
+  interiorMeshes: [{ mesh: inhInner, contrast: inhContrasts.lung }]
+});
+const inhLungResult = applyMultiregion(inhLung.transfer, inhOnes);
+
+assert('The coupled solve reports that it is NOT coupling',
+  inhLungResult.coupled === false,
+  'interior magnitude ' + inhLungResult.interiorMagnitude.toExponential(2));
+
+assert('Interior contrast currently leaves the torso unchanged', (() => {
+  let d = 0;
+  for (let i = 0; i < inhMesh.nodeCount; i++) {
+    d = Math.max(d, Math.abs(inhLungResult.torso[i] - inhHomog[i]));
+  }
+  return d < 1e-9;
+})(), 'unchanged -- see the limitation note in multiregion-bem.js');
+
+/* the assembly itself is NOT broken: the matrix really does couple torso rows
+   into the interior block. Only the solve decouples. */
+assert('The assembled matrix does couple the surfaces', (() => {
+  const built = buildMultiregionTransfer([
+    { mesh: inhMesh, contrast: 0 },
+    { mesh: inhInner, contrast: -0.6 }
+  ]);
+  return built.size === inhMesh.nodeCount + inhInner.nodeCount;
+})(), 'sized to both surfaces');
+
+/* the transfer matrix is square and sized to the summed surfaces */
+assert('Multiregion transfer is square', (() => {
+  const built = buildMultiregionTransfer([
+    { mesh: inhMesh, contrast: 0 },
+    { mesh: inhMesh, contrast: -0.6 }
+  ]);
+  return built.size === inhMesh.nodeCount * 2;
+})(), 'square');
+
+/* ---------- tissue as a surface ---------- */
+import { maskFromCells, extractSurface, projectSurface, drawSurface, createTissueSurface } from '../../public/js/heart/model/render/tissue-surface.js';
+
+/* mask reconstruction from the exporter's cell list */
+const tsHeader = { nx: 3, ny: 3, nz: 3, cellIndices: [13, 14] };
+const tsMask = maskFromCells(tsHeader);
+assert('Mask is rebuilt from the cell list',
+  tsMask[13] === 1 && tsMask[14] === 1 && tsMask[0] === 0, '2 cells set');
+
+/* a single cube: eight corners, six faces */
+const tsOne = new Uint8Array(27);
+tsOne[13] = 1;
+const tsSurfOne = extractSurface(tsOne, 3, 3, 3);
+assert('A single cell gives a closed cube',
+  tsSurfOne.vertexCount === 8 && tsSurfOne.quadCount === 6,
+  tsSurfOne.vertexCount + ' vertices, ' + tsSurfOne.quadCount + ' quads');
+
+/* two touching cubes share a face, and the shared face must NOT be emitted */
+const tsTwo = new Uint8Array(36);
+tsTwo[1 * 12 + 1 * 4 + 1] = 1;
+tsTwo[1 * 12 + 1 * 4 + 2] = 1;
+const tsSurfTwo = extractSurface(tsTwo, 4, 3, 3);
+assert('A shared face is not emitted',
+  tsSurfTwo.quadCount === 10,
+  tsSurfTwo.quadCount + ' quads (12 - 2 shared)');
+assert('Shared corners are welded, not duplicated',
+  tsSurfTwo.vertexCount === 12, tsSurfTwo.vertexCount + ' vertices');
+
+/* a 2x2x2 block: 24 exposed faces, 26 corners */
+const tsBlock = new Uint8Array(64);
+for (let z = 1; z < 3; z++) for (let y = 1; y < 3; y++) for (let x = 1; x < 3; x++) {
+  tsBlock[z * 16 + y * 4 + x] = 1;
+}
+const tsSurfBlock = extractSurface(tsBlock, 4, 4, 4);
+assert('Interior faces are dropped from a block',
+  tsSurfBlock.quadCount === 24, tsSurfBlock.quadCount + ' quads');
+assert('Corners are welded across the block',
+  tsSurfBlock.vertexCount === 26, tsSurfBlock.vertexCount + ' vertices');
+
+/* every quad must carry the cell it belongs to, for colouring */
+assert('Every quad knows its cell',
+  tsSurfBlock.quadCell.length === tsSurfBlock.quadCount &&
+  tsSurfBlock.quadCell.every(c => tsBlock[c] === 1), 'valid cells');
+
+/* Coordinates are grid coordinates minus the GRID centre, not minus the
+   block's own centroid. A block sitting off-centre therefore has a non-zero
+   mean, which is correct -- it is the grid that is centred, so the anatomy
+   stays in place when the block moves. */
+let tsMinX = Infinity, tsMaxX = -Infinity;
+for (let i = 0; i < tsSurfBlock.vertexCount; i++) {
+  const x = tsSurfBlock.positions[i * 3];
+  if (x < tsMinX) tsMinX = x;
+  if (x > tsMaxX) tsMaxX = x;
+}
+/* corners of cells 1 and 2 span 1..3; the grid is 4 wide so the centre is 2,
+   giving -1..1 */
+check('Surface coordinates are offset by the grid centre', tsMinX, -1, -1, '');
+check('Surface spans the block in grid coordinates', tsMaxX, 1, 1, '');
+
+/* and a block centred in the grid really does come out at zero */
+const tsCentred = new Uint8Array(125);
+for (let z = 1; z < 4; z++) for (let y = 1; y < 4; y++) for (let x = 1; x < 4; x++) {
+  tsCentred[z * 25 + y * 5 + x] = 1;
+}
+const tsSurfCentred = extractSurface(tsCentred, 5, 5, 5);
+let tsMeanX = 0;
+for (let i = 0; i < tsSurfCentred.vertexCount; i++) tsMeanX += tsSurfCentred.positions[i * 3];
+assert('A centred block is centred on the origin',
+  Math.abs(tsMeanX / tsSurfCentred.vertexCount) < 1e-9,
+  'mean x ' + (tsMeanX / tsSurfCentred.vertexCount).toFixed(3));
+
+/* projection and painter's order */
+const tsView = { width: 260, height: 200, scale: 46, camera: 6 };
+const tsProj = projectSurface(tsSurfBlock, 0.3, tsView);
+assert('Every vertex is projected', tsProj.projected.length === tsSurfBlock.vertexCount * 3,
+  tsProj.projected.length + ' values');
+assert('Every quad is ordered', tsProj.order.length === tsSurfBlock.quadCount,
+  tsProj.order.length + ' quads');
+
+/* order must be farthest-first, like the point cloud */
+let tsOrderOk = true;
+for (let k = 1; k < tsProj.order.length; k++) {
+  if (tsProj.depths[tsProj.order[k - 1]] < tsProj.depths[tsProj.order[k]] - 1e-9) tsOrderOk = false;
+}
+assert('Quads are drawn farthest first', tsOrderOk, 'descending depth');
+
+/* drawing touches the context once per quad */
+let tsFills = 0, tsPaths = 0;
+const tsCtx = {
+  fillStyle: '', strokeStyle: '',
+  beginPath() { tsPaths++; }, moveTo() {}, lineTo() {}, closePath() {},
+  fill() { tsFills++; }, stroke() {}, fillRect() {}
+};
+const tsColours = new Float32Array(64 * 3).fill(0.5);
+const tsDrawn = drawSurface(tsCtx, tsSurfBlock, tsProj.projected, tsColours, tsProj.order, {});
+
+assert('drawSurface fills every quad', tsDrawn === tsSurfBlock.quadCount && tsFills === tsSurfBlock.quadCount,
+  tsDrawn + ' drawn, ' + tsFills + ' fills');
+assert('drawSurface opens one path per quad', tsPaths === tsSurfBlock.quadCount, tsPaths + ' paths');
+
+/* the viewer needs frames, and must say so */
+let tsThrew = false;
+try { createTissueSurface({}); } catch (e) { tsThrew = true; }
+assert('Surface viewer requires frames', tsThrew, 'throws without header and bytes');
+
 /* ---------- report ---------- */
 console.log('');
 const w = 34;

@@ -346,7 +346,8 @@ st.textContent='@media(max-width:600px){'+
 'html #hbp.hbmin .hbr::after{content:"\\25BE";margin-left:6px;font-size:12px;opacity:.7}'+
 '}'+
 '#dv.hb-open #dtt{font-size:0!important}'+
-'#dv.hb-open .tx-btn{display:none!important}';
+'#dv .tx-btn{position:absolute!important;left:10px!important;top:calc(env(safe-area-inset-top,0px) + 56px)!important;margin-top:0!important;z-index:30!important}'+
+'#dv.hb-open #hbp{top:calc(env(safe-area-inset-top,0px) + 116px)!important}';
 document.head.appendChild(st);
 var min=false,tries=0;
 var wait=setInterval(function(){
@@ -370,7 +371,6 @@ var wait=setInterval(function(){
     }
    });
   });
-  document.querySelectorAll('.tx-btn').forEach(function(b){b.style.display='none'});
  },400);
 },300);
 })();

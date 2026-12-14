@@ -218,3 +218,25 @@ addEventListener('message',function(e){
 
 window.HeartBeat={state:state,show:show,setSex:setSex,bpm:function(){return RATE[sex]}};
 })();
+/* Phone: clean heart controls */
+(function(){
+var css=document.createElement('style');
+css.textContent='@media(max-width:600px){#hbp{top:calc(env(safe-area-inset-top,0px) + 84px)!important;width:auto!important;max-width:calc(100% - 20px);padding:4px!important;white-space:nowrap}'+
+'#hbp .hbr,#hbp .hbs{display:inline-flex;vertical-align:middle;margin:0 2px 0 0;gap:3px}#hbp .hbr b{font-size:20px}#hbp .hbr span:last-child,#hbp .hbv,#hbp small{display:none}'+
+'#hbp button{flex:none;width:34px;min-height:34px!important;justify-content:center;font-size:0!important}'+
+'#hbp [data-graph]::after{content:"PV";font-size:11px}#hbp [data-ecg]::after{content:"\u223F";font-size:20px}#hbp [data-twelve]::after{content:"12";font-size:12px}#hbp [data-clean]::after{content:"\uD83D\uDC41";font-size:16px}'+
+'#hbp.clean button:not([data-clean]){display:none}#hbp.clean~#hbe,#hbp.clean canvas{display:none}}'+
+'#hbe .grip{display:block;width:100%;height:22px;border:0;background:none;color:#6bc8c2;pointer-events:auto;touch-action:none}#hbe.down>:not(.grip){display:none}';
+document.head.appendChild(css);
+var t=setInterval(function(){
+ var p=document.getElementById('hbp'),e=document.getElementById('hbe');
+ if(!p||!e)return;clearInterval(t);
+ var c=document.createElement('button');c.type='button';c.setAttribute('data-clean','');c.setAttribute('aria-label','Clean view');
+ c.onclick=function(ev){ev.stopPropagation();p.classList.toggle('clean')};
+ p.querySelector('.hbs').appendChild(c);
+ var g=document.createElement('button'),y=0;g.type='button';g.className='grip';g.textContent='\u25AC';g.setAttribute('aria-label','Show or hide ECG');
+ g.onpointerdown=function(ev){y=ev.clientY;g.setPointerCapture(ev.pointerId)};
+ g.onpointerup=function(ev){var d=ev.clientY-y;if(Math.abs(d)<15)e.classList.toggle('down');else e.classList.toggle('down',d>0)};
+ e.insertBefore(g,e.firstChild);
+},300);
+})();

@@ -49,6 +49,7 @@ window.addEventListener('error',guard);window.addEventListener('unhandledrejecti
 <script src="./js/camera-views.js"></script>
 <script src="./js/zoom-pan.js"></script>
 <script src="./js/modes.js"></script>
+<script src="./js/heart/heart-beat.js"></script>
 <script src="./js/scapula/scapula-shape.js"></script>
 <script>
 const T=THREE,$=s=>document.querySelector(s),el=$('#c');
@@ -576,7 +577,7 @@ function setMode(m){if($('#dv')?.classList.contains('open'))window.closeDetailVi
  if(was5D&&mode!='5D'&&pre5DLayers){Object.assign(L,pre5DLayers);pre5DLayers=null}
  document.documentElement.dataset.mode=mode;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==mode));
  if(mode=='5D'){L.bones=true;L.organs=true;L.vessels=true;L.skin=false}
- applyL();clr();ban(AtlasModes.info(mode).desc+(AtlasModes.isLive()?' '+LIVE:''))}
+ applyL();clr();ban(AtlasModes.info(mode).desc+(AtlasModes.isLive()?' '+LIVE.replace('72',HeartBeat.bpm()):''))}
 /* ---- INPUT ---- */
 const RC=new T.Raycaster();
 let lastEmptyTap=null;
@@ -1013,7 +1014,7 @@ fx.push(s=>{lower.rotation.x=live?-.42*(.5+.5*Math.sin(s*.75)):0});
 lab([['Femoral condyles',[-.75,.6,0]],['Tibial plateau',[-.75,-.45,0]],['Patella',[.55,.2,.5]],['ACL',[.5,.6,0]],['PCL',[-.45,.65,-.1]],['Medial meniscus',[-.75,-.15,0]],['Lateral meniscus',[.75,-.15,0]],['MCL',[-.8,.1,0]],['LCL',[.8,.1,0]],['Popliteal bundle',[.65,.9,-.7]]],'#9fd7e2')};
 const NXB={s:stomach,si:sint,li:colon,br:brain,ey:eye,pa:panc,sp:spleen,bl:bladder,th:thyroid,ty:thymus,to:tongue,ea:ear,ua:upair,sc:cord,nv:nerve,ad:adrenal};const NX2=n=>/^Gallbladder/.test(n)?'gb':/^Pancreas/.test(n)?'pa':/^Spleen/.test(n)?'sp':/^(Urinary bladder|Detrusor|Urethra)/.test(n)?'bl':/^(Thyroid|Parathyroid)/.test(n)?'th':/^Thymus/.test(n)?'ty':/^(Tongue|Parotid)/.test(n)?'to':/^(Ear|Helix|Cochlea|Semicircular)/.test(n)?'ea':/^(Nose|Nostril|Pharynx)|^Nasal (ala|conchae|septum)/.test(n)?'ua':/^(Spinal cord|Cauda equina)/.test(n)?'sc':/neuron|nerve|plexus|ganglion|trunk/i.test(n)?'nv':/^Suprarenal/.test(n)?'ad':'';
 const vp=(n,i,v)=>part(n,i,1,v);const vp2=(n,i)=>part(n,i,1);
-const layoutCallouts=()=>{if(!tgs.length)return;C2.updateMatrixWorld();const margin=16,occupied=[],blocked=[...DV.querySelectorAll('#dh,#dn,#dl,button')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
+const layoutCallouts=()=>{if(!tgs.length)return;C2.updateMatrixWorld();const margin=16,occupied=[],blocked=[...DV.querySelectorAll('#dh,#dn,#dl,#hbp,button')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
  const overlaps=(a,b)=>a.left<b.right+6&&a.right>b.left-6&&a.top<b.bottom+6&&a.bottom>b.top-6;
  tgs.forEach(g=>{const e=g.e,q=g.p.clone().project(C2);if(q.z< -1||q.z>1){e.style.visibility='hidden';return}
   const w=e.offsetWidth,h=e.offsetHeight,x0=(q.x*.5+.5)*innerWidth,y0=(-q.y*.5+.5)*innerHeight,clampX=x=>clamp(x,margin+w/2,innerWidth-margin-w/2),clampY=y=>clamp(y,margin+h/2,innerHeight-margin-h/2),
@@ -1023,8 +1024,8 @@ const layoutCallouts=()=>{if(!tgs.length)return;C2.updateMatrixWorld();const mar
   if(!placed&&e.textContent==='Osteon (magnified)')for(let cy=margin+h/2;cy<=innerHeight-margin-h/2&&!placed;cy+=h+10)for(let cx=margin+w/2;cx<=innerWidth-margin-w/2;cx+=w+10){const r={left:cx-w/2,right:cx+w/2,top:cy-h/2,bottom:cy+h/2};if(!occupied.some(a=>overlaps(r,a))&&!blocked.some(a=>overlaps(r,a))){placed={cx,cy,r};break}}
   e.style.visibility=placed?'visible':'hidden';if(placed){e.style.left=placed.cx+'px';e.style.top=placed.cy+'px';occupied.push(placed.r)}
  })};
-const anim=(t,dt)=>{const s=t/1000,c=(s%1.6)/1.6;let a=0,vv=0,ph='';
- if(live&&kind=='h'){if(c<.45)ph='Diastole: ventricles fill as the AV valves open';else if(c<.6){a=Math.sin((c-.45)/.15*Math.PI);ph='Atrial systole: atria contract and move blood into the ventricles'}else{vv=Math.sin((c-.6)/.4*Math.PI);ph='Ventricular systole: AV valves close and semilunar valves open; RV to lungs, LV to aorta'}
+const anim=(t,dt)=>{const s=t/1000;let a=0,vv=0,ph='';
+ if(live&&kind=='h'){HeartBeat.show(DV);const beat=HeartBeat.state();a=beat.a;vv=beat.v;ph=beat.ph;
   if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
  if(live&&kind=='l'){ph=Math.sin(s*Math.PI/2)>0?'Inspiration: diaphragm descends and draws oxygen-rich air in':'Expiration: diaphragm rises and expels carbon-dioxide-rich air';if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
  if(live&&kind=='r'){ph='The liver receives about 1.4 L of blood per minute; it processes nutrients, detoxifies substances, and produces bile';if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
@@ -2843,7 +2844,7 @@ const clk=new T.Clock();
  W.t.x=0;W.t.z=0;V.t.x=0;V.t.z=0;
  V.q.slerp(W.q,f).normalize();V.r+=(W.r-V.r)*f;V.t.lerp(W.t,f);V.t.x=0;V.t.z=0;
  C.position.copy(cameraOffset.set(0,0,V.r).applyQuaternion(V.q).add(V.t));C.up.set(0,1,0).applyQuaternion(V.q);C.lookAt(V.t);
- const a=mode=='5D',p=(t*1.2)%1,hb=a&&p<.15?Math.sin(p/.15*Math.PI):0,br=a?(Math.sin(t*Math.PI*.5)+1)/2:0;
+ const a=mode=='5D',hb=a?HeartBeat.state().v:0,br=a?(Math.sin(t*Math.PI*.5)+1)/2:0;
  heart.scale.copy(heart.userData.bs).multiplyScalar(1+.15*hb);
  lungs.forEach(l=>l.scale.set(l.userData.bs.x*(1+.07*br),l.userData.bs.y*(1+.1*br),l.userData.bs.z*(1+.07*br)));
  RG.scale.setScalar(1+.03*br);xanim(a,t,hb);

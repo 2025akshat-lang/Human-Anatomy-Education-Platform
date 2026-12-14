@@ -49,6 +49,7 @@ window.addEventListener('error',guard);window.addEventListener('unhandledrejecti
 <script src="./js/camera-views.js"></script>
 <script src="./js/zoom-pan.js"></script>
 <script src="./js/modes.js"></script>
+<script src="./js/heart/heart-model.js"></script>
 <script src="./js/heart/heart-beat.js"></script>
 <script src="./js/scapula/scapula-shape.js"></script>
 <script>
@@ -1024,8 +1025,8 @@ const layoutCallouts=()=>{if(!tgs.length)return;C2.updateMatrixWorld();const mar
   if(!placed&&e.textContent==='Osteon (magnified)')for(let cy=margin+h/2;cy<=innerHeight-margin-h/2&&!placed;cy+=h+10)for(let cx=margin+w/2;cx<=innerWidth-margin-w/2;cx+=w+10){const r={left:cx-w/2,right:cx+w/2,top:cy-h/2,bottom:cy+h/2};if(!occupied.some(a=>overlaps(r,a))&&!blocked.some(a=>overlaps(r,a))){placed={cx,cy,r};break}}
   e.style.visibility=placed?'visible':'hidden';if(placed){e.style.left=placed.cx+'px';e.style.top=placed.cy+'px';occupied.push(placed.r)}
  })};
-const anim=(t,dt)=>{const s=t/1000;let a=0,vv=0,ph='';
- if(live&&kind=='h'){HeartBeat.show(DV);const beat=HeartBeat.state();a=beat.a;vv=beat.v;ph=beat.ph;
+const anim=(t,dt)=>{const s=t/1000;let a=0,vv=0,ph='',hbeat=null;
+ if(live&&kind=='h'){HeartBeat.show(DV);const beat=HeartBeat.state();a=beat.a;vv=beat.v;ph=beat.ph;hbeat=beat;
   if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
  if(live&&kind=='l'){ph=Math.sin(s*Math.PI/2)>0?'Inspiration: diaphragm descends and draws oxygen-rich air in':'Expiration: diaphragm rises and expels carbon-dioxide-rich air';if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
  if(live&&kind=='r'){ph='The liver receives about 1.4 L of blood per minute; it processes nutrients, detoxifies substances, and produces bile';if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
@@ -1034,7 +1035,7 @@ const anim=(t,dt)=>{const s=t/1000;let a=0,vv=0,ph='';
  if(live&&kind=='k'){ph='The kidneys filter about 180 L of fluid each day, producing about 1.5 L of urine';if(ph!==lph){lph=ph;const e=$('#ph');if(e)e.textContent=ph}}
  const br=(1-Math.cos(s*Math.PI/2))/2;gs.forEach(o=>{o.u=(o.u+dt*.25)%1;o.m.position.copy(o.d).multiplyScalar(o.out?.3+.85*o.u:1.15-.85*o.u)});
  cm.forEach(o=>{if(o.k=='l'){const e=live?br:0;o.m.scale.set(o.s.x*(1+.1*e),o.s.y*(1+.12*e),o.s.z*(1+.1*e));return}if(o.k=='d'){o.m.position.y=o.y0-(live?.25*br:0);return}if(o.k=='p'){const w=live?.5+.5*Math.sin(s*2.5):0;o.m.scale.set(o.s.x,o.s.y*(1-.06*w),o.s.z*(1-.06*w));return}if(o.k=='y'){const w=live?.5+.5*Math.sin(s*1.5):0;o.m.scale.set(o.s.x*(1+.35*w),o.s.y*(1-.1*w),o.s.z*(1-.1*w));return}const k=o.k=='a'?a:vv;o.m.scale.set(o.s.x*(1-.12*k),o.s.y*(1-.18*k),o.s.z*(1-.12*k))});
- vl.forEach(o=>{const op=live&&(o.t=='av'?vv<.05:vv>.05);o.P.m.forEach((m,i)=>{if(i)m.scale.setScalar(op?.35:1)})});
+ vl.forEach(o=>{const op=live&&(hbeat?(o.t=='av'?hbeat.av:hbeat.sl):(o.t=='av'?vv<.05:vv>.05));o.P.m.forEach((m,i)=>{if(i)m.scale.setScalar(op?.35:1)})});
  const sp=kind=='l'?(live?.3*Math.sin(s*Math.PI/2):.1):live?.1+.3*vv:.11;
  flows.forEach(f=>{f.u=(f.u||0)+dt*sp;f.ps.forEach((m,i)=>{const w=((f.u+i/14)%1+1)%1;m.visible=fl;m.position.copy(f.c.getPoint(w));if(kind=='x'||kind=='k')m.material.color.setHex(kind=='x'?(w<.5?0x3d63c8:0xe0302f):(w<.5?0xff6a5a:0x6fa0ff))})});
  cells.forEach(o=>{o.u=(o.u+dt*o.sp*(o.p?1+.6*Math.sin(s*5):1))%1;o.m.position.y=-2+4*o.u;o.m.rotation.x+=dt*o.r;o.m.rotation.z+=dt*o.r*.7});

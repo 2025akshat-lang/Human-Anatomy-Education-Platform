@@ -333,3 +333,40 @@ var wait=setInterval(function(){
  },200);
 },300);
 })();
+/* Phone: clean dashboard - panel ek chhoti chip ban jaye, title aur fazool overlay button hat jayein */
+(function(){
+var st=document.createElement('style');
+st.textContent='@media(max-width:600px){'+
+'html #hbp.hbmin{width:auto;max-height:none;overflow:visible;padding:5px 9px}'+
+'html #hbp.hbmin>:not(.hbr){display:none!important}'+
+'html #hbp.hbmin .hbr span{display:none!important}'+
+'html #hbp.hbmin .hbr b{font-size:18px}'+
+'html #hbp.hbmin .hbr [data-clean]{display:none!important}'+
+'html #hbp .hbr{cursor:pointer;-webkit-user-select:none;user-select:none}'+
+'html #hbp.hbmin .hbr::after{content:"\\25BE";margin-left:6px;font-size:12px;opacity:.7}'+
+'}';
+document.head.appendChild(st);
+var min=false,tries=0;
+var wait=setInterval(function(){
+ var p=document.getElementById('hbp');
+ if(!p||!p.querySelector('.hbr')){if(++tries>80)clearInterval(wait);return}
+ clearInterval(wait);
+ if(innerWidth<=600){min=true;p.classList.add('hbmin')}
+ p.querySelector('.hbr').addEventListener('click',function(e){
+  if(innerWidth>600)return;
+  e.stopPropagation();min=!min;p.classList.toggle('hbmin',min);
+ });
+ setInterval(function(){
+  document.querySelectorAll('body *').forEach(function(el){
+   if(el.closest('#hbp,#hbe,#hb12,#hbx,#hbpan,script,style')||el.querySelector('button'))return;
+   var t=el.textContent.trim().toLowerCase().replace(/\s+/g,' ');
+   if(t==='heart: live pumping'||t==='5d function heart: live pumping'||t==='5d functionheart: live pumping')el.style.display='none';
+  });
+  document.querySelectorAll('button').forEach(function(b){
+   if(b.closest('#hbp,#hbe,#hb12,#hbx,#hbpan,#lockpanel'))return;
+   var h=b.innerHTML||'';
+   if((h.match(/<circle/g)||[]).length>=2&&!b.textContent.trim())b.style.display='none';
+  });
+ },400);
+},300);
+})();

@@ -264,7 +264,7 @@ function tidy(p){
  document.querySelectorAll('body *').forEach(function(el){
   if(el.children.length||el.closest('#hbp,#hbe,#hb12,script,style'))return;
   var t=el.textContent.trim().toLowerCase();
-  if(/^(body \/ heart|5d function$|$|ventricular ejection:|atrial systole:|diastole:|isovolumic )/.test(t)){el.style.visibility='hidden';hidden.push(el)}
+  if(/^(body \/ heart|5d function$|heart: live pumping$|ventricular ejection:|atrial systole:|diastole:|isovolumic )/.test(t)){el.style.visibility='hidden';hidden.push(el)}
  });
  if(wheel)return;
  var top=p.offsetParent?p.offsetParent.getBoundingClientRect().top:0;
@@ -272,7 +272,7 @@ function tidy(p){
   var r=b.getBoundingClientRect();
   return !b.closest('#hbp,#hbe,#hb12')&&r.width>35&&r.width<70&&r.left<60&&r.top>top+150&&b.textContent.trim().length<3;
  })||null;
- if(wheel){old=wheel.style.cssText;wheel.style.cssText+=';position:fixed;left:10px;right:auto;bottom:auto;transform:none;z-index:8;top:'+(top+24)+'px'}
+ if(wheel){old=wheel.style.cssText;wheel.style.cssText+=';position:fixed;left:10px;right:auto;bottom:auto;transform:none;z-index:8;top:'+(top+34)+'px'}
 }
 var wait=setInterval(function(){
  var p=document.getElementById('hbp'),e=document.getElementById('hbe');

@@ -7,7 +7,7 @@
 (function(){
 'use strict';
 var RATE={male:72,female:78};
-var ecgOn=true,strip=null,sex='male',muted=false,ac=null,out=null,noise=null,panel=null,host=null,seen=0,timer=0,next=null,origin=0;
+var ecgOn=true,sheetOn=false,strip=null,sheet=null,sex='male',muted=false,ac=null,out=null,noise=null,panel=null,host=null,seen=0,timer=0,next=null,origin=0;
 var now=function(){return performance.now()/1000};
 var model=function(){return HeartModel.solve(RATE[sex])};
 var phase=function(T){return ((now()-origin)%T+T)%T};
@@ -86,6 +86,41 @@ function trace(){
  });
 }
 
+/* ---------- 12-lead ECG ---------- */
+/* Typical normal adult shapes in mV [P, Q, R, S, T]: drawn for study, not solved from the model.
+   III and the augmented leads are derived from I and II (Einthoven and Goldberger). */
+var WAVES={I:[.1,-.05,.7,-.1,.2],II:[.15,-.08,1,-.2,.3],V1:[.08,0,.25,-.9,-.1],V2:[.1,0,.5,-1.2,.35],V3:[.1,0,.9,-.9,.4],
+ V4:[.1,-.05,1.4,-.45,.4],V5:[.1,-.07,1.3,-.2,.35],V6:[.1,-.08,1,-.1,.28]};
+var pair=function(f){return WAVES.I.map(function(a,i){return f(a,WAVES.II[i])})};
+WAVES.III=pair(function(a,b){return b-a});WAVES.aVR=pair(function(a,b){return -(a+b)/2});
+WAVES.aVL=pair(function(a,b){return a-b/2});WAVES.aVF=pair(function(a,b){return b-a/2});
+/* drawn row by row: limb leads on the left, chest leads on the right */
+var LEADS=['I','V1','II','V2','III','V3','aVR','V4','aVL','V5','aVF','V6'];
+function wave(tc,m,w){
+ var R=rTime(m),T=m.T,g=function(mu,s){var d=((tc-mu+T/2)%T+T)%T-T/2;return Math.exp(-.5*d*d/s/s)};
+ return w[0]*g(R-.16,.022)+w[1]*g(R-.018,.008)+w[2]*g(R,.01)+w[3]*g(R+.02,.01)+w[4]*g(R+.25,.04);
+}
+function twelve(){
+ if(!sheet||sheet.hidden)return;
+ var m=model(),g=sheet.querySelector('canvas').getContext('2d'),t=now(),SPAN=2,CW=360,CH=116;
+ g.clearRect(0,0,720,696);g.lineJoin='round';g.font='600 22px system-ui,sans-serif';
+ LEADS.forEach(function(name,n){
+  var x0=n%2*CW,y0=Math.floor(n/2)*CH,base=y0+CH*.56;
+  g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1;g.strokeRect(x0+.5,y0+.5,CW-1,CH-1);
+  g.fillStyle='#cfd6dd';g.fillText(name,x0+8,y0+24);
+  g.strokeStyle='#5be38a';g.lineWidth=2.5;g.beginPath();
+  for(var x=0;x<=CW-8;x+=1.5){
+   var u=((t-SPAN*(1-x/(CW-8))-origin)%m.T+m.T)%m.T;
+   g[x?'lineTo':'moveTo'](x0+4+x,base-wave(u,m,WAVES[name])*34);
+  }
+  g.stroke();
+ });
+}
+function setSheet(open){
+ sheetOn=open;sheet.hidden=!open;
+ var b=panel.querySelector('[data-twelve]');b.classList.toggle('on',open);b.setAttribute('aria-pressed',open);
+}
+
 /* ---------- controls ---------- */
 var svg=function(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
 var ICON={male:svg('<circle cx="10" cy="14" r="6"/><path d="M14.5 9.5 20 4M14 4h6v6"/>'),
@@ -97,12 +132,12 @@ function build(dv){
  st.textContent='#hbp{position:absolute;z-index:7;left:10px;top:calc(env(safe-area-inset-top,0px) + 104px);display:none;width:156px;max-height:60vh;overflow:auto;padding:8px;border-radius:12px;background:rgba(8,16,22,.86);border:1px solid rgba(107,200,194,.45);color:#fff;font:12px/1.3 system-ui,sans-serif}'+
   '#hbp .hbr{display:flex;align-items:baseline;gap:5px}#hbp .hbr b{font-size:26px}#hbp .hbi{color:#ff5a68;font-size:20px;display:inline-block;margin-right:2px}'+
   '#hbp .hbs{display:flex;gap:5px;margin-top:6px}#hbp button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:5px 2px;margin:0;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:600 10px system-ui,sans-serif}'+
-  '#hbp button.on{background:#c0394a;border-color:#ff8a94}#hbp .hbv{margin-top:4px;font-size:11px}#hbp [data-graph],#hbp [data-ecg]{min-height:32px}#hbe{position:absolute;z-index:6;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 62px);max-width:520px;padding:6px 8px;border-radius:12px;background:rgba(8,16,22,.86);border:1px solid rgba(107,200,194,.45);color:#fff;font:10px/1.3 system-ui,sans-serif;pointer-events:none}#hbe[hidden]{display:none}#hbe canvas{display:block;width:100%;height:52px}#hbe .hbc{display:flex;gap:3px;margin-top:3px}#hbe [data-step]{flex:1;text-align:center;padding:3px 1px;border-radius:6px;border:1px solid rgba(255,255,255,.2);white-space:nowrap}#hbe [data-step].on{background:#ffe36a;color:#111;border-color:#ffe36a}#hbp canvas{width:140px;height:100px;margin-top:6px}#hbp small{display:block;margin-top:6px;opacity:.7;font-size:10px}';
+  '#hbp button.on{background:#c0394a;border-color:#ff8a94}#hbp .hbv{margin-top:4px;font-size:11px}#hbp [data-graph],#hbp [data-ecg],#hbp [data-twelve]{min-height:32px}#hb12{position:absolute;z-index:60;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 96px);max-width:520px;max-height:calc(100% - 170px);overflow:auto;padding:8px;border-radius:12px;background:rgba(8,16,22,.97);border:1px solid rgba(107,200,194,.45);color:#fff;font:11px/1.3 system-ui,sans-serif}#hb12[hidden]{display:none}#hb12 .hbh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:13px;font-weight:600}#hb12 button{min-width:44px;min-height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:600 12px system-ui,sans-serif}#hb12 canvas{display:block;width:100%;height:auto}#hb12 p{margin:6px 0 0;opacity:.75}#hbe{position:absolute;z-index:6;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 62px);max-width:520px;padding:6px 8px;border-radius:12px;background:rgba(8,16,22,.86);border:1px solid rgba(107,200,194,.45);color:#fff;font:10px/1.3 system-ui,sans-serif;pointer-events:none}#hbe[hidden]{display:none}#hbe canvas{display:block;width:100%;height:52px}#hbe .hbc{display:flex;gap:3px;margin-top:3px}#hbe [data-step]{flex:1;text-align:center;padding:3px 1px;border-radius:6px;border:1px solid rgba(255,255,255,.2);white-space:nowrap}#hbe [data-step].on{background:#ffe36a;color:#111;border-color:#ffe36a}#hbp canvas{width:140px;height:100px;margin-top:6px}#hbp small{display:block;margin-top:6px;opacity:.7;font-size:10px}';
  document.head.appendChild(st);
  panel=document.createElement('div');panel.id='hbp';
  panel.innerHTML='<div class="hbr"><span class="hbi">♥</span><b></b><span>beats / min</span></div>'+
   '<div class="hbs"><button type="button" data-sex="male">'+ICON.male+'Male</button><button type="button" data-sex="female">'+ICON.female+'Female</button><button type="button" data-snd></button></div>'+
-  '<div class="hbv"></div><div class="hbs"><button type="button" data-graph aria-pressed="false">PV graph</button><button type="button" data-ecg class="on" aria-pressed="true">ECG</button></div>'+
+  '<div class="hbv"></div><div class="hbs"><button type="button" data-graph aria-pressed="false">PV graph</button><button type="button" data-ecg class="on" aria-pressed="true">ECG</button></div><div class="hbs"><button type="button" data-twelve aria-pressed="false">12-lead ECG</button></div>'+
   '<canvas width="280" height="200" role="img" aria-label="Left ventricle pressure-volume loop" hidden></canvas>'+
   '<small>Educational model, not for diagnosis. Female changes heart rate only.</small>';
  panel.addEventListener('click',function(e){
@@ -110,6 +145,8 @@ function build(dv){
   if(b.dataset.sex)setSex(b.dataset.sex);
   else if(b.hasAttribute('data-graph')){
    var c=panel.querySelector('canvas');c.hidden=!c.hidden;b.classList.toggle('on',!c.hidden);b.setAttribute('aria-pressed',!c.hidden);
+  }else if(b.hasAttribute('data-twelve')){
+   setSheet(sheet.hidden);
   }else if(b.hasAttribute('data-ecg')){
    ecgOn=!ecgOn;strip.hidden=!ecgOn;b.classList.toggle('on',ecgOn);b.setAttribute('aria-pressed',ecgOn);
   }else{muted=!muted;unlock();render()}
@@ -119,6 +156,12 @@ function build(dv){
  strip.innerHTML='<span>ECG lead II (illustrative, timed to the model) and conduction path</span><canvas width="720" height="104" role="img" aria-label="Moving ECG trace, lead II"></canvas><div class="hbc">'+
   PATH.map(function(s){return '<span data-step>'+s[0]+'</span>'}).join('')+'</div>';
  dv.appendChild(strip);
+ sheet=document.createElement('div');sheet.id='hb12';sheet.hidden=true;
+ sheet.innerHTML='<div class="hbh"><span>12-lead ECG</span><button type="button" aria-label="Close 12-lead ECG">Close</button></div>'+
+  '<canvas width="720" height="696" role="img" aria-label="Moving 12-lead ECG: limb leads on the left, chest leads on the right"></canvas>'+
+  '<p>Typical normal adult shapes, drawn for study and timed to the heartbeat. Not a recording and not for diagnosis.</p>';
+ sheet.querySelector('button').addEventListener('click',function(e){e.stopPropagation();setSheet(false)});
+ dv.appendChild(sheet);
 }
 function render(){
  if(!panel)return;
@@ -150,18 +193,19 @@ function setSex(v){
 }
 function stop(){
  clearInterval(timer);timer=0;next=null;host=null;level(0);
- if(panel){panel.style.display='none';strip.hidden=true}
+ if(panel){panel.style.display='none';strip.hidden=true;sheet.hidden=true}
 }
 function tick(){
- if(now()-seen>.8||!host.classList.contains('open')){stop();return}
- schedule();level(muted?0:1);graph();trace();
+ if(!host.classList.contains('open')){setSheet(false);stop();return}
+ if(now()-seen>.8){stop();return}
+ schedule();level(muted?0:1);graph();trace();twelve();
  var i=panel.querySelector('.hbi');i.style.transform='scale('+(1+.35*state().v)+')';
 }
 /* called by the viewer on every frame of the live heart view */
 function show(dv){
  seen=now();
  if(!panel)build(dv);
- if(!host){host=dv;panel.style.display='block';strip.hidden=!ecgOn;render()}
+ if(!host){host=dv;panel.style.display='block';strip.hidden=!ecgOn;setSheet(sheetOn);render()}
  if(!timer)timer=setInterval(tick,25);
 }
 

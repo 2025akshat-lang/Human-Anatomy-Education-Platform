@@ -34,24 +34,24 @@ P = {
     "HR":            72.0,      # beats per minute
 
     # --- chamber elastance: E(t) = Emin + (Emax-Emin)*e(t)   [mmHg/mL] ---
-    "V0_la":  10.0, "Emin_la": 0.10, "Emax_la": 0.35,
-    "V0_lv":  20.0, "Emin_lv": 0.075, "Emax_lv": 3.917,
+    "V0_la":  10.0, "Emin_la": 0.10, "Emax_la": 0.2028,
+    "V0_lv":  20.0, "Emin_lv": 0.075, "Emax_lv": 2.837,
     "V0_ra":  10.0, "Emin_ra": 0.08, "Emax_ra": 0.30,
-    "V0_rv":  20.0, "Emin_rv": 0.04, "Emax_rv": 0.749,
+    "V0_rv":  20.0, "Emin_rv": 0.04, "Emax_rv": 0.4139,
 
     # --- valve resistances [mmHg*s/mL] ---
     "R_mi": 0.006, "R_ao": 0.004, "R_tc": 0.008, "R_po": 0.008,
 
     # --- vascular resistances [mmHg*s/mL] ---
-    "R_sys": 1.168, "R_ven": 0.010, "R_pul": 0.09, "R_pv": 0.010,
+    "R_sys": 1.1681, "R_ven": 0.010, "R_pul": 0.09, "R_pv": 0.010,
 
     # --- vascular compliances [mL/mmHg] ---
-    "C_ao": 1.337, "C_sv": 60.0, "C_pa": 3.00, "C_pv": 5.00,
+    "C_ao": 1.4557, "C_sv": 60.0, "C_pa": 3.00, "C_pv": 5.00,
 
     # --- activation timing inside the cycle [s] ---
     # activation() takes (t_on, duration); it wraps past the cycle end.
-    "atr_on": 0.796, "atr_dur": 0.080, "atr_w_on": 0.015, "atr_w_off": 0.015,
-    "ven_on": 0.873, "ven_dur": 0.320, "ven_w_on": 0.017, "ven_w_off": 0.0152,
+    "atr_on": 0.7777, "atr_dur": 0.085, "atr_w_on": 0.0131, "atr_w_off": 0.0131,
+    "ven_on": 0.8878, "ven_dur": 0.3211, "ven_w_on": 0.012, "ven_w_off": 0.012,
 
     # --- valve sigmoid sharpness [1/mmHg] ---
     "K_valve": 2.0,
@@ -192,7 +192,7 @@ def ecg_waveform(tc, p=P):
 # ----------------------------------------------------------------------
 
 def simulate(n_cycles=12, dt=5.0e-5, sample_hz=500.0, y0=None):
-    y = y0 if y0 is not None else (50.0, 112.0, 50.0, 112.0, 85.0, 4.778, 14.0, 9.0)
+    y = y0 if y0 is not None else (50.0, 112.0, 50.0, 112.0, 85.0, 5.476, 14.0, 9.0)
     t = 0.0
     total = n_cycles * T
     every = max(1, int(round(1.0 / (sample_hz * dt))))

@@ -4,10 +4,10 @@
    HeartModel.solve(bpm) returns the settled cycle; results are cached per heart rate. */
 (function(root){
 'use strict';
-var P={V0_la:10,Emin_la:.10,Emax_la:.35,V0_lv:20,Emin_lv:.075,Emax_lv:3.917,V0_ra:10,Emin_ra:.08,Emax_ra:.30,V0_rv:20,Emin_rv:.04,Emax_rv:.749,
- R_mi:.006,R_ao:.004,R_tc:.008,R_po:.008,R_sys:1.168,R_ven:.010,R_pul:.09,R_pv:.010,C_ao:1.337,C_sv:60,C_pa:3,C_pv:5,
- atr_on:.796,atr_dur:.080,atr_w_on:.015,atr_w_off:.015,ven_on:.873,ven_dur:.320,ven_w_on:.017,ven_w_off:.0152,K:2};
-var Y0=[50,112,50,112,85,4.778,14,9],CYCLES=16,DT=2e-4,cache={};
+var P={V0_la:10,Emin_la:.10,Emax_la:.2028,V0_lv:20,Emin_lv:.075,Emax_lv:2.837,V0_ra:10,Emin_ra:.08,Emax_ra:.30,V0_rv:20,Emin_rv:.04,Emax_rv:.4139,
+ R_mi:.006,R_ao:.004,R_tc:.008,R_po:.008,R_sys:1.1681,R_ven:.010,R_pul:.09,R_pv:.010,C_ao:1.4557,C_sv:60,C_pa:3,C_pv:5,
+ atr_on:.7777,atr_dur:.085,atr_w_on:.0131,atr_w_off:.0131,ven_on:.8878,ven_dur:.3211,ven_w_on:.012,ven_w_off:.012,K:2};
+var Y0=[50,112,50,112,85,5.476,14,9],CYCLES=16,DT=2e-4,cache={};
 function logistic(x){return x>60?1:x<-60?0:1/(1+Math.exp(-x))}
 function activation(tc,on,dur,wOn,wOff,T){
  var lead=6*wOn,rt=((tc-on+lead)%T+T)%T-lead;

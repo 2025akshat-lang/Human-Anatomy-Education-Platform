@@ -220,23 +220,37 @@ window.HeartBeat={state:state,show:show,setSex:setSex,bpm:function(){return RATE
 })();
 /* Phone: clean heart controls */
 (function(){
-var css=document.createElement('style');
-css.textContent='@media(max-width:600px){#hbp{top:calc(env(safe-area-inset-top,0px) + 84px)!important;width:auto!important;max-width:calc(100% - 20px);padding:4px!important;white-space:nowrap}'+
-'#hbp .hbr,#hbp .hbs{display:inline-flex;vertical-align:middle;margin:0 2px 0 0;gap:3px}#hbp .hbr b{font-size:20px}#hbp .hbr span:last-child,#hbp .hbv,#hbp small{display:none}'+
-'#hbp button{flex:none;width:34px;min-height:34px!important;justify-content:center;font-size:0!important}'+
-'#hbp [data-graph]::after{content:"PV";font-size:11px}#hbp [data-ecg]::after{content:"\u223F";font-size:20px}#hbp [data-twelve]::after{content:"12";font-size:12px}#hbp [data-clean]::after{content:"\uD83D\uDC41";font-size:16px}'+
-'#hbp.clean button:not([data-clean]){display:none}#hbp.clean~#hbe,#hbp.clean canvas{display:none}}'+
-'#hbe .grip{display:block;width:50%;height:22px;border:0;background:none;color:#6bc8c2;pointer-events:auto;touch-action:none}#hbe.down>:not(.grip){display:none}';
-document.head.appendChild(css);
-var t=setInterval(function(){
+var s=document.createElement('style');
+s.textContent='@media(max-width:600px){html #hbp{top:calc(env(safe-area-inset-top,0px) + 60px);width:140px;padding:6px}html #hbp .hbr b{font-size:22px}html #hbp .hbr span:nth-of-type(2),html #hbp small{display:none}html #hbp .hbs{margin-top:4px;gap:3px}html #hbp button{min-height:32px;padding:3px 1px}html #hbp [data-clean]{flex:none;width:30px;min-height:28px;margin-left:auto}html #hbp.clean .hbs,html #hbp.clean .hbv,html #hbp.clean canvas,html #hbp.clean~#hbe{display:none}html #hbe>span:not(.grip){display:none}}'+
+'html #hbe .grip{display:block;width:100%;height:14px;line-height:14px;border:0;background:none;color:#6bc8c2;pointer-events:auto;touch-action:none}html #hbe.down>:not(.grip){display:none}';
+document.head.appendChild(s);
+var hidden=[],wheel=null,old='';
+function tidy(p){
+ hidden.forEach(function(el){el.style.visibility=''});hidden=[];
+ if(p.style.display==='none'||innerWidth>600){if(wheel){wheel.style.cssText=old;wheel=null}return}
+ document.querySelectorAll('body *').forEach(function(el){
+  if(el.children.length||el.closest('#hbp,#hbe,#hb12,script,style'))return;
+  var t=el.textContent.trim().toLowerCase();
+  if(/^(body \/ heart|5d function$|heart: live pumping$|ventricular ejection:|atrial systole:|diastole:|isovolumic )/.test(t)){el.style.visibility='hidden';hidden.push(el)}
+ });
+ if(wheel)return;
+ var top=p.offsetParent?p.offsetParent.getBoundingClientRect().top:0;
+ wheel=Array.prototype.find.call(document.querySelectorAll('button'),function(b){
+  var r=b.getBoundingClientRect();
+  return !b.closest('#hbp,#hbe,#hb12')&&r.width>35&&r.width<70&&r.left<60&&r.top>top+150&&b.textContent.trim().length<3;
+ })||null;
+ if(wheel){old=wheel.style.cssText;wheel.style.cssText+=';position:fixed;left:10px;right:auto;bottom:auto;transform:none;z-index:8;top:'+(top+8)+'px'}
+}
+var wait=setInterval(function(){
  var p=document.getElementById('hbp'),e=document.getElementById('hbe');
- if(!p||!e)return;clearInterval(t);
- var c=document.createElement('button');c.type='button';c.setAttribute('data-clean','');c.setAttribute('aria-label','Clean view');
+ if(!p||!e)return;clearInterval(wait);
+ var c=document.createElement('button');c.type='button';c.setAttribute('data-clean','');c.setAttribute('aria-label','Clean view');c.textContent='\uD83D\uDC41';
  c.onclick=function(ev){ev.stopPropagation();p.classList.toggle('clean')};
- p.querySelector('.hbs').appendChild(c);
+ p.querySelector('.hbr').appendChild(c);
  var g=document.createElement('button'),y=0;g.type='button';g.className='grip';g.textContent='\u25AC';g.setAttribute('aria-label','Show or hide ECG');
  g.onpointerdown=function(ev){y=ev.clientY;g.setPointerCapture(ev.pointerId)};
- g.onpointerup=function(ev){var d=ev.clientY-y;if(Math.abs(d)<15)e.classList.toggle('down');else e.classList.toggle('down',d>0)};
+ g.onpointerup=function(ev){var d=ev.clientY-y;e.classList.toggle('down',Math.abs(d)<15?!e.classList.contains('down'):d>0)};
  e.insertBefore(g,e.firstChild);
+ setInterval(function(){tidy(p)},200);
 },300);
 })();

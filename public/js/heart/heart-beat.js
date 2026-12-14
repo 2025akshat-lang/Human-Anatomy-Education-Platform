@@ -290,14 +290,17 @@ var wait=setInterval(function(){
 /* Heart: hide labels + drag to pan */
 (function(){
 var st=document.createElement('style');
-st.textContent='.hb-nolab{opacity:0!important;pointer-events:none!important}#hbpan{position:absolute;inset:0;z-index:5;touch-action:none;display:none}';
+st.textContent='.hb-nolab{opacity:0!important;pointer-events:none!important}#hbpan{position:absolute;inset:0;z-index:5;touch-action:none;display:none}'+
+'#hbx{position:absolute;z-index:9;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 172px);display:none;flex-direction:column;gap:6px}'+
+'#hbx button{width:40px;height:40px;min-width:40px;padding:0;margin:0;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(8,16,22,.86);color:#fff;font:600 16px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;line-height:1}'+
+'#hbx button.on{background:#c0394a;border-color:#ff8a94}';
 document.head.appendChild(st);
 var off=false,pan=false,x=0,y=0,last=null;
 var wait=setInterval(function(){
  var p=document.getElementById('hbp');
  if(!p||!p.querySelector('[data-clean]'))return;clearInterval(wait);
  var dv=p.parentElement,layer=document.createElement('div'),row=document.createElement('div');
- layer.id='hbpan';dv.appendChild(layer);row.className='hbs';
+ layer.id='hbpan';dv.appendChild(layer);row.id='hbx';dv.appendChild(row);
  function add(txt,label,fn){
   var b=document.createElement('button');b.type='button';b.textContent=txt;b.setAttribute('aria-label',label);
   b.onclick=function(e){e.stopPropagation();fn(b)};row.appendChild(b);
@@ -311,7 +314,6 @@ var wait=setInterval(function(){
  add('\u270B','Drag to move heart',function(b){pan=!pan;b.classList.toggle('on',pan)});
  add('\uD83C\uDFF7','Hide or show labels',function(b){off=!off;b.classList.toggle('on',off)});
  add('\u27F2','Center heart',function(){x=y=0;move()});
- p.insertBefore(row,p.querySelector('.hbv'));
  ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','mousedown','mousemove','click','wheel'].forEach(function(n){
   layer.addEventListener(n,function(e){e.stopPropagation()});
  });
@@ -322,7 +324,7 @@ var wait=setInterval(function(){
  layer.onpointerup=layer.onpointercancel=function(){last=null};
  setInterval(function(){
   var open=p.style.display!=='none';
-  layer.style.display=open&&pan?'block':'none';move();
+  layer.style.display=open&&pan?'block':'none';row.style.display=open?'flex':'none';move();
   dv.querySelectorAll('*').forEach(function(el){
    if(el.closest('#hbp,#hbe,#hb12'))return;
    var t=el.textContent.trim();

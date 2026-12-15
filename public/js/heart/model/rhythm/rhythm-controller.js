@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 /* Per-beat activation windows. Copied from config so a beat can override them
    without ever mutating the shared parameter set. */
 const NORMAL_ATRIAL = { on: 0.864, duration: 0.156, wOn: 0.018, wOff: 0.018 };
-const NORMAL_VENTRICULAR = { on: 0.020, duration: 0.396, wOn: 0.042, wOff: 0.029 };
+const NORMAL_VENTRICULAR = { on: 0.020, duration: 0.362, wOn: 0.024, wOff: 0.029 };
 
 function wrap(x) {
   return ((x % 1) + 1) % 1;

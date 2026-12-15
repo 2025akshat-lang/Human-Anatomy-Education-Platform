@@ -51,6 +51,7 @@ window.addEventListener('error',guard);window.addEventListener('unhandledrejecti
 <script src="./js/modes.js"></script>
 <script src="./js/heart/heart-model.js"></script>
 <script src="./js/heart/heart-beat.js"></script>
+<script type="module" src="./js/heart/heart-lab.js"></script>
 <script src="./js/scapula/scapula-shape.js"></script>
 <script>
 const T=THREE,$=s=>document.querySelector(s),el=$('#c');
@@ -626,6 +627,7 @@ const fw=(pts,col)=>{const c=new T.CatmullRomCurve3(pts.map(V3)),ps=[];for(let i
 const valve=(n,i,k,x,y,z,rz)=>{const P=part(n,i,1),g=new T.Group();g.position.set(x,y,z);g.rotation.set(1.57,0,rz);G2.add(g);add(new T.TorusGeometry(.15,.025,8,20),0xf2d27a,0,0,0,{op:.95,g},P);for(let a=0;a<k;a++){const q=a/k*6.283;add(new T.ConeGeometry(.06,.16,6),0xf6e7b0,Math.cos(q)*.09,Math.sin(q)*.09,0,{op:.95,g,r:[1.57,0,0]},P)}};
 const ch=(n,i,rad,col,x,y,z,s)=>add(new T.SphereGeometry(rad,32,24),col,x,y,z,{s,op:.55},part(n,i,1));
 const clip=new T.Plane(new T.Vector3(0,0,-1),0),vl=[],cm=[];
+window.__atlasHeart={vl,cm};
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.tg{position:absolute;z-index:3;transform:translate(-50%,-50%);background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:3px 7px;font-size:11px;font-weight:700;pointer-events:none;max-width:min(140px,calc(100vw - 32px));text-align:center;color:var(--fg)}#dn button{margin-top:6px}'}));
 const reset=()=>{if(G2)S2.remove(G2);G2=new T.Group();S2.add(G2);pk=[];parts=[];flows=[];cells=[];gs=[];tgs.forEach(g=>g.e.remove());tgs=[];vl.length=0;cm.length=0;shell=null;kind='';curV=null;DV.classList.remove('nolab');selP=null;fl=true;lph='';fx.length=0;home=null;hm=null;zT=null;nh=true;mvb(null);window.SkullCross&&SkullCross.unmount();window.AbdomenSection&&AbdomenSection.unmount();window.ThoraxSection&&ThoraxSection.unmount();window.FemaleSection&&FemaleSection.unmount()};
 const heart=()=>{kind='h';const BL=0x4f7fe0,RD=0xe8504a,V4=(t,...a)=>{valve(...a);vl.push({P:parts[parts.length-1],t})},cc=(...a)=>{const m=ch(...a);cm.push({m,k:a[0].includes('atrium')?'a':'v',s:m.scale.clone()});return m},vp=(n,i,v)=>part(n,i,1,v);

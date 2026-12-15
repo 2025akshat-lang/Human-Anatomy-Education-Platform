@@ -230,7 +230,8 @@ export function createTissueSurface(options) {
       colours[cell * 3 + 2] = c.b;
     }
 
-    const view = { width, height, scale, camera: 6 };
+    /* the camera has to sit outside the grid, which is measured in cells */
+    const view = { width, height, scale, camera: header.nx * 3 };
     const proj = projectSurface(surface, angle, view);
 
     ctx.fillStyle = '#080c14';

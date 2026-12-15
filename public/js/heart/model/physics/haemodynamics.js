@@ -38,7 +38,7 @@ export function chamberPressures(y, phase, mods) {
   const timing = (mods && mods.timing) ? mods.timing : C.timing;
 
   const ea = timing.atrial ? activation(phase, timing.atrial) : 0;
-  const ev = timing.ventricular ? activation(phase, timing.ventricular) : 0;
+  const ev = timing.ventricular ? activation((phase - C.emd + 1) % 1, timing.ventricular) : 0;
 
   const la = chamberConfig('la', mods);
   const lv = chamberConfig('lv', mods);

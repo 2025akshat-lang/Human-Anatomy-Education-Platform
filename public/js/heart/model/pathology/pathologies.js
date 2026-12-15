@@ -32,7 +32,7 @@ export const PATHOLOGIES = {
     /* the orifice is narrowed, so resistance rises several-fold. The left
        ventricle has to generate a much higher pressure to eject the same
        stroke volume -- that gradient is the hallmark of the lesion. */
-    valveResistance: { aortic: 6.0 },
+    valveResistance: { aortic: 25 },
     valveLeak: {},
     chamber: {
       lv: { emaxScale: 1.30, eminScale: 1.45, v0Shift: 0 }
@@ -46,7 +46,7 @@ export const PATHOLOGIES = {
     /* narrowed mitral orifice: the atrium cannot empty quickly, so it dilates
        and the ventricle fills slowly. Stroke volume falls even though the
        ventricle itself is normal. */
-    valveResistance: { mitral: 5.0 },
+    valveResistance: { mitral: 18 },
     valveLeak: {},
     chamber: {
       la: { emaxScale: 0.8, eminScale: 0.7, v0Shift: 25 }

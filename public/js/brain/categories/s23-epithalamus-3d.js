@@ -29,5 +29,25 @@ EYX.N.bsepi=['Epithalamus: pineal and habenula',c=>{
  EYX.btn.bepshb=b=>{EYX.bepsh=!EYX.bepsh;shell.material.opacity=EYX.bepsh?.06:.01;b.textContent=EYX.bepsh?'Outline: ON':'Outline: OFF';b.classList.toggle('on',EYX.bepsh)};
  return {t:'Epithalamus: pineal and habenula',s:'Right side, anterior left | pink/orange = pineal | blue = habenula | green and red = input and output tracts',rd:4.2,rm:6.5,cam:[-1.45, 0.2],tg:[0.2, 0.0, 0.3],ex:'<button id="bepshb" class="on">Outline: ON</button>'}}];
 if(EYX.libAdd)EYX.libAdd('Epithalamus: pineal and habenula (schematic)','bsepi',0xe86f9a,'Pineal gland, habenular nuclei, stria medullaris, fasciculus retroflexus, subcommissural organ');
-try{if(window.BrainReg&&window.BrainReg.define){window.BrainReg.define(["b08-habenular-commissure", "b22-habenulointerpeduncular-tract", "b22-stria-medullaris-thalami", "b23-fasciculus-retroflexus", "b23-lateral-habenular-nucleus", "b23-medial-habenular-nucleus", "b23-pineal-stalk", "b23-pinealocytes", "b23-subcommissural-organ"].map(id=>({id:id,status:'m',node:'bsepi'})))}}catch(e){console.warn('s23-epithalamus-3d.js define failed',e)}
+try{if(window.BrainReg&&window.BrainReg.define){window.BrainReg.define(["b22-habenulointerpeduncular-tract","b22-stria-medullaris-thalami","b23-fasciculus-retroflexus","b23-lateral-habenular-nucleus","b23-medial-habenular-nucleus","b23-pineal-stalk","b23-pinealocytes","b23-subcommissural-organ"].map(id=>({id:id,status:'m',node:'bsepi'})))}}catch(e){console.warn('s23-epithalamus-3d.js define failed',e)}
+
+/* ---- additions: structures that were info-only are now modelled (schematic 3D, educational; validation pending). ---- */
+(function(){
+if(!window.AtlasDetail||!window.AtlasDetail.EYX)return console.warn('s23-epithalamus-3d.js: AtlasDetail missing (additions)');
+const {EYX,part}=window.AtlasDetail;
+const N=EYX.N.bsepi;if(!N||typeof N[1]!=='function')return console.warn('s23-epithalamus-3d.js: bsepi scene missing (additions)');
+const info=(id,fb)=>{try{const s=window.BrainReg&&window.BrainReg.get&&window.BrainReg.get(id);if(s&&s.info)return s.info}catch(e){}return fb};
+const A=[
+["b23-pineal-glial-cells","Pineal glial cells","pineal gland",0xf6e7a0,"e",[0.15,0.1,1.05,0.05,0.05,0.06],0.9,1,[0.26,0.22,1.05]],
+["b23-habenula","Habenula","habenula",0x6a9ae8,"e",[0.4,0.55,0.35,0.15,0.1,0.18],0.55,1,[0.55,0.72,0.35]],
+["b23-epithalamus","Epithalamus","epithalamus",0xc0a0e8,"e",[0.2,0.4,0.7,0.35,0.2,0.5],0.22,1,[0.3,0.68,0.7]]
+];
+const base=N[1];
+N[1]=c=>{const o=base(c);const {sp,tb}=c;const L=[];
+ A.forEach(d=>{const txt=(d[0]&&info(d[0]))||(d[1]+': '+d[2]+'. Educational schematic; description pending validation.'),P=part(d[1],txt+' [Group: '+d[2]+']',d[7]);
+  if(d[4]==='e'){const g=d[5];sp(g[0],g[1],g[2],g[3],g[4],g[5],d[3],P,d[6])}else d[5].forEach(p=>tb(p,d[9],d[3],P,d[6]));
+  if(d[8])L.push([d[1],d[8]])});
+ if(L.length)c.lb(L);return o};
+try{if(window.BrainReg&&window.BrainReg.define){window.BrainReg.define(["b23-pineal-glial-cells","b23-habenula","b23-epithalamus"].map(id=>({id:id,status:'m',node:'bsepi'})))}}catch(e){console.warn('s23-epithalamus-3d.js: define failed (additions)',e)}
+})();
 })();

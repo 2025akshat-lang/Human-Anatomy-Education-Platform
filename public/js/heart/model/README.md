@@ -1,10 +1,11 @@
 # 5D Heart Simulation -- mathematical backend
 
-> **Status: not used by the site yet.** The live 5D heart still runs `../heart-model.js`.
-> Before wiring this in: fix the activation jump in `physics/activation.js` (it steps from 0 to 0.5,
-> so LV pressure spikes), re-calibrate `config.js`, and check the coronary flow units.
-> Not included yet: `render/atlas-pathology.js`, `render/atlas-wringing.js` and, because it imports
-> the first, `render/valve-leaflets.js`. Their test sections are left out too.
+> **Status:** used by the site in the 5D heart view ("Conditions" button, `../heart-lab.js`):
+> conditions, valve and left ventricle changes, and the fibrillation wave. The beating heart, ECG
+> and sound still run `../heart-model.js`. The wave frames in `public/data/heart/` come from
+> `node scripts/heart-model/export-tissue-frames.mjs --grid 28 --duration 640 --frame-ms 16 --out public/data/heart`,
+> then rename `tissue-frames.bin` to `.dat` (`.bin` files are stored with Git LFS in this repo).
+> Coronary flow is in mL/s. Atlas wringing is written but not attached to the 3D heart.
 > Tests: `node scripts/heart-model/test.mjs`
 
 Browser-only. No server, no build step beyond Vite, no hosting cost.

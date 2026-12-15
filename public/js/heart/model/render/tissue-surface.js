@@ -35,7 +35,33 @@ export function maskFromCells(header) {
 
    Returns vertices as a flat [x, y, z] array, quads as four vertex indices
    each, and the cell each quad belongs to so it can be coloured. */
-export function extractSurface(mask, nx, ny, nz) {
+/* Taubin smoothing: a shrinking pass followed by an inflating pass, so the
+   blocky steps round off without the surface collapsing. The vertices are
+   shared between quads, so each one averages its real neighbours. */
+function smoothPositions(positions, quads, count, passes) {
+  const nb = Array.from({ length: count }, () => new Set());
+  for (let q = 0; q < quads.length; q += 4) {
+    for (let k = 0; k < 4; k++) {
+      nb[quads[q + k]].add(quads[q + (k + 1) % 4]);
+      nb[quads[q + k]].add(quads[q + (k + 3) % 4]);
+    }
+  }
+  const next = new Float32Array(positions.length);
+  const pass = f => {
+    for (let i = 0; i < count; i++) {
+      let sx = 0, sy = 0, sz = 0, n = 0;
+      nb[i].forEach(j => { sx += positions[j * 3]; sy += positions[j * 3 + 1]; sz += positions[j * 3 + 2]; n++; });
+      for (let c = 0; c < 3; c++) {
+        const mean = [sx, sy, sz][c] / (n || 1);
+        next[i * 3 + c] = n ? positions[i * 3 + c] + f * (mean - positions[i * 3 + c]) : positions[i * 3 + c];
+      }
+    }
+    positions.set(next);
+  };
+  for (let p = 0; p < passes; p++) { pass(0.5); pass(-0.53); }
+}
+
+export function extractSurface(mask, nx, ny, nz, smooth) {
   const nxy = nx * ny;
 
   const vertices = [];
@@ -106,6 +132,8 @@ export function extractSurface(mask, nx, ny, nz) {
     positions[i * 3 + 2] = vertices[i][2] - cz;
   }
 
+  if (smooth) smoothPositions(positions, quads, vertices.length, smooth.passes || 5);
+
   return {
     positions,
     quads: Int32Array.from(quads),
@@ -156,13 +184,22 @@ export function drawSurface(ctx, surface, projected, colours, order, options) {
     const q = order[k];
     const cell = surface.quadCell[q];
 
-    const r = Math.round(colours[cell * 3] * 255);
-    const g = Math.round(colours[cell * 3 + 1] * 255);
-    const b = Math.round(colours[cell * 3 + 2] * 255);
-    ctx.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
-
     const i0 = surface.quads[q * 4], i1 = surface.quads[q * 4 + 1];
     const i2 = surface.quads[q * 4 + 2], i3 = surface.quads[q * 4 + 3];
+
+    /* facing the viewer = bright, edge-on = darker: gives the smooth surface its shape */
+    let light = 1;
+    if (o.shade) {
+      const ax = projected[i1 * 3] - projected[i0 * 3], ay = projected[i1 * 3 + 1] - projected[i0 * 3 + 1];
+      const bx = projected[i3 * 3] - projected[i0 * 3], by = projected[i3 * 3 + 1] - projected[i0 * 3 + 1];
+      const area = Math.abs(ax * by - ay * bx);
+      const size = Math.hypot(ax, ay) * Math.hypot(bx, by) || 1;
+      light = 0.6 + 0.4 * Math.min(1, area / size);
+    }
+    const r = Math.round(colours[cell * 3] * 255 * light);
+    const g = Math.round(colours[cell * 3 + 1] * 255 * light);
+    const b = Math.round(colours[cell * 3 + 2] * 255 * light);
+    ctx.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
 
     ctx.beginPath();
     ctx.moveTo(projected[i0 * 3], projected[i0 * 3 + 1]);
@@ -195,7 +232,7 @@ export function createTissueSurface(options) {
 
   const player = createTissuePlayer(header, bytes);
   const mask = maskFromCells(header);
-  const surface = extractSurface(mask, header.nx, header.ny, header.nz);
+  const surface = extractSurface(mask, header.nx, header.ny, header.nz, { passes: 14 });
   const cellIndices = Int32Array.from(header.cellIndices);
 
   const width = o.width === undefined ? 260 : o.width;
@@ -237,7 +274,7 @@ export function createTissueSurface(options) {
     ctx.fillStyle = '#080c14';
     ctx.fillRect(0, 0, width, height);
 
-    return drawSurface(ctx, surface, proj.projected, colours, proj.order, { width, height });
+    return drawSurface(ctx, surface, proj.projected, colours, proj.order, { width, height, shade: true });
   }
 
   function update(deltaMs) {

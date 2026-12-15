@@ -14,7 +14,11 @@ var BODY_SCENE_FILES=[
   'skin/s01-skin-eye-ear-receptors.js',
   'emb/s01-stages.js',
   'emb/s02-cell-tissues-microscopy.js',
-  'surf/s01-surface-sections-imaging-clinical.js'
+  'surf/s01-surface-sections-imaging-clinical.js',
+  'fin/s01-remaining-bones-airway.js',
+  'fin/s02-remaining-muscles.js',
+  'fin/s03-remaining-tissue-nerves-viscera.js',
+  'fin/s04-remaining-repro-skin-cell.js'
 ];
 document.write(BODY_SCENE_FILES.map(function(file){
  return '<script src="./js/body/'+file+'"><\/script>';

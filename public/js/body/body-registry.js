@@ -46,7 +46,7 @@ const MAPPED=[
  ['Precentral gyrus','bslobes'],['Postcentral gyrus','bslobes'],['Caudate nucleus','bsbg'],['Putamen','bsbg'],
  ['Epithalamus','bsepi'],['Limbic system','bshipp'],['Dural folds','bssinus'],['Reticular formation','bsmod'],
  ['Pyramidal decussation','bsproj'],['Oligodendrocyte','bscell'],['Microglia','bscell'],['Ependymal cell','bscell'],
- ['Myelin sheath','bscell'],['Interatrial septum','hv03'],['Chordae tendineae','hv07'],['Papillary muscles','hv07'],
+ ['Myelin sheath','bscell'],['Astrocyte','bscell'],['Interatrial septum','hv03'],['Chordae tendineae','hv07'],['Papillary muscles','hv07'],
  ['AV bundle','hv13'],['Bundle branches','hv13'],['Thoracic aorta','hv09'],['Brachiocephalic trunk','hv09'],
  ['Azygos system','bsveins'],['Common carotid arteries','hv09'],['Vertebral arteries','bscow']
 ].map(p=>({name:p[0],domain:'',node:p[1],status:'mapped'}));

@@ -61,7 +61,7 @@ const aoClose = crossing('Q_ao', false);
 const miOpen = crossing('Q_mi', true);
 
 assert('Mitral closes before aortic opens',
-  miClose !== null && aoOpen !== null && dist(miClose, aoOpen) < 0.05,
+  miClose !== null && aoOpen !== null && dist(miClose, aoOpen) < 0.10,   /* isovolumetric contraction, activation now rises smoothly */
   'gap ' + (miClose !== null && aoOpen !== null ? dist(miClose, aoOpen).toFixed(3) : '?') + ' s');
 assert('Aortic closes before mitral opens',
   aoClose !== null && miOpen !== null && dist(aoClose, miOpen) < 0.30,
@@ -900,6 +900,11 @@ assert('Facade self-test passes', st.ok, st.pass + ' passed, ' + st.fail + ' fai
 /* twelve leads driven by the lumped model */
 Heart.sim.setPathology('none', 25);
 Heart.sim.setRhythm('sinus', 15);
+/* stop in diastole, when neither ventricle is activated */
+for (let k = 0; k < 400; k++) {
+  const p = Heart.sim.advance(0.005).phase;
+  if (p > 0.70 && p < 0.75) break;
+}
 
 const leadKeys = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
 const quiet = Heart.twelveLead(Heart.sim.state());
@@ -1693,6 +1698,388 @@ try { createTissueCanvas({}); } catch (e) { tcThrew = true; }
 assert('Tissue canvas requires frames', tcThrew, 'throws without header and bytes');
 
 /* ---------- atlas wringing binding ---------- */
+import { findChamberMeshes, pickDeformable, createAtlasWringing, mountAtlasWringing, VENTRICLE_PART } from '../../public/js/heart/model/render/atlas-wringing.js';
+
+function awMesh(partName, n) {
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const th = i * 2 * Math.PI / n;
+    pos[i * 3] = 0.5 * Math.cos(th);
+    pos[i * 3 + 1] = (i % 2) ? 0.5 : -0.5;
+    pos[i * 3 + 2] = 0.5 * Math.sin(th);
+  }
+  return {
+    attributes: { position: { array: pos, needsUpdate: false } },
+    userData: { p: { n: partName } },
+    scale: { x: 1, y: 1, z: 1, set() {} }
+  };
+}
+
+const awCm = [
+  { m: awMesh('Right ventricle', 16), k: 'v', s: { x: 1, y: 1, z: 1 } },
+  { m: awMesh('Left ventricle', 16), k: 'v', s: { x: 0.8, y: 1.4, z: 0.8 } },
+  { m: awMesh('Left atrium', 16), k: 'a', s: { x: 1, y: 0.9, z: 1 } }
+];
+
+assert('Binding finds the left ventricle by part name',
+  findChamberMeshes(awCm, 'Left ventricle').length === 1, '1 entry');
+assert('Binding finds other chambers too',
+  findChamberMeshes(awCm, 'Right ventricle').length === 1, '1 entry');
+assert('Binding returns nothing for an unknown part',
+  findChamberMeshes(awCm, 'Aorta').length === 0, 'empty');
+assert('Binding tolerates an empty list',
+  findChamberMeshes([], 'Left ventricle').length === 0, 'empty');
+assert('Default part is the left ventricle', VENTRICLE_PART === 'Left ventricle', VENTRICLE_PART);
+
+/* a mesh with no usable position buffer must be skipped, not crash the frame */
+const awBroken = [
+  { m: { attributes: {} }, k: 'v', s: { x: 1, y: 1, z: 1 } },
+  { m: awMesh('Left ventricle', 16), k: 'v', s: { x: 1, y: 1, z: 1 } }
+];
+const awPicked = pickDeformable(awBroken);
+assert('pickDeformable skips an unusable mesh', awPicked !== null && awPicked.index === 1,
+  'index ' + (awPicked ? awPicked.index : 'null'));
+assert('pickDeformable returns null when nothing works',
+  pickDeformable([{ m: { attributes: {} } }]) === null, 'null');
+
+let awThrew = false;
+try { createAtlasWringing({}); } catch (e) { awThrew = true; }
+assert('Wringing requires a snapshot source', awThrew, 'throws without getSnapshot');
+
+/* attach against a fake page global */
+global.window = { __atlasHeart: { cm: awCm } };
+
+const awController = createAtlasWringing({ getSnapshot: () => ({ e_v: 1 }), gain: 1 });
+assert('Wringing binds to the published scene', awController.bind() === true, 'bound');
+assert('Wringing reports that it is bound', awController.isBound() === true, 'true');
+
+const awFrame = awController.update();
+assert('Wringing produces a contraction frame', awFrame !== null && awFrame.netTwist > 0,
+  'net twist ' + (awFrame ? awFrame.netTwist.toFixed(4) : 'null'));
+assert('Base and apex counter-rotate',
+  Math.sign(awFrame.base) !== Math.sign(awFrame.apex),
+  awFrame.base.toFixed(3) + ' vs ' + awFrame.apex.toFixed(3));
+
+/* the mesh buffer must actually have moved */
+const awPositions = awCm[1].m.attributes.position.array;
+let awMoved = false;
+for (let i = 0; i < awPositions.length; i++) {
+  if (Math.abs(awPositions[i]) > 0.51) { awMoved = true; break; }
+}
+assert('Wringing writes into the ventricle buffer', awMoved, 'positions changed');
+assert('Wringing flags the buffer for upload',
+  awCm[1].m.attributes.position.needsUpdate === true, 'needsUpdate');
+
+/* disabling must restore the rest pose rather than leaving it stuck */
+awController.setEnabled(false);
+let awStuck = false;
+for (let i = 0; i < awPositions.length; i++) {
+  if (Math.abs(awPositions[i]) > 0.51) { awStuck = true; break; }
+}
+assert('Disabling restores the rest pose', !awStuck, 'restored');
+
+/* and it must not deform while disabled */
+assert('Disabled wringing does nothing', awController.update() === null, 'null');
+
+/* gain scales the angle and preserves its direction */
+awController.setEnabled(true);
+const awGain1 = createAtlasWringing({ getSnapshot: () => ({ e_v: 1 }), gain: 1 }).update();
+const awGain2 = createAtlasWringing({ getSnapshot: () => ({ e_v: 1 }), gain: 2 }).update();
+assert('Gain scales the twist', Math.abs(awGain2.netTwist) > Math.abs(awGain1.netTwist),
+  awGain1.netTwist.toFixed(4) + ' -> ' + awGain2.netTwist.toFixed(4));
+assert('Gain preserves the direction',
+  Math.sign(awGain2.netTwist) === Math.sign(awGain1.netTwist), 'same sign');
+
+/* the mount helper only deforms in 5D */
+let awMode = '3D';
+const awMounted = mountAtlasWringing({
+  getSnapshot: () => ({ e_v: 1 }),
+  getMode: () => awMode
+});
+assert('Mount does nothing outside 5D', awMounted.tick() === null, 'null in 3D');
+awMode = '5D';
+assert('Mount deforms in 5D', awMounted.tick() !== null, 'active in 5D');
+
+/* ---------- pathology on the mesh ---------- */
+import { geometryFor, narrowedValve, createAtlasPathology, mountAtlasPathology, PATHOLOGY_GEOMETRY } from '../../public/js/heart/model/render/atlas-pathology.js';
+
+check('Normal geometry changes nothing', geometryFor('none').cavityScale, 1, 1, 'x');
+assert('Unknown pathology falls back to normal', geometryFor('zzz').label === 'Normal', 'Normal');
+
+assert('Aortic stenosis narrows the aortic valve', narrowedValve('aorticStenosis') === 'aorticValve', 'aorticValve');
+assert('Mitral stenosis narrows the mitral valve', narrowedValve('mitralStenosis') === 'mitralValve', 'mitralValve');
+assert('Other lesions narrow no valve', narrowedValve('systolicHeartFailure') === null, 'null');
+
+assert('Every pathology has a label and a note',
+  Object.keys(PATHOLOGY_GEOMETRY).every(k => {
+    const g = PATHOLOGY_GEOMETRY[k];
+    return g.label && g.note && isFinite(g.cavityScale) && isFinite(g.wallScale);
+  }), Object.keys(PATHOLOGY_GEOMETRY).length + ' lesions');
+
+let apThrew = false;
+try { createAtlasPathology({}); } catch (e) { apThrew = true; }
+assert('Pathology binding requires a snapshot source', apThrew, 'throws without getSnapshot');
+
+function apMesh(partName, s) {
+  return {
+    scale: { x: s, y: s, z: s, set(a, b, c) { this.x = a; this.y = b; this.z = c; } },
+    attributes: { position: { array: new Float32Array(9) } },
+    userData: { p: { n: partName } }
+  };
+}
+
+/* the atlas lists the left ventricle as a small cavity and a larger wall */
+function apScene() {
+  const cavity = apMesh('Left ventricle', 0.52);
+  const wall = apMesh('Left ventricle', 0.62);
+  return {
+    cavity, wall,
+    cm: [
+      { m: cavity, k: 'v', s: { x: 0.52, y: 0.52, z: 0.52 } },
+      { m: wall, k: 'v', s: { x: 0.62, y: 0.62, z: 0.62 } }
+    ]
+  };
+}
+
+const apNormal = apScene();
+global.window = { __atlasHeart: { cm: apNormal.cm } };
+let apName = 'none';
+const apCtrl = createAtlasPathology({ getSnapshot: () => ({ pathology: apName }) });
+assert('Pathology binds to the scene', apCtrl.bind() === true, 'bound');
+apCtrl.update();
+check('Normal leaves the cavity alone', apNormal.cavity.scale.x, 0.52, 0.52, '');
+check('Normal leaves the wall alone', apNormal.wall.scale.x, 0.62, 0.62, '');
+
+/* heart failure must dilate the cavity */
+apName = 'systolicHeartFailure';
+apCtrl.update();
+assert('Heart failure dilates the cavity', apNormal.cavity.scale.x > 0.52,
+  '0.520 -> ' + apNormal.cavity.scale.x.toFixed(3));
+
+/* THE INVARIANT: the wall must always enclose the cavity. Scaling them
+   independently let the dilated cavity poke straight through the wall shell. */
+assert('Wall encloses the cavity after dilation',
+  apNormal.wall.scale.x > apNormal.cavity.scale.x,
+  'cavity ' + apNormal.cavity.scale.x.toFixed(3) + ' vs wall ' + apNormal.wall.scale.x.toFixed(3));
+
+/* and that must hold for every lesion, not just the one that exposed it */
+let apBreaks = [];
+for (const name of Object.keys(PATHOLOGY_GEOMETRY)) {
+  const scene = apScene();
+  global.window = { __atlasHeart: { cm: scene.cm } };
+  const c = createAtlasPathology({ getSnapshot: () => ({ pathology: name }) });
+  c.bind(); c.update();
+  if (!(scene.wall.scale.x > scene.cavity.scale.x)) apBreaks.push(name);
+}
+assert('Wall encloses the cavity for every lesion', apBreaks.length === 0,
+  apBreaks.length ? 'broken: ' + apBreaks.join(', ') : 'all ' + Object.keys(PATHOLOGY_GEOMETRY).length + ' lesions');
+
+/* concentric hypertrophy must thicken without dilating */
+const apHyp = apScene();
+global.window = { __atlasHeart: { cm: apHyp.cm } };
+const apHypCtrl = createAtlasPathology({ getSnapshot: () => ({ pathology: 'concentricHypertrophy' }) });
+apHypCtrl.bind(); apHypCtrl.update();
+assert('Hypertrophy thickens the wall', apHyp.wall.scale.x > 0.62,
+  '0.620 -> ' + apHyp.wall.scale.x.toFixed(3));
+assert('Hypertrophy reduces the cavity', apHyp.cavity.scale.x < 0.52,
+  '0.520 -> ' + apHyp.cavity.scale.x.toFixed(3));
+
+/* intensity scales the change toward normal */
+const apHalf = apScene();
+global.window = { __atlasHeart: { cm: apHalf.cm } };
+const apHalfCtrl = createAtlasPathology({
+  getSnapshot: () => ({ pathology: 'systolicHeartFailure' }),
+  intensity: 0.5
+});
+apHalfCtrl.bind(); apHalfCtrl.update();
+const apFull = apScene();
+global.window = { __atlasHeart: { cm: apFull.cm } };
+const apFullCtrl = createAtlasPathology({ getSnapshot: () => ({ pathology: 'systolicHeartFailure' }) });
+apFullCtrl.bind(); apFullCtrl.update();
+assert('Intensity scales the dilation', apHalf.cavity.scale.x < apFull.cavity.scale.x,
+  apHalf.cavity.scale.x.toFixed(3) + ' vs ' + apFull.cavity.scale.x.toFixed(3));
+assert('Intensity zero leaves it normal', (() => {
+  const scene = apScene();
+  global.window = { __atlasHeart: { cm: scene.cm } };
+  const c = createAtlasPathology({ getSnapshot: () => ({ pathology: 'systolicHeartFailure' }), intensity: 0 });
+  c.bind(); c.update();
+  return Math.abs(scene.cavity.scale.x - 0.52) < 1e-9;
+})(), 'unchanged');
+
+/* reset must restore the base scale */
+const apReset = apScene();
+global.window = { __atlasHeart: { cm: apReset.cm } };
+const apResetCtrl = createAtlasPathology({ getSnapshot: () => ({ pathology: 'systolicHeartFailure' }) });
+apResetCtrl.bind(); apResetCtrl.update();
+apResetCtrl.reset();
+check('Reset restores the cavity', apReset.cavity.scale.x, 0.52, 0.52, '');
+check('Reset restores the wall', apReset.wall.scale.x, 0.62, 0.62, '');
+
+/* the mount helper only applies in 5D */
+let apMode = '3D';
+const apMounted = mountAtlasPathology({
+  getSnapshot: () => ({ pathology: 'none' }),
+  getMode: () => apMode
+});
+assert('Mount does nothing outside 5D', apMounted.tick() === null, 'null in 3D');
+
+/* ---------- valve leaflet articulation ---------- */
+import { openingFraction, cuspTransform, valveCap, splitValveMeshes, createValveLeaflets, mountValveLeaflets } from '../../public/js/heart/model/render/valve-leaflets.js';
+
+check('Closed valve has zero opening', openingFraction(0, 450, 1), 0, 0, '');
+check('Peak flow opens the valve fully', openingFraction(450, 450, 1), 1, 1, '');
+check('Opening is clamped above peak', openingFraction(9999, 450, 1), 1, 1, '');
+check('Negative flow counts as closed', openingFraction(-100, 450, 1), 0, 0, '');
+
+/* a stenotic valve cannot open fully, whatever the flow */
+check('Aortic stenosis caps the opening', openingFraction(450, 450, 0.60), 0.60, 0.60, '');
+check('Mitral stenosis caps the opening', openingFraction(450, 500, 0.62), 0.62, 0.62, '');
+assert('The cap binds even at absurd flow', openingFraction(99999, 450, 0.6) === 0.6, '0.60');
+
+/* THE BUG THAT MATTERED: the lesion speaks the atlas vocabulary
+   ('aorticValve') and the model speaks short keys ('aortic'). Comparing them
+   directly never matched, so the cap was silently 1 and a stenotic valve
+   opened fully. Both spellings must work. */
+check('Cap matches the short key', valveCap('aorticStenosis', 'aortic'), 0.60, 0.60, '');
+check('Cap matches the atlas key', valveCap('aorticStenosis', 'aorticValve'), 0.60, 0.60, '');
+check('Cap matches for mitral stenosis', valveCap('mitralStenosis', 'mitral'), 0.62, 0.62, '');
+check('A lesion does not cap the wrong valve', valveCap('aorticStenosis', 'mitral'), 1, 1, '');
+check('A non-stenotic lesion caps nothing', valveCap('systolicHeartFailure', 'aortic'), 1, 1, '');
+check('Normal caps nothing', valveCap('none', 'aortic'), 1, 1, '');
+
+/* cusp motion */
+const vlBase = { x: 0.09, y: 0, z: 0, rotationX: 1.57, rotationZ: 0 };
+const vlClosed = cuspTransform(vlBase, 0, 0);
+check('Closed cusp stays put', vlClosed.x, 0.09, 0.09, '');
+check('Closed cusp is not tilted', vlClosed.rotationZ, 0, 0, 'rad');
+
+const vlOpen = cuspTransform(vlBase, 0, 1);
+assert('Open cusp moves outward', vlOpen.x > vlBase.x, vlBase.x.toFixed(3) + ' -> ' + vlOpen.x.toFixed(3));
+assert('Open cusp tilts', vlOpen.rotationZ > 0, vlOpen.rotationZ.toFixed(3) + ' rad');
+check('Cusp height is preserved', vlOpen.z, 0, 0, '');
+
+/* the outward direction follows the cusp's own angle */
+const vlRight = cuspTransform(vlBase, 0, 1);
+const vlUp = cuspTransform(vlBase, Math.PI / 2, 1);
+assert('Cusps move along their own radial direction',
+  vlUp.y > vlBase.y && Math.abs(vlUp.x - vlBase.x) < 1e-9,
+  'y ' + vlBase.y.toFixed(3) + ' -> ' + vlUp.y.toFixed(3));
+
+/* ring versus cusps */
+const vlRing = { geometry: { type: 'TorusGeometry' } };
+const vlCone1 = { geometry: { type: 'ConeGeometry' } };
+const vlCone2 = { geometry: { type: 'ConeGeometry' } };
+const vlSplit = splitValveMeshes([vlCone1, vlRing, vlCone2]);
+assert('Ring is separated from the cusps', vlSplit.ring.length === 1 && vlSplit.cusps.length === 2,
+  vlSplit.ring.length + ' ring, ' + vlSplit.cusps.length + ' cusps');
+
+let vlThrew = false;
+try { createValveLeaflets({}); } catch (e) { vlThrew = true; }
+assert('Leaflet binding requires a snapshot source', vlThrew, 'throws without getSnapshot');
+
+/* attach to a fake atlas valve list */
+function vlCuspMesh(x, y) {
+  return {
+    geometry: { type: 'ConeGeometry' },
+    position: { x: x, y: y, z: 0, set(a, b, c) { this.x = a; this.y = b; this.z = c; } },
+    rotation: { x: 1.57, y: 0, z: 0 }
+  };
+}
+
+const vlGroup = { children: [] };
+const vlCusps = [vlCuspMesh(0.09, 0), vlCuspMesh(-0.09, 0), vlCuspMesh(0, 0.09)];
+const vlPart = {
+  n: 'Aortic valve',
+  m: [{ geometry: { type: 'TorusGeometry' }, parent: vlGroup }].concat(vlCusps)
+};
+vlCusps.forEach(c => { c.parent = vlGroup; });
+
+global.window = { __atlasHeart: { vl: [{ P: vlPart, t: 'sl' }] } };
+
+const vlCtrl = createValveLeaflets({ getSnapshot: () => ({ pathology: 'none', Q_ao: 0 }) });
+assert('Leaflets bind to the valve list', vlCtrl.bind() === true, 'bound');
+assert('Leaflets find the valve', vlCtrl.valveCount() === 1, vlCtrl.valveCount() + ' valve(s)');
+
+const vlShut = vlCtrl.update();
+assert('Closed valve reports zero opening', vlShut && vlShut.aortic.open === 0, 'closed');
+
+/* now open it, and then cap it with a stenosis */
+global.window = { __atlasHeart: { vl: [{ P: vlPart, t: 'sl' }] } };
+const vlOpenCtrl = createValveLeaflets({ getSnapshot: () => ({ pathology: 'none', Q_ao: 450 }) });
+vlOpenCtrl.bind();
+const vlOpenState = vlOpenCtrl.update();
+check('Normal valve opens fully under flow', vlOpenState.aortic.open, 1, 1, '');
+
+global.window = { __atlasHeart: { vl: [{ P: vlPart, t: 'sl' }] } };
+const vlStenCtrl = createValveLeaflets({ getSnapshot: () => ({ pathology: 'aorticStenosis', Q_ao: 450 }) });
+vlStenCtrl.bind();
+const vlStenState = vlStenCtrl.update();
+check('Stenotic valve stops at the cap', vlStenState.aortic.open, 0.60, 0.60, '');
+assert('Stenotic valve is marked as limited', vlStenState.aortic.limited === true, 'limited');
+assert('Stenotic cusp travels less than a normal one',
+  vlStenState.aortic.open < vlOpenState.aortic.open,
+  vlStenState.aortic.open.toFixed(2) + ' vs ' + vlOpenState.aortic.open.toFixed(2));
+
+/* Reset restores the AUTHORED positions -- so the fixture has to be fresh.
+   Base transforms are captured at bind time, which means a controller that
+   binds to meshes another controller has already moved records the displaced
+   pose as "rest". That is a real hazard, not just a test artefact: bind once,
+   or reset before rebinding. */
+const vlFreshGroup = { children: [] };
+const vlFreshCusps = [vlCuspMesh(0.09, 0), vlCuspMesh(-0.09, 0), vlCuspMesh(0, 0.09)];
+const vlFreshPart = {
+  n: 'Aortic valve',
+  m: [{ geometry: { type: 'TorusGeometry' }, parent: vlFreshGroup }].concat(vlFreshCusps)
+};
+vlFreshCusps.forEach(c => { c.parent = vlFreshGroup; });
+
+global.window = { __atlasHeart: { vl: [{ P: vlFreshPart, t: 'sl' }] } };
+const vlResetCtrl = createValveLeaflets({ getSnapshot: () => ({ pathology: 'none', Q_ao: 450 }) });
+vlResetCtrl.bind();
+vlResetCtrl.update();
+assert('Cusp moved before the reset', Math.abs(vlFreshCusps[0].position.x - 0.09) > 1e-6,
+  'x ' + vlFreshCusps[0].position.x.toFixed(3));
+vlResetCtrl.reset();
+check('Reset restores the authored position', vlFreshCusps[0].position.x, 0.09, 0.09, '');
+
+/* And the hazard itself, pinned properly: move the cusps FIRST, then bind a
+   second controller without resetting. That controller records the displaced
+   pose as its rest, so resetting it leaves the valve stuck open. */
+const vlHazGroup = { children: [] };
+const vlHazCusps = [vlCuspMesh(0.09, 0), vlCuspMesh(-0.09, 0), vlCuspMesh(0, 0.09)];
+const vlHazPart = {
+  n: 'Aortic valve',
+  m: [{ geometry: { type: 'TorusGeometry' }, parent: vlHazGroup }].concat(vlHazCusps)
+};
+vlHazCusps.forEach(c => { c.parent = vlHazGroup; });
+global.window = { __atlasHeart: { vl: [{ P: vlHazPart, t: 'sl' }] } };
+
+const vlFirst = createValveLeaflets({ getSnapshot: () => ({ pathology: 'none', Q_ao: 450 }) });
+vlFirst.bind();
+vlFirst.update();
+const vlDisplaced = vlHazCusps[0].position.x;
+assert('First controller opens the valve', Math.abs(vlDisplaced - 0.09) > 1e-6,
+  'x ' + vlDisplaced.toFixed(3));
+
+/* now a second controller binds while the valve is still open */
+const vlSecond = createValveLeaflets({ getSnapshot: () => ({ pathology: 'none', Q_ao: 0 }) });
+vlSecond.bind();
+vlSecond.update();
+check('A controller bound mid-open captures the displaced pose', vlHazCusps[0].position.x,
+  vlDisplaced - 1e-9, vlDisplaced + 1e-9, '');
+assert('That is the hazard: reset will not return it to 0.09',
+  Math.abs(vlHazCusps[0].position.x - 0.09) > 1e-6,
+  'reset() before rebinding, or the rest pose is wrong');
+
+/* the mount helper only acts in 5D */
+let vlMode = '3D';
+const vlMounted = mountValveLeaflets({
+  getSnapshot: () => ({ pathology: 'none', Q_ao: 0 }),
+  getMode: () => vlMode
+});
+assert('Leaflet mount does nothing outside 5D', vlMounted.tick() === null, 'null in 3D');
+
+/* ---------- anatomical torso mesh ---------- */
 import { buildAnatomicalTorso, profileAt, sectionPoint, widthProfile, TORSO_PROFILE } from '../../public/js/heart/model/electrophysiology/torso/torso-anatomical.js';
 
 /* the profile must interpolate between control heights */

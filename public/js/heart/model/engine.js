@@ -154,8 +154,8 @@ export function createEngine() {
 
     let murmur = null;
     if (pathology.murmur) {
-      const inSystole = phase > 0.02 && phase < 0.42;
-      const inDiastole = phase > 0.42 && phase < 0.95;
+      const inSystole = phase > 0.09 && phase < 0.45;
+      const inDiastole = (phase > 0.45 || phase < 0.07);
       const active = (pathology.murmur.phase === 'systolic' && inSystole)
                   || (pathology.murmur.phase === 'diastolic' && inDiastole);
       if (active) {
@@ -230,12 +230,12 @@ export function createEngine() {
   }
 
   function phaseName(phase) {
-    if (phase < 0.021) return 'Isovolumetric contraction';
-    if (phase < 0.300) return 'Ejection';
-    if (phase < 0.504) return 'Isovolumetric relaxation';
+    if (phase < 0.070) return 'Atrial systole';
+    if (phase < 0.130) return 'Isovolumetric contraction';
+    if (phase < 0.370) return 'Ejection';
+    if (phase < 0.530) return 'Isovolumetric relaxation';
     if (phase < 0.864) return 'Filling';
-    if (phase < 1.000) return 'Atrial systole';
-    return 'Isovolumetric contraction';
+    return 'Atrial systole';
   }
 
   function reset() {

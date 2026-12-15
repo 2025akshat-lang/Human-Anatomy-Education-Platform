@@ -43,7 +43,7 @@ const {T,EYX,part}=window.AtlasDetail;
 const info=id=>{try{const s=window.HeartReg.get(id);return s&&s.info?s.info:''}catch(e){return ''}};
 EYX.N[NODE]=['Cardiac embryology: five stages',c=>{
  const {sp,tb,dc,lb,ad,txt}=c;
- const STAGE=[[],[],[],[],[]],stage=0;
+ const STAGE=[[],[],[],[],[]];let stage=0;
  const P=(n,id,chip,st)=>{const q=part(n,info(id)||n,chip||0);q._id=id;if(st!==undefined)STAGE[st].push(q);return q};
  const tube=(pts,r,col,Q,op)=>tb(pts,r,col,Q,op||.95);
  const cyl=(r1,r2,h,col,x,y,z,Q,op,rot)=>ad(new T.CylinderGeometry(r1,r2,h,18,1),col,x,y,z,{op:op,r:rot},Q);

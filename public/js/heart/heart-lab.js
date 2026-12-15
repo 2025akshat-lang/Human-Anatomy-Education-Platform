@@ -15,21 +15,26 @@ import { createTissueSurface } from './model/render/tissue-surface.js';
 
 const DT = 2e-4, BEATS = 18;
 const cache = new Map();
-let condition = 'none', sheet = null, panel = null, view = null, wave = null, waveOn = false, last = 0, drawn = 0;
+let condition = 'none', rhythmKey = 'sinus', sheet = null, panel = null, view = null, wave = null, waveOn = false, last = 0, drawn = 0;
 
 /* settle the circulation, then read one beat */
-function solve(name, rate) {
-  const key = name + rate;
+const RHYTHMS = { sinus: 'Normal sinus rhythm', afib: 'Atrial fibrillation', avBlockComplete: 'Complete heart block', pvc: 'Premature ventricular beat' };
+function solve(name, rate, rhythm) {
+  rhythm = rhythm || 'sinus';
+  const key = name + rate + rhythm;
   if (cache.has(key)) return cache.get(key);
   const male = CONFIG.rate.male;
   CONFIG.rate.male = rate;
   const engine = createEngine();
   engine.setAutonomicEnabled(false);
   engine.setPathology(name);
+  if (rhythm !== 'sinus') engine.setRhythm(rhythm);
   const beat = Math.round(60 / rate / DT);
+  /* irregular rhythms are read over several beats */
+  const window = rhythm === 'sinus' ? 1 : 6;
   for (let i = 0; i < beat * BEATS; i++) engine.step(DT);
   let sys = 0, dia = 1e9, lv = 0, edv = 0, esv = 1e9, la = 0, out = 0, n = 0;
-  for (let i = 0; i < beat; i++) {
+  for (let i = 0; i < beat * window; i++) {
     engine.step(DT);
     if (i % 10) continue;
     const s = engine.snapshot();
@@ -41,7 +46,7 @@ function solve(name, rate) {
   const result = {
     bp: Math.round(sys) + '/' + Math.round(dia),
     lv: Math.round(lv),
-    forward: Math.round(out / n * 60 / rate),
+    output: (out / n * 0.06).toFixed(1),
     ef: Math.round((edv - esv) / edv * 100),
     la: Math.round(la / n)
   };
@@ -80,12 +85,12 @@ function render() {
   const body = sheet.querySelector('.hbl-body');
   const main = panel.querySelector('.hbv');
   const rhythm = panel.querySelector('select');
-  const active = condition !== 'none';
+  const active = condition !== 'none' || rhythmKey !== 'sinus';
   main.style.display = active ? 'none' : '';
   rhythm.disabled = active;
-  const now = solve(condition, rate), normal = solve('none', rate);
+  const now = solve(condition, rate, rhythmKey), normal = solve('none', rate);
   const rows = [['Blood pressure (mmHg)', 'bp'], ['Left ventricle peak (mmHg)', 'lv'],
-    ['Blood sent to body per beat (mL)', 'forward'], ['Ejection fraction (%)', 'ef'], ['Left atrium pressure (mmHg)', 'la']];
+    ['Blood sent to body (L/min)', 'output'], ['Ejection fraction (%)', 'ef'], ['Left atrium pressure (mmHg)', 'la']];
   const murmur = PATHOLOGIES[condition].murmur;
   body.innerHTML = '<p>' + geometryFor(condition).note + '</p>' +
     '<table><tr><th></th><th>' + (active ? 'This heart' : 'Now') + '</th><th>Normal</th></tr>' +
@@ -96,9 +101,16 @@ function render() {
 function setCondition(name) {
   if (!PATHOLOGIES[name]) return;
   condition = name;
-  sheet.querySelector('select').value = name;
+  sheet.querySelectorAll('select')[0].value = name;
   if (name === 'none') restoreHeart();
   else window.HeartBeat.setRhythm('normal');
+  render();
+}
+
+function setRhythmKey(key) {
+  if (!RHYTHMS[key]) return;
+  rhythmKey = key;
+  window.HeartBeat.setRhythm('normal');
   render();
 }
 
@@ -134,7 +146,9 @@ function open(value) {
   if (value) { render(); requestAnimationFrame(frame); }
   else {
     condition = 'none';
-    sheet.querySelector('select').value = 'none';
+    rhythmKey = 'sinus';
+    sheet.querySelectorAll('select')[0].value = 'none';
+    sheet.querySelectorAll('select')[1].value = 'sinus';
     restoreHeart();
     panel.querySelector('.hbv').style.display = '';
     panel.querySelector('select').disabled = false;
@@ -164,7 +178,7 @@ function frame(t) {
 function build(found) {
   panel = found;
   const style = document.createElement('style');
-  style.textContent = '.hb-lab #hbe{display:none}#hblab{position:absolute;z-index:8;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 58px);max-width:520px;max-height:40vh;overflow:auto;touch-action:pan-y;padding:8px 10px;border-radius:12px;background:rgba(8,16,22,.95);border:1px solid rgba(107,200,194,.45);color:#fff;font:11px/1.35 system-ui,sans-serif}#hblab[hidden]{display:none}#hblab .hbl-top{display:flex;gap:6px}#hblab select{flex:1;min-width:0;min-height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:#14232e;color:#fff;font:12px system-ui,sans-serif}#hblab button{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:600 11px system-ui,sans-serif}#hblab button.on{background:#c0394a;border-color:#ff8a94}#hblab p{margin:5px 0}#hblab table{width:100%;border-collapse:collapse}#hblab td,#hblab th{text-align:right;padding:1px 4px}#hblab td:first-child{text-align:left;opacity:.8}#hblab canvas{max-width:300px;margin:6px auto 0}#hblab small{display:block;opacity:.7}';
+  style.textContent = '.hb-lab #hbe{display:none}#hblab{position:absolute;z-index:8;left:8px;right:62px;bottom:calc(env(safe-area-inset-bottom,0px) + 58px);max-width:520px;max-height:40vh;overflow:auto;touch-action:pan-y;padding:8px 10px;border-radius:12px;background:rgba(8,16,22,.95);border:1px solid rgba(107,200,194,.45);color:#fff;font:11px/1.35 system-ui,sans-serif}#hblab[hidden]{display:none}#hblab .hbl-top{display:flex;gap:6px;flex-wrap:wrap}#hblab details{margin:5px 0}#hblab summary{cursor:pointer;min-height:24px}#hblab select{flex:1 1 40%;min-width:0;min-height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:#14232e;color:#fff;font:12px system-ui,sans-serif}#hblab button{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:600 11px system-ui,sans-serif}#hblab button.on{background:#c0394a;border-color:#ff8a94}#hblab p{margin:5px 0}#hblab table{width:100%;border-collapse:collapse}#hblab td,#hblab th{text-align:right;padding:1px 4px}#hblab td:first-child{text-align:left;opacity:.8}#hblab canvas{max-width:100%;height:auto;margin:6px auto 0}#hblab small{display:block;opacity:.7}';
   document.head.appendChild(style);
 
   const row = document.createElement('div');
@@ -178,12 +192,15 @@ function build(found) {
   sheet.hidden = true;
   sheet.innerHTML = '<div class="hbl-top"><select aria-label="Heart condition">' +
     Object.keys(PATHOLOGIES).map(k => '<option value="' + k + '">' + PATHOLOGIES[k].label + '</option>').join('') +
+    '</select><select aria-label="Heart rhythm">' + Object.keys(RHYTHMS).map(k => '<option value="' + k + '">' + RHYTHMS[k] + '</option>').join('') +
     '</select><button type="button" data-wave aria-pressed="false">VF wave</button><button type="button" data-shut aria-label="Close conditions">Close</button></div>' +
     '<div class="hbl-wave" hidden><p>Ventricular fibrillation: the electrical wave circles through the ventricle wall instead of giving one beat. Orange is active muscle.</p></div>' +
     '<div class="hbl-body" aria-live="polite"></div>' +
-    '<small>Educational model, not for diagnosis. Size changes on the 3D heart are illustrative. ECG and sound stay those of a normal rhythm.</small>';
+    '<details><summary>Torso model</summary><p>The torso is split into regions with different conductivity: lungs conduct 4 times worse than muscle (contrast -0.60) and the rib cage 2 times better (+0.33). The effect of these regions on the ECG is not calculated yet, so the ECG here does not use them.</p></details>' +
+    '<small>Educational model, not for diagnosis. Size changes on the 3D heart are illustrative. The 3D heart, ECG and sound stay those of a normal rhythm; the table shows the chosen condition and rhythm together.</small>';
   panel.parentElement.appendChild(sheet);
-  sheet.querySelector('select').addEventListener('change', e => setCondition(e.target.value));
+  sheet.querySelectorAll('select')[0].addEventListener('change', e => setCondition(e.target.value));
+  sheet.querySelectorAll('select')[1].addEventListener('change', e => setRhythmKey(e.target.value));
   sheet.querySelector('[data-wave]').addEventListener('click', e => { e.stopPropagation(); toggleWave(e.currentTarget); });
   sheet.querySelector('[data-shut]').addEventListener('click', e => { e.stopPropagation(); open(false); });
   ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'wheel', 'click'].forEach(n => sheet.addEventListener(n, e => e.stopPropagation()));

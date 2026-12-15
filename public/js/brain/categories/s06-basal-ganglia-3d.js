@@ -54,5 +54,47 @@ EYX.N.bsbg=['Basal ganglia: 3D circuit',c=>{
  EYX.btn.bbgsh=b=>{EYX.shb=!EYX.shb;shell.material.opacity=EYX.shb?.07:.01;b.textContent=EYX.shb?'Outline: ON':'Outline: OFF';b.classList.toggle('on',EYX.shb)};
  return {t:'Basal ganglia: circuit model',s:'Right side, oblique | tap a nucleus or coloured pathway | green = direct, red = indirect, yellow = hyperdirect',rd:8.5,rm:12,cam:[-.75,.5],tg:[1.3,-.1,0],ex:'<button id="bbgsh" class="on">Outline: ON</button>'}}];
 if(EYX.libAdd)EYX.libAdd('Basal ganglia: 3D circuit (schematic)','bsbg',0xf08a3c,'Striatum, pallidum, STN, nigra + direct/indirect/hyperdirect loops');
-try{if(window.BrainReg&&window.BrainReg.define){window.BrainReg.define(Object.keys(IDS).map(k=>IDS[k]).map(id=>({id:id,status:'m',node:'bsbg'})))}}catch(e){console.warn('s06 define failed',e)}
+try{if(window.BrainReg&&window.BrainReg.define){window.BrainReg.define(Object.keys(IDS).map(k=>IDS[k]).filter(id=>['b09-genu-of-internal-capsule','b12-substantia-nigra-pars-compacta'].indexOf(id)<0).map(id=>({id:id,status:'m',node:'bsbg'})))}}catch(e){console.warn('s06 define failed',e)}
+
+/* ---- additions: structures that were info-only are now modelled (schematic 3D, educational; validation pending). ---- */
+(function(){
+if(!window.AtlasDetail||!window.AtlasDetail.EYX)return console.warn('s06-basal-ganglia-3d.js: AtlasDetail missing (additions)');
+const {EYX,part}=window.AtlasDetail;
+const N=EYX.N.bsbg;if(!N||typeof N[1]!=='function')return console.warn('s06-basal-ganglia-3d.js: bsbg scene missing (additions)');
+const info=(id,fb)=>{try{const s=window.BrainReg&&window.BrainReg.get&&window.BrainReg.get(id);if(s&&s.info)return s.info}catch(e){}return fb};
+const A=[
+["b06-nucleus-accumbens-shell","Nucleus accumbens shell","ventral striatum",0xe85a4a,"e",[1.15,-0.55,-1.55,0.36,0.32,0.36],0.35,1,[1.15,-0.95,-1.9]],
+["b06-olfactory-tubercle","Olfactory tubercle","ventral striatum",0xf2a03c,"e",[1.05,-0.88,-1.9,0.22,0.1,0.18],0.9,1,[1.05,-1.05,-1.95]],
+["b06-substantia-innominata","Substantia innominata","basal forebrain",0x8a9ad0,"e",[1.6,-0.6,-0.9,0.25,0.15,0.35],0.75,1,[1.95,-0.6,-0.9]],
+["b06-nucleus-basalis-of-meynert","Nucleus basalis of Meynert","basal forebrain",0xf2d24a,"e",[1.55,-0.62,-0.85,0.12,0.08,0.16],0.95,1,[1.5,-0.85,-0.85]],
+["b06-diagonal-band-of-broca","Diagonal band of Broca","basal forebrain",0x6fe0a0,"t",[[[0.5,-0.75,-1.85],[0.9,-0.68,-1.5],[1.3,-0.6,-1.1]]],0.9,1,[0.85,-0.85,-1.55],0.035],
+["b06-horizontal-limb-of-diagonal-band","Horizontal limb of diagonal band","basal forebrain",0x56c26a,"t",[[[0.9,-0.7,-1.5],[1.25,-0.66,-1.35],[1.6,-0.62,-1.15]]],0.9,0,0,0.028],
+["b06-vertical-limb-of-diagonal-band","Vertical limb of diagonal band","basal forebrain",0x3cd6a0,"t",[[[0.52,-0.5,-1.92],[0.6,-0.68,-1.85],[0.75,-0.85,-1.75]]],0.9,0,0,0.028],
+["b06-medial-septal-nucleus","Medial septal nucleus","septal region",0x2aa880,"e",[0.45,-0.35,-1.95,0.12,0.15,0.12],0.95,1,[0.3,-0.15,-2.0]],
+["b06-lateral-septal-nucleus","Lateral septal nucleus","septal region",0x8ae86a,"e",[0.64,-0.3,-1.9,0.12,0.18,0.12],0.95,0,0],
+["b06-septofimbrial-nucleus","Septofimbrial nucleus","septal region",0xa8f08a,"e",[0.55,-0.55,-1.72,0.08,0.08,0.08],0.95,0,0],
+["b06-anterior-amygdaloid-area","Anterior amygdaloid area","amygdala",0xe86f9a,"e",[1.95,-1.0,0.55,0.15,0.12,0.15],0.95,1,[2.15,-1.1,0.6]],
+["b06-ventral-pallidum","Ventral pallidum","ventral striatum",0x4aa8e8,"e",[1.35,-0.45,-1.25,0.18,0.12,0.25],0.9,1,[1.6,-0.3,-1.35]],
+["b06-subthalamic-zona-incerta","Subthalamic zona incerta","subthalamic region",0xc9a4f0,"e",[0.95,-0.55,0.15,0.15,0.06,0.3],0.85,1,[0.75,-0.4,0.1]],
+["b06-lenticular-fasciculus","Lenticular fasciculus","pallidal output",0xdddddd,"t",[[[1.2,-0.12,-0.15],[1.0,-0.3,0.05],[0.88,-0.42,0.28],[0.85,-0.48,0.38]]],0.9,1,[0.95,-0.15,0.15],0.03],
+["b06-ansa-lenticularis","Ansa lenticularis","pallidal output",0xcccccc,"t",[[[1.2,-0.35,-0.2],[1.05,-0.55,-0.12],[0.9,-0.6,0.1],[0.85,-0.55,0.3]]],0.9,1,[1.15,-0.75,-0.05],0.03],
+["b06-fields-of-forel-h1","Fields of Forel H1","pallidal output",0xe8d84a,"e",[0.85,-0.5,0.4,0.1,0.08,0.12],0.9,0,0],
+["b06-fields-of-forel-h2","Fields of Forel H2","pallidal output",0xf2c85a,"e",[0.95,-0.62,0.3,0.08,0.06,0.1],0.9,0,0],
+["b06-fields-of-forel-h","Fields of Forel H","pallidal output",0xf6e7a0,"e",[0.8,-0.45,0.55,0.09,0.08,0.1],0.9,0,0],
+["b06-striatum","Striatum","striatum compartments",0xf08a3c,"e",[1.6,0.1,-0.5,0.55,0.8,1.4],0.16,1,[1.6,1.1,-0.5]],
+["b06-ventral-striatum","Ventral striatum","striatum compartments",0xf26a5a,"e",[1.15,-0.55,-1.6,0.3,0.28,0.3],0.3,0,0],
+["b06-associative-striatum","Associative striatum","striatum compartments",0x8a6ad0,"e",[1.5,0.35,-0.9,0.3,0.4,0.5],0.28,0,0],
+["b06-limbic-striatum","Limbic striatum","striatum compartments",0x56c26a,"e",[1.2,-0.5,-1.62,0.28,0.25,0.3],0.28,0,0],
+["b06-sensorimotor-striatum","Sensorimotor striatum","striatum compartments",0xf2b84a,"e",[1.9,0.1,-0.4,0.25,0.45,0.7],0.3,0,0],
+["b06-striosomes","Striosomes","striatum compartments",0xe84a4a,"e",[1.8,0.2,-0.6,0.2,0.3,0.4],0.35,1,[2.2,0.55,-0.6]],
+["b06-matrix-compartment","Matrix compartment","striatum compartments",0x6a7be8,"e",[2.0,0.1,-0.5,0.28,0.5,0.8],0.22,1,[2.45,-0.25,-0.5]]
+];
+const base=N[1];
+N[1]=c=>{const o=base(c);const {sp,tb}=c;const L=[];
+ A.forEach(d=>{const txt=(d[0]&&info(d[0]))||(d[1]+': '+d[2]+'. Educational schematic; description pending validation.'),P=part(d[1],txt+' [Group: '+d[2]+']',d[7]);
+  if(d[4]==='e'){const g=d[5];sp(g[0],g[1],g[2],g[3],g[4],g[5],d[3],P,d[6])}else d[5].forEach(p=>tb(p,d[9],d[3],P,d[6]));
+  if(d[8])L.push([d[1],d[8]])});
+ if(L.length)c.lb(L);return o};
+try{if(window.BrainReg&&window.BrainReg.define){window.BrainReg.define(["b06-nucleus-accumbens-shell","b06-olfactory-tubercle","b06-substantia-innominata","b06-nucleus-basalis-of-meynert","b06-diagonal-band-of-broca","b06-horizontal-limb-of-diagonal-band","b06-vertical-limb-of-diagonal-band","b06-medial-septal-nucleus","b06-lateral-septal-nucleus","b06-septofimbrial-nucleus","b06-anterior-amygdaloid-area","b06-ventral-pallidum","b06-subthalamic-zona-incerta","b06-lenticular-fasciculus","b06-ansa-lenticularis","b06-fields-of-forel-h1","b06-fields-of-forel-h2","b06-fields-of-forel-h","b06-striatum","b06-ventral-striatum","b06-associative-striatum","b06-limbic-striatum","b06-sensorimotor-striatum","b06-striosomes","b06-matrix-compartment"].map(id=>({id:id,status:'m',node:'bsbg'})))}}catch(e){console.warn('s06-basal-ganglia-3d.js: define failed (additions)',e)}
+})();
 })();

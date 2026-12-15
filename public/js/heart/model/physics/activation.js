@@ -13,5 +13,8 @@ export function activation(phase, env) {
   let rt = phase - env.on;
   if (rt < 0) rt += 1;
   if (rt >= 1) rt -= 1;
+  /* wrap in the middle of the resting period, so the rise before `on` is kept
+     and e does not step from 0 to 0.5 */
+  if (rt > env.duration + (1 - env.duration) / 2) rt -= 1;
   return logistic(rt / env.wOn) * logistic((env.duration - rt) / env.wOff);
 }

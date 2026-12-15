@@ -291,8 +291,8 @@ var wait=setInterval(function(){
 (function(){
 var st=document.createElement('style');
 st.textContent='.hb-nolab{opacity:0!important;pointer-events:none!important}#hbpb{position:fixed;z-index:31;display:none;align-items:center;justify-content:center;padding:0;border-radius:12px;border:1px solid var(--bd,rgba(255,255,255,.25));background:var(--pn,rgba(8,16,22,.86));color:var(--fg,#fff);font:600 12px system-ui,sans-serif}#hbpb.on{background:#c0394a;border-color:#ff8a94;color:#fff}'+
-'#hbx{position:fixed;z-index:31;right:64px;bottom:calc(env(safe-area-inset-bottom,0px) + 172px);display:none;flex-direction:row;gap:6px}'+
-'#hbx button{width:40px;height:40px;min-width:40px;padding:0;margin:0;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(8,16,22,.86);color:#fff;font:600 16px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;line-height:1}'+
+'#hbx{position:fixed;z-index:31;display:none;flex-direction:column;gap:6px}'+
+'#hbx button{width:44px;height:44px;min-width:44px;padding:0;margin:0;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(8,16,22,.86);color:#fff;font:600 16px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;line-height:1}'+
 '#hbx button.on{background:#c0394a;border-color:#ff8a94}';
 document.head.appendChild(st);
 var off=false,pan=false,zoomed=false;
@@ -328,7 +328,7 @@ var wait=setInterval(function(){
   if(fs)fs.style.visibility=open?'hidden':'';
   if(open&&fs){
    var r=fs.getBoundingClientRect();
-   pb.style.display='flex';pb.style.left=r.left+'px';pb.style.top=r.top+'px';pb.style.width=r.width+'px';pb.style.height=r.height+'px';
+   pb.style.display='flex';pb.style.left=r.left+'px';pb.style.top=r.top+'px';pb.style.width=r.width+'px';pb.style.height=r.height+'px';row.style.left=r.left+'px';row.style.top=(r.bottom+6)+'px';row.style.width=r.width+'px';
   }else if(!open)pb.style.display='none';
   if(open&&!zoomed){zoomed=true;setTimeout(fit,250)}
   if(!open){zoomed=false;if(pan){setPan(false);if(window.__atlasPan)window.__atlasPan.reset()}}

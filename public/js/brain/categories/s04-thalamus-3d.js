@@ -61,4 +61,42 @@ EYX.N.bsthal=['Thalamus: 3D nuclei map',c=>{
 if(EYX.libAdd)EYX.libAdd('Thalamus: 3D nuclei map (schematic)','bsthal',0xe8863a,'24 nuclei, laminae and tracts in 3D: groups, relays, Papez link');
 /* mark as modelled in the structure registry */
 try{if(window.BrainReg&&window.BrainReg.define){const ids=NU.map(r=>r[0]).concat(TRACT.map(r=>r[0]));window.BrainReg.define(ids.map(id=>({id:id,status:'m',node:'bsthal'})))}}catch(e){console.warn('s04: BrainReg.define failed',e)}
+
+/* ---- additions: structures that were info-only are now modelled (schematic 3D, educational; validation pending). ---- */
+(function(){
+if(!window.AtlasDetail||!window.AtlasDetail.EYX)return console.warn('s04-thalamus-3d.js: AtlasDetail missing (additions)');
+const {EYX,part}=window.AtlasDetail;
+const N=EYX.N.bsthal;if(!N||typeof N[1]!=='function')return console.warn('s04-thalamus-3d.js: bsthal scene missing (additions)');
+const info=(id,fb)=>{try{const s=window.BrainReg&&window.BrainReg.get&&window.BrainReg.get(id);if(s&&s.info)return s.info}catch(e){}return fb};
+const A=[
+["b04-anterodorsal-nucleus","Anterodorsal nucleus","anterior group",0xf2c85a,"e",[0.62,0.5,-1.6,0.16,0.16,0.16],0.9,1,[0.62,0.7,-1.6]],
+["b04-anteroventral-nucleus","Anteroventral nucleus","anterior group",0xe8b84a,"e",[0.6,0.25,-1.75,0.15,0.15,0.16],0.9,1,[0.6,0.12,-1.85]],
+["b04-anteromedial-nucleus","Anteromedial nucleus","anterior group",0xdca83a,"e",[0.55,0.3,-1.35,0.14,0.14,0.14],0.9,0,0],
+["b04-medial-magnocellular-division-of-mediodorsal-nuc","Medial magnocellular division of mediodorsal nucleus","medial group",0xf09a5a,"e",[0.42,0.2,-0.75,0.12,0.2,0.25],0.9,1,[0.3,0.42,-0.75]],
+["b04-medial-parvocellular-division-of-mediodorsal-nuc","Medial parvocellular division of mediodorsal nucleus","medial group",0xe8863a,"e",[0.45,0.05,-0.55,0.1,0.15,0.2],0.9,0,0],
+["b04-lateral-mediodorsal-division","Lateral mediodorsal division","medial group",0xd8762a,"e",[0.66,0.1,-0.5,0.12,0.18,0.25],0.9,0,0],
+["b04-ventral-anterior-magnocellular-nucleus","Ventral anterior magnocellular nucleus","ventral tier",0x6a9ae8,"e",[1.22,0.12,-1.2,0.15,0.16,0.16],0.9,1,[1.22,0.3,-1.2]],
+["b04-ventral-anterior-parvocellular-nucleus","Ventral anterior parvocellular nucleus","ventral tier",0x5a8ad8,"e",[1.32,-0.05,-1.0,0.14,0.15,0.18],0.9,0,0],
+["b04-ventral-posteromedial-parvocellular-nucleus","Ventral posteromedial parvocellular nucleus","ventral tier",0x8ae0f0,"e",[0.95,-0.25,0.9,0.1,0.12,0.12],0.9,0,0],
+["b04-ventral-posteromedial-magnocellular-nucleus","Ventral posteromedial magnocellular nucleus","ventral tier",0x6ac8e0,"e",[1.06,-0.15,0.72,0.11,0.13,0.13],0.9,1,[1.06,0.02,0.72]],
+["b04-ventral-posterior-inferior-nucleus","Ventral posterior inferior nucleus","ventral tier",0x4ab0d0,"e",[1.35,-0.35,0.85,0.12,0.1,0.12],0.9,0,0],
+["b04-intergeniculate-leaflet","Intergeniculate leaflet","metathalamus",0x8ae8a8,"e",[1.7,-0.5,1.55,0.05,0.03,0.07],0.95,1,[1.85,-0.5,1.55]],
+["b04-paracentral-thalamic-nucleus","Paracentral thalamic nucleus","intralaminar group",0xf0a0c0,"e",[0.75,0.25,-0.05,0.1,0.12,0.15],0.9,0,0],
+["b04-central-medial-nucleus","Central medial nucleus","intralaminar group",0xe58aa8,"e",[0.45,-0.05,-0.15,0.07,0.1,0.12],0.9,0,0],
+["b04-rhomboid-nucleus","Rhomboid nucleus","midline group",0xd8a0e0,"e",[0.38,-0.15,-0.05,0.06,0.08,0.09],0.9,0,0],
+["b04-subparafascicular-nucleus","Subparafascicular nucleus","intralaminar group",0xd9568a,"e",[0.6,0.02,0.95,0.09,0.1,0.1],0.9,0,0],
+["b04-posterior-thalamic-nuclear-group","Posterior thalamic nuclear group","posterior group",0x9a6fd0,"e",[1.15,0.15,1.2,0.2,0.2,0.25],0.85,1,[1.15,0.4,1.2]],
+["b04-limitans-nucleus","Limitans nucleus","posterior group",0x8a5fc0,"e",[1.05,0.3,1.85,0.1,0.08,0.12],0.9,0,0],
+["b04-suprageniculate-nucleus","Suprageniculate nucleus","posterior group",0x7a4fb0,"e",[1.15,-0.2,1.75,0.09,0.08,0.1],0.9,0,0],
+["b04-perithalamic-zone","Perithalamic zone","white-matter sheet",0xc0c8d8,"e",[1.6,0.3,0.2,0.12,0.1,0.9],0.3,0,0],
+["b04-thalamic-fasciculus","Thalamic fasciculus","tract",0xdddddd,"t",[[[0.9,0.1,0.35],[0.8,0.05,-0.1],[0.7,0.0,-0.55]]],0.9,1,[0.9,0.24,0.35],0.03]
+];
+const base=N[1];
+N[1]=c=>{const o=base(c);const {sp,tb}=c;const L=[];
+ A.forEach(d=>{const txt=(d[0]&&info(d[0]))||(d[1]+': '+d[2]+'. Educational schematic; description pending validation.'),P=part(d[1],txt+' [Group: '+d[2]+']',d[7]);
+  if(d[4]==='e'){const g=d[5];sp(g[0],g[1],g[2],g[3],g[4],g[5],d[3],P,d[6])}else d[5].forEach(p=>tb(p,d[9],d[3],P,d[6]));
+  if(d[8])L.push([d[1],d[8]])});
+ if(L.length)c.lb(L);return o};
+try{if(window.BrainReg&&window.BrainReg.define){window.BrainReg.define(["b04-anterodorsal-nucleus","b04-anteroventral-nucleus","b04-anteromedial-nucleus","b04-medial-magnocellular-division-of-mediodorsal-nuc","b04-medial-parvocellular-division-of-mediodorsal-nuc","b04-lateral-mediodorsal-division","b04-ventral-anterior-magnocellular-nucleus","b04-ventral-anterior-parvocellular-nucleus","b04-ventral-posteromedial-parvocellular-nucleus","b04-ventral-posteromedial-magnocellular-nucleus","b04-ventral-posterior-inferior-nucleus","b04-intergeniculate-leaflet","b04-paracentral-thalamic-nucleus","b04-central-medial-nucleus","b04-rhomboid-nucleus","b04-subparafascicular-nucleus","b04-posterior-thalamic-nuclear-group","b04-limitans-nucleus","b04-suprageniculate-nucleus","b04-perithalamic-zone","b04-thalamic-fasciculus"].map(id=>({id:id,status:'m',node:'bsthal'})))}}catch(e){console.warn('s04-thalamus-3d.js: define failed (additions)',e)}
+})();
 })();

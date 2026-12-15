@@ -36,4 +36,27 @@ EYX.N.bswm=['Deep white matter landmarks',c=>{
  return {t:'Deep white matter landmarks',s:'Right side, anterior left | orange/pink = optic radiation and Meyer loop | blue = sagittal stratum | tinted blobs = white-matter zones',rd:7.5,rm:10,cam:[-1.45, 0.2],tg:[0.8, 0.1, 0],ex:'<button id="bwmshb" class="on">Outline: ON</button>'}}];
 if(EYX.libAdd)EYX.libAdd('Deep white matter landmarks (schematic)','bswm',0xe8863a,'Meyer loop, sagittal stratum, temporal stem, forebrain bundles and white-matter zones');
 try{if(window.BrainReg&&window.BrainReg.define){window.BrainReg.define(["b24-baum-loop", "b24-deep-frontal-white-matter", "b24-deep-occipital-white-matter", "b24-deep-parietal-white-matter", "b24-deep-temporal-white-matter", "b24-dorsal-amygdalofugal-pathway", "b24-geniculocalcarine-fibres", "b24-juxtacortical-white-matter", "b24-lateral-forebrain-bundle", "b24-medial-forebrain-bundle", "b24-meyer-loop", "b24-optic-chiasm-decussating-fibres", "b24-periventricular-white-matter", "b24-sagittal-stratum", "b24-tapetal-fibres", "b24-temporal-stem"].map(id=>({id:id,status:'m',node:'bswm'})))}}catch(e){console.warn('s24-deep-white-matter-3d.js define failed',e)}
+
+/* ---- additions: structures that were info-only are now modelled (schematic 3D, educational; validation pending). ---- */
+(function(){
+if(!window.AtlasDetail||!window.AtlasDetail.EYX)return console.warn('s24-deep-white-matter-3d.js: AtlasDetail missing (additions)');
+const {EYX,part}=window.AtlasDetail;
+const N=EYX.N.bswm;if(!N||typeof N[1]!=='function')return console.warn('s24-deep-white-matter-3d.js: bswm scene missing (additions)');
+const info=(id,fb)=>{try{const s=window.BrainReg&&window.BrainReg.get&&window.BrainReg.get(id);if(s&&s.info)return s.info}catch(e){}return fb};
+const A=[
+["b24-external-sagittal-stratum","External sagittal stratum","sagittal stratum",0x6ab8e8,"e",[1.5,0.1,1.3,0.06,0.3,0.7],0.4,1,[1.6,0.42,1.3]],
+["b24-internal-sagittal-stratum","Internal sagittal stratum","sagittal stratum",0x8ac8f0,"e",[1.3,0.1,1.3,0.06,0.28,0.65],0.4,1,[1.2,0.4,1.3]],
+["b24-extreme-capsule-fibre-system","Extreme capsule fibre system","forebrain bundles",0xe8a8c0,"t",[[[1.7,0.2,-0.9],[1.7,0.0,-0.3],[1.68,-0.25,0.4]]],0.9,0,0,0.04],
+["b24-anterior-limb-callosal-fibres","Anterior limb callosal fibres","callosal fibres",0xf2a03c,"t",[[[0.2,1.4,-0.9],[0.7,1.3,-1.1],[1.2,1.1,-1.3]]],0.9,1,[0.7,1.42,-1.1],0.04],
+["b24-posterior-limb-callosal-fibres","Posterior limb callosal fibres","callosal fibres",0x56c26a,"t",[[[0.2,1.1,1.2],[0.7,0.9,1.5],[1.1,0.6,1.7]]],0.9,1,[0.7,1.02,1.5],0.04],
+["b24-subcallosal-fasciculus","Subcallosal fasciculus","forebrain bundles",0xc9a4f0,"t",[[[0.4,1.1,-0.6],[0.6,0.6,-0.9],[0.8,0.1,-1.1]]],0.9,0,0,0.03]
+];
+const base=N[1];
+N[1]=c=>{const o=base(c);const {sp,tb}=c;const L=[];
+ A.forEach(d=>{const txt=(d[0]&&info(d[0]))||(d[1]+': '+d[2]+'. Educational schematic; description pending validation.'),P=part(d[1],txt+' [Group: '+d[2]+']',d[7]);
+  if(d[4]==='e'){const g=d[5];sp(g[0],g[1],g[2],g[3],g[4],g[5],d[3],P,d[6])}else d[5].forEach(p=>tb(p,d[9],d[3],P,d[6]));
+  if(d[8])L.push([d[1],d[8]])});
+ if(L.length)c.lb(L);return o};
+try{if(window.BrainReg&&window.BrainReg.define){window.BrainReg.define(["b24-external-sagittal-stratum","b24-internal-sagittal-stratum","b24-extreme-capsule-fibre-system","b24-anterior-limb-callosal-fibres","b24-posterior-limb-callosal-fibres","b24-subcallosal-fasciculus"].map(id=>({id:id,status:'m',node:'bswm'})))}}catch(e){console.warn('s24-deep-white-matter-3d.js: define failed (additions)',e)}
+})();
 })();

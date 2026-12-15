@@ -12,20 +12,24 @@ export const CONFIG = {
 
   chamber: {
     la: { V0: 10, Emin: 0.100, Emax: 0.35 },
-    lv: { V0: 20, Emin: 0.075, Emax: 4.00 },
+    lv: { V0: 20, Emin: 0.0925, Emax: 3.82 },
     ra: { V0: 10, Emin: 0.080, Emax: 0.30 },
     rv: { V0: 20, Emin: 0.040, Emax: 0.62 }
   },
 
   valve: { mitral: 0.006, aortic: 0.004, tricuspid: 0.008, pulmonary: 0.008 },
-  resistance: { systemic: 1.18, venous: 0.010, pulmonary: 0.09, pulmonaryVenous: 0.010 },
-  compliance: { aorta: 1.40, systemicVeins: 60.0, pulmonaryArtery: 3.00, pulmonaryVeins: 5.00 },
+  resistance: { systemic: 1.157, venous: 0.010, pulmonary: 0.09, pulmonaryVenous: 0.010 },
+  compliance: { aorta: 1.457, systemicVeins: 60.0, pulmonaryArtery: 3.00, pulmonaryVeins: 5.00 },
 
   /* phase fractions of one cycle */
   timing: {
     atrial:      { on: 0.864, duration: 0.156, wOn: 0.018, wOff: 0.018 },
-    ventricular: { on: 0.020, duration: 0.396, wOn: 0.042, wOff: 0.029 }
+    ventricular: { on: 0.020, duration: 0.362, wOn: 0.024, wOff: 0.029 }
   },
+
+  /* electromechanical delay: the muscle starts to squeeze this long after the
+     QRS, so the ventricles do not contract on top of atrial systole */
+  emd: 0.045,
 
   valveSharpness: 2.0,
 
@@ -45,7 +49,7 @@ export const CONFIG = {
   sarcomere: { rest: 1.85, min: 1.60, max: 2.30, maxTension: 120 },
 
   /* coronary */
-  coronary: { resistance: 0.28, intramyocardial: 0.55 },
+  coronary: { resistance: 17, intramyocardial: 0.55 },
 
   /* autonomic: resting tones, and the gains applied around them */
   autonomic: {
@@ -64,7 +68,7 @@ export const CONFIG = {
 
   respiratory: { freq: 0.25, amplitude: 3.0, hrSwing: 0.03 },
 
-  initial: [50, 112, 50, 112, 85, 4, 14, 9, 0.05, 0.10],
+  initial: [50, 112, 50, 112, 85, 4.86, 14, 9, 0.05, 0.10],
   solver: { dt: 5e-5, settleCycles: 16, sampleHz: 500 }
 };
 

@@ -4,15 +4,14 @@
   "uniqueStructures": 749,
   "method": "Conservative source audit. Dedicated family patterns identify routed procedural detail scenes; exact quoted names only count as token evidence and never prove geometry.",
   "counts": {
-    "body-3d-scene": 348,
+    "body-3d-scene": 495,
     "dedicated-3d-family": 194,
-    "code-token-evidence-manual-review": 148,
-    "mapped-existing-scene": 59
+    "mapped-existing-scene": 60
   },
   "bodyRegistry": {
-    "sceneNodesWithGeometry": 32,
-    "structuresWithNewGeometry": 344,
-    "structuresMappedToExistingScenes": 112,
+    "sceneNodesWithGeometry": 48,
+    "structuresWithNewGeometry": 487,
+    "structuresMappedToExistingScenes": 113,
     "problems": []
   },
   "structures": [
@@ -131,10 +130,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin8",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "General anatomy & joints",
@@ -171,10 +170,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin8",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "General anatomy & joints",
@@ -291,10 +290,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin8",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "General anatomy & joints",
@@ -596,10 +595,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin8",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "General anatomy & joints",
@@ -616,10 +615,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin8",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "General anatomy & joints",
@@ -676,10 +675,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "General anatomy & joints",
@@ -976,10 +975,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -996,10 +995,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1016,10 +1015,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1036,10 +1035,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1056,10 +1055,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1076,10 +1075,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1096,10 +1095,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1136,10 +1135,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1256,10 +1255,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin2",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1276,10 +1275,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin2",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1296,10 +1295,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin2",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1356,10 +1355,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin2",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1496,10 +1495,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin2",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1516,10 +1515,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin2",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1536,10 +1535,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1556,10 +1555,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1576,10 +1575,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1656,10 +1655,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1756,10 +1755,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1776,10 +1775,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1796,10 +1795,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1816,10 +1815,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1856,10 +1855,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1876,10 +1875,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1936,10 +1935,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin2",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1956,10 +1955,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin2",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1976,10 +1975,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin2",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -1996,10 +1995,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin2",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -2016,10 +2015,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin2",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -2036,10 +2035,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -2116,10 +2115,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -2176,10 +2175,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -2196,10 +2195,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skeletal system",
@@ -2256,10 +2255,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin3",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2276,10 +2275,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2296,10 +2295,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2356,10 +2355,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2376,10 +2375,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2416,10 +2415,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2436,10 +2435,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2456,10 +2455,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2516,10 +2515,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2556,10 +2555,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2596,10 +2595,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2616,10 +2615,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2636,10 +2635,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin6",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2656,10 +2655,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin6",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2676,10 +2675,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin6",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2696,10 +2695,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin6",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2716,10 +2715,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin6",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2856,10 +2855,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2876,10 +2875,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2896,10 +2895,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2916,10 +2915,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -2936,10 +2935,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -3136,10 +3135,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin6",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -3156,10 +3155,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin6",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -3176,10 +3175,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin6",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -3196,10 +3195,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin6",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -3336,10 +3335,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin7",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -3356,10 +3355,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin7",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -3396,10 +3395,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin7",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Muscular system",
@@ -3496,10 +3495,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Head, neck, teeth & oral cavity",
@@ -3516,10 +3515,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Head, neck, teeth & oral cavity",
@@ -3876,10 +3875,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Head, neck, teeth & oral cavity",
@@ -3996,10 +3995,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Head, neck, teeth & oral cavity",
@@ -4016,10 +4015,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Head, neck, teeth & oral cavity",
@@ -4356,10 +4355,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Head, neck, teeth & oral cavity",
@@ -4396,10 +4395,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Head, neck, teeth & oral cavity",
@@ -4456,10 +4455,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Head, neck, teeth & oral cavity",
@@ -4476,10 +4475,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Head, neck, teeth & oral cavity",
@@ -4816,10 +4815,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin9",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Central & peripheral nervous system",
@@ -4836,10 +4835,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin9",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Central & peripheral nervous system",
@@ -4856,10 +4855,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin9",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Central & peripheral nervous system",
@@ -4876,10 +4875,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin9",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Central & peripheral nervous system",
@@ -4916,10 +4915,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin9",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Central & peripheral nervous system",
@@ -4936,10 +4935,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin9",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Central & peripheral nervous system",
@@ -5416,10 +5415,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin9",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Central & peripheral nervous system",
@@ -5716,10 +5715,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin9",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Central & peripheral nervous system",
@@ -5816,10 +5815,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin9",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Central & peripheral nervous system",
@@ -6337,9 +6336,9 @@
         "P1 — core anatomy"
       ],
       "bodySceneNode": null,
-      "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "mappedSceneNode": "bscell",
+      "evidenceStatus": "mapped-existing-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Central & peripheral nervous system",
@@ -6616,10 +6615,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin10",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Cardiovascular & lymphatic",
@@ -7516,10 +7515,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin10",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Cardiovascular & lymphatic",
@@ -7536,10 +7535,10 @@
       "priorities": [
         "P1 — core anatomy"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin10",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Cardiovascular & lymphatic",
@@ -7976,10 +7975,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin4",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Respiratory system",
@@ -7996,10 +7995,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin4",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Respiratory system",
@@ -8036,10 +8035,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin1",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Respiratory system",
@@ -8116,10 +8115,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin4",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Respiratory system",
@@ -8236,10 +8235,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin4",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Respiratory system",
@@ -8656,10 +8655,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin5",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Respiratory system",
@@ -8976,10 +8975,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin11",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Digestive system",
@@ -9076,10 +9075,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin11",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Digestive system",
@@ -9176,10 +9175,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin11",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Digestive system",
@@ -9296,10 +9295,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin11",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Digestive system",
@@ -9336,10 +9335,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin11",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Digestive system",
@@ -9396,10 +9395,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin11",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Digestive system",
@@ -9456,10 +9455,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin11",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Digestive system",
@@ -9496,10 +9495,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin11",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Digestive system",
@@ -9576,10 +9575,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin11",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Digestive system",
@@ -9876,10 +9875,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin12",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Urinary system",
@@ -9896,10 +9895,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin12",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Urinary system",
@@ -9936,10 +9935,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin12",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Urinary system",
@@ -9956,10 +9955,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin12",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Urinary system",
@@ -9976,10 +9975,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin12",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Urinary system",
@@ -10016,10 +10015,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin12",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Urinary system",
@@ -10056,10 +10055,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin12",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Urinary system",
@@ -10096,10 +10095,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin12",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Urinary system",
@@ -10116,10 +10115,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin12",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Urinary system",
@@ -10176,10 +10175,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin12",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Urinary system",
@@ -10216,10 +10215,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin12",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Urinary system",
@@ -10236,10 +10235,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin12",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Urinary system",
@@ -10436,10 +10435,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin14",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Endocrine system",
@@ -10616,10 +10615,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin14",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Endocrine system",
@@ -10736,10 +10735,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Reproductive system",
@@ -10756,10 +10755,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Reproductive system",
@@ -10876,10 +10875,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Reproductive system",
@@ -10916,10 +10915,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Reproductive system",
@@ -10956,10 +10955,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Reproductive system",
@@ -10976,10 +10975,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Reproductive system",
@@ -11076,10 +11075,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Reproductive system",
@@ -11116,10 +11115,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Reproductive system",
@@ -11136,10 +11135,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Reproductive system",
@@ -11156,10 +11155,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Reproductive system",
@@ -11216,10 +11215,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Reproductive system",
@@ -11256,10 +11255,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Reproductive system",
@@ -11276,10 +11275,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Reproductive system",
@@ -11356,10 +11355,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Reproductive system",
@@ -11376,10 +11375,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skin, special senses & breast",
@@ -11396,10 +11395,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin15",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skin, special senses & breast",
@@ -11496,10 +11495,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin15",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skin, special senses & breast",
@@ -11516,10 +11515,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin15",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skin, special senses & breast",
@@ -11616,10 +11615,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin15",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skin, special senses & breast",
@@ -11636,10 +11635,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin15",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skin, special senses & breast",
@@ -11696,10 +11695,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin16",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skin, special senses & breast",
@@ -11716,10 +11715,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin16",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skin, special senses & breast",
@@ -11776,10 +11775,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin16",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skin, special senses & breast",
@@ -11796,10 +11795,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin16",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skin, special senses & breast",
@@ -12016,10 +12015,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin16",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skin, special senses & breast",
@@ -12136,10 +12135,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin16",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Skin, special senses & breast",
@@ -12496,10 +12495,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin13",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Embryology, histology & cellular anatomy",
@@ -12736,10 +12735,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin16",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Embryology, histology & cellular anatomy",
@@ -13056,10 +13055,10 @@
       "priorities": [
         "P2 — system/microanatomy expansion"
       ],
-      "bodySceneNode": null,
+      "bodySceneNode": "bdFin16",
       "mappedSceneNode": null,
-      "evidenceStatus": "code-token-evidence-manual-review",
-      "scientificStatus": "A name in source is not proof of independent geometry"
+      "evidenceStatus": "body-3d-scene",
+      "scientificStatus": "Procedural educational geometry; anatomical validation pending"
     },
     {
       "domain": "Embryology, histology & cellular anatomy",

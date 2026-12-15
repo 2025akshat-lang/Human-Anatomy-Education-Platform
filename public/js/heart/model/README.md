@@ -5,6 +5,7 @@
 > and sound still run `../heart-model.js`. The wave frames in `public/data/heart/` come from
 > `node scripts/heart-model/export-tissue-frames.mjs --grid 28 --duration 640 --frame-ms 16 --out public/data/heart`,
 > then rename `tissue-frames.bin` to `.dat` (`.bin` files are stored with Git LFS in this repo).
+> The Conditions sheet can combine a condition with a rhythm (for example atrial fibrillation with mitral stenosis). The wave surface is smoothed (Taubin passes, not marching cubes). The torso regions are listed there, but their ECG coupling is still not derived (see below).
 > Coronary flow is in mL/s. Atlas wringing is written but not attached to the 3D heart.
 > Tests: `node scripts/heart-model/test.mjs`
 

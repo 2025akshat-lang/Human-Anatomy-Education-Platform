@@ -20,7 +20,27 @@ var HEART_CATEGORY_FILES=[
   'c17-sarcomere-level-anatomy.js',
   'c18-blood-supply-microanatomy.js',
   'c19-cardiac-lymphatics.js',
-  'c20-cardiac-embryology.js'
+  'c20-cardiac-embryology.js',
+  's03-right-atrium-3d.js',
+  's04-left-atrium-3d.js',
+  's05-right-ventricle-3d.js',
+  's06-left-ventricle-3d.js',
+  's07-valves-3d.js',
+  's08-septa-3d.js',
+  's09-aorta-3d.js',
+  's10-pulmonary-circulation-3d.js',
+  's11-coronary-arteries-3d.js',
+  's12-coronary-veins-3d.js',
+  's13-conduction-system-3d.js',
+  's01-external-heart-3d.js',
+  's02-pericardium-3d.js',
+  's14-cardiac-nerves-3d.js',
+  's19-cardiac-lymphatics-3d.js',
+  's15-heart-histology-3d.js',
+  's16-cellular-anatomy-3d.js',
+  's17-sarcomere-3d.js',
+  's18-microvasculature-3d.js',
+  's20-embryology-3d.js'
 ];
 document.write(HEART_CATEGORY_FILES.map(function(file){
  return '<script src="./js/heart/categories/'+file+'"><\/script>';

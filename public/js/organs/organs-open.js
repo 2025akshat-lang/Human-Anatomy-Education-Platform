@@ -1,5 +1,4 @@
-/* Opens public/organs/ (GLB models) over the viewer when a kidney, gallbladder, femur or a listed bone is opened in the static (3D) view.
-   Live (4D) and function (5D) views keep their own scenes. Bone names must match the gross-scene mesh names. */
+/* Opens public/organs/ (GLB models) over the viewer when a kidney, gallbladder, femur or a listed bone is opened in any mode; kidney and gallbladder stay on their live scenes in 4D. Bone names must match the gross-scene mesh names. */
 (() => {
   const BONES = [
     [/^Humerus$/, 'humerus'], [/^Radius$/, 'radius'], [/^Ulna$/, 'ulna'], [/^Tibia$/, 'tibia'], [/^Fibula$/, 'fibula'],
@@ -9,12 +8,15 @@
     [/^Tarsals/, 'tarsals'], [/^Metatarsal/, 'metatarsal'],
     [/^Cervical vertebra/, 'cervical_vertebra'], [/^Thoracic vertebra/, 'thoracic_vertebra'], [/^Lumbar vertebra/, 'lumbar_vertebra']
   ];
-  const route = (name) => {
-    if (/^(Right|Left) kidney$/.test(name)) return 'm=kidney';
-    if (/^Gallbladder/.test(name)) return 'm=gallbladder';
+  /* Organs keep their live (4D) scenes. Bones have no live scene, so they open the model in every mode. */
+  const route = (name, live) => {
     if (/^Femur$/.test(name)) return 'm=femur';
     const b = BONES.find((x) => x[0].test(name));
-    return b ? 'm=bone&b=' + b[1] : null;
+    if (b) return 'm=bone&b=' + b[1];
+    if (live) return null;
+    if (/^(Right|Left) kidney$/.test(name)) return 'm=kidney';
+    if (/^Gallbladder/.test(name)) return 'm=gallbladder';
+    return null;
   };
   let frame = null;
   const remove = () => { if (frame) frame.remove(); frame = null; };
@@ -22,7 +24,7 @@
   const openDetail = window.openDV;
   if (typeof openDetail !== 'function') return console.warn('organs-open: openDV missing');
   window.openDV = (mesh, live) => {
-    const q = live ? null : route(mesh?.userData?.name || '');
+    const q = route(mesh?.userData?.name || '', live);
     if (!q) return openDetail(mesh, live);
     remove();
     frame = document.createElement('iframe');

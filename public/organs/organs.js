@@ -94,6 +94,7 @@
       var b = mk('button', { textContent: t.label }, btns); b.setAttribute('aria-pressed', 'false'); var on = false;
       b.onclick = function () { on = !on; b.setAttribute('aria-pressed', String(on)); t.hide.forEach(function (k) { (groups[k] || []).forEach(function (m) { m.userData.hiddenByToggle = on; }); }); applyVis(); };
     });
+    if (embedded) (cfg.extra || []).forEach(function (x) { mk('button', { textContent: x.label, onclick: function () { go(x.scene); } }, btns); });
     var sp = mk('button', { textContent: 'Auto-rotate' }, btns); sp.setAttribute('aria-pressed', 'false');
     sp.onclick = function () { st.auto = !st.auto; sp.setAttribute('aria-pressed', String(st.auto)); };
     mk('button', { id: 'resetBtn', textContent: 'Reset view', onclick: function () { resetView(); } }, btns);
@@ -105,9 +106,12 @@
     });
     else lb.hidden = true;
     var d = $('info'); d.hidden = false;
+    goBtn = mk('button', { id: 'goBtn', hidden: true }, d); goBtn.onclick = function () { if (selKey && cfg.links && cfg.links[selKey]) go(cfg.links[selKey]); };
     var first = cfg.parts[keys[0]] || [cfg.title, ''];
-    d.innerHTML = '<b></b><p></p>'; d.firstChild.textContent = isBone ? first[0] : cfg.title; d.lastChild.textContent = isBone ? first[1] : 'Tap a part of the model to read about it. Drag to turn, pinch to zoom, double-tap to reset.';
+    d.innerHTML = '<b></b><p></p>'; d.appendChild(goBtn); d.querySelector('b').textContent = isBone ? first[0] : cfg.title; d.querySelector('p').textContent = isBone ? first[1] : 'Tap a part of the model to read about it. Drag to turn, pinch to zoom, double-tap to reset.';
   }
+  var embedded = q.get('embed') === '1' && parent !== window, goBtn = null;
+  function go(scene) { if (embedded) parent.postMessage({ type: 'organs:go', scene: String(scene).replace(/[^a-z0-9_]/gi, '') }, location.origin); }
   function applyVis() {
     Object.keys(groups).forEach(function (k) {
       var sec = /^sec_/.test(k);
@@ -133,8 +137,9 @@
       });
     });
     var d = $('info'), p = k && cfg.parts[k];
-    if (p) { d.firstChild.textContent = p[0]; d.lastChild.textContent = p[1]; }
-    else { d.firstChild.textContent = k ? k.replace(/_/g, ' ') : cfg.title; d.lastChild.textContent = k ? '' : 'Tap a part of the model to read about it.'; }
+    if (goBtn) { var ln = embedded && k && cfg.links && cfg.links[k]; goBtn.hidden = !ln; goBtn.textContent = 'Open inside \u25B8'; }
+    if (p) { d.querySelector('b').textContent = p[0]; d.querySelector('p').textContent = p[1]; }
+    else { d.querySelector('b').textContent = k ? k.replace(/_/g, ' ') : cfg.title; d.querySelector('p').textContent = k ? '' : 'Tap a part of the model to read about it.'; }
   }
 
   /* ---- gestures: one finger turns, two fingers zoom, tap selects, double tap resets ---- */

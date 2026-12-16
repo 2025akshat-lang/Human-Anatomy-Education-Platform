@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react"
 import { Icon } from "./components/icons"
 import { Button } from "./components/ui"
+import { ConstructionMascot } from "./components/ConstructionMascot"
+import { SHOW_UNDER_CONSTRUCTION } from "./config"
 
 type ModelSex = "general" | "female" | "male" | "pregnancy"
 
@@ -192,7 +194,7 @@ export default function App() {
             <span>Dashboard</span>
           </Button>
         )}
-        {!cleanView && <></>}
+        {SHOW_UNDER_CONSTRUCTION && <ConstructionMascot />}
       </section>
     </main>
   )

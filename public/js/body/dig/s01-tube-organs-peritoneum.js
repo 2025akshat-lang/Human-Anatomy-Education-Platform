@@ -15,7 +15,7 @@ window.BodyReg.add([
 ].map(r=>({name:r[0],domain:D,node:r[1],status:'m'})));
 if(!window.AtlasDetail||!window.AtlasDetail.EYX)return;
 const {T,EYX,part}=window.AtlasDetail;
-const note=id=>{try{const r=window.BodyReg.get(id);return r?r.name+' ('+r.domain+'). Educational schematic; validation pending.':id}catch(e){return id}};
+const note=id=>{const d=window.BodyDescriptions&&window.BodyDescriptions[id];return d||''};
 const P=(n,id,chip)=>part(n,note(id),chip||0);
 const GUT=0xe8a882,GUT2=0xd89870,MUC=0xf0c0b0;
 EYX.N.bdDig1=['Alimentary tube and its wall',c=>{

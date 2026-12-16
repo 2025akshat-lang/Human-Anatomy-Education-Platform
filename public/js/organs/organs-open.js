@@ -1,10 +1,10 @@
 /* Opens public/organs/ (GLB models) over the viewer when a kidney, gallbladder, femur or a listed bone is opened in the static (3D) view.
-   Live (4D) and function (5D) views keep their own scenes. Bone names must match the gross-scene mesh names. */
+   Live (4D) and function (5D) views keep their own scenes. Bone names must match the gross-scene mesh names. Mandible is left out on purpose: it has its own landmark scene. */
 (() => {
   const BONES = [
     [/^Humerus$/, 'humerus'], [/^Radius$/, 'radius'], [/^Ulna$/, 'ulna'], [/^Tibia$/, 'tibia'], [/^Fibula$/, 'fibula'],
     [/^Patella$/, 'patella'], [/^Clavicle$/, 'clavicle'], [/^Sacrum$/, 'sacrum'], [/^Coccyx$/, 'coccyx'], [/^Sternum$/, 'sternum'],
-    [/^Hyoid/, 'hyoid'], [/^Mandible/, 'mandible'], [/^Hip bone/, 'hip_bone'], [/^Rib/, 'rib'],
+    [/^Hyoid/, 'hyoid'], [/^Hip bone/, 'hip_bone'], [/^Rib/, 'rib'],
     [/^Carpals/, 'carpals'], [/^Metacarpal/, 'metacarpal'], [/^Phalanges of hand/, 'phalanx'], [/^Phalanges of foot/, 'foot_proximal_phalanx'],
     [/^Tarsals/, 'tarsals'], [/^Metatarsal/, 'metatarsal'],
     [/^Cervical vertebra/, 'cervical_vertebra'], [/^Thoracic vertebra/, 'thoracic_vertebra'], [/^Lumbar vertebra/, 'lumbar_vertebra']

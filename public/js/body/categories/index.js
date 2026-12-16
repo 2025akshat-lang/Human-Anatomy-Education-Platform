@@ -1,6 +1,7 @@
 /* Human Atlas - BODY scene loader: lists every body scene file (outside brain and heart).
    Add new files to BODY_SCENE_FILES; each file registers its own EYX.N scene and BodyReg rows. */
 (function(){
+var BODY_DESCRIPTION_FILE='../body-descriptions.js';
 var BODY_SCENE_FILES=[
   'gen/s01-planes-fascia-joints.js',
   'ske/s01-vertebrae-thorax-limbs-micro.js',
@@ -20,7 +21,7 @@ var BODY_SCENE_FILES=[
   'fin/s03-remaining-tissue-nerves-viscera.js',
   'fin/s04-remaining-repro-skin-cell.js'
 ];
-document.write(BODY_SCENE_FILES.map(function(file){
+document.write('<script src="./js/body/body-descriptions.js"><\/script>'+BODY_SCENE_FILES.map(function(file){
  return '<script src="./js/body/'+file+'"><\/script>';
 }).join(''));
 })();

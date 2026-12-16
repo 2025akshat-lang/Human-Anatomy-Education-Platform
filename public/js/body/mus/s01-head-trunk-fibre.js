@@ -18,7 +18,7 @@ window.BodyReg.add([
 ].map(r=>({name:r[0],domain:D,node:r[1],status:'m'})));
 if(!window.AtlasDetail||!window.AtlasDetail.EYX)return;
 const {T,EYX,part}=window.AtlasDetail;
-const note=id=>{try{const r=window.BodyReg.get(id);return r?r.name+' ('+r.domain+'). Educational schematic; validation pending.':id}catch(e){return id}};
+const note=id=>{const d=window.BodyDescriptions&&window.BodyDescriptions[id];return d||''};
 const P=(n,id,chip)=>part(n,note(id),chip||0);
 const MUS=0xc0504a,MUS2=0xd9706a,TEND=0xf0e8d8;
 EYX.N.bdMus1=['Head, neck and airway muscles',c=>{

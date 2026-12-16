@@ -17,7 +17,7 @@ window.BodyReg.add([
 ].map(r=>({name:r[0],domain:'Embryology, histology & cellular anatomy',node:r[1],status:'m'})));
 if(!window.AtlasDetail||!window.AtlasDetail.EYX)return;
 const {T,EYX,part}=window.AtlasDetail;
-const note=id=>{try{const r=window.BodyReg.get(id);return r?r.name+' ('+r.domain+'). Educational schematic; validation pending.':id}catch(e){return id}};
+const note=id=>{const d=window.BodyDescriptions&&window.BodyDescriptions[id];return d||''};
 const P=(n,id,chip)=>part(n,note(id),chip||0);
 EYX.N.bdEmb2=['Cell: organelles and junctions',c=>{
  const {sp,tb,dc,lb,ad}=c;

@@ -20,7 +20,7 @@ window.BodyReg.add([
 ].map(r=>({name:r[0],domain:r[0].indexOf('pituitary')>=0||r[0].indexOf('islet')>=0||r[0].indexOf('follicle')>=0||r[0].indexOf('Leydig')>=0||r[0].indexOf('Sertoli')>=0||r[0].indexOf('endocrine')>=0?'Endocrine system':r[0].indexOf('Spermatic')>=0||r[0].indexOf('Penile')>=0||r[0].indexOf('Scrotal')>=0||r[0].indexOf('Ovarian')>=0||r[0].indexOf('Vulva')>=0?'Reproductive system':'Urinary system',node:r[1],status:'m'})));
 if(!window.AtlasDetail||!window.AtlasDetail.EYX)return;
 const {T,EYX,part}=window.AtlasDetail;
-const note=id=>{try{const r=window.BodyReg.get(id);return r?r.name+' ('+r.domain+'). Educational schematic; validation pending.':id}catch(e){return id}};
+const note=id=>{const d=window.BodyDescriptions&&window.BodyDescriptions[id];return d||''};
 const P=(n,id,chip)=>part(n,note(id),chip||0);
 EYX.N.bdUri1=['Kidney collecting system and bladder',c=>{
  const {sp,tb,dc,lb,ad}=c;

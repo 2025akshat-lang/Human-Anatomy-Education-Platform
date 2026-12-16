@@ -14,7 +14,7 @@ window.BodyReg.add([
 ].map(r=>({name:r[0],domain:D,node:r[1],status:'m'})));
 if(!window.AtlasDetail||!window.AtlasDetail.EYX)return;
 const {T,EYX,part}=window.AtlasDetail;
-const note=id=>{try{const r=window.BodyReg.get(id);return r?r.name+' ('+r.domain+'). Educational schematic; validation pending.':id}catch(e){return id}};
+const note=id=>{const d=window.BodyDescriptions&&window.BodyDescriptions[id];return d||''};
 const P=(n,id,chip)=>part(n,note(id),chip||0);
 const ART=0xe85058,VEIN=0x4a76c8,LYM=0x56c89a;
 EYX.N.bdCv1=['Arteries: aorta to capillary bed',c=>{

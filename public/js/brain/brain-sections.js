@@ -9,8 +9,8 @@ const HEX=g=>{const v=Math.round(Math.max(0,Math.min(1,g))*255);return (v<<16)|(
 EYX.bp=0;EYX.bl=0;EYX.mri=false;
 EYX.N.brain=['Brain: cross-section',c=>{
  const {ad,tb,sp,lb,txt}=c,GR=[];let RO=1;
- const LY=(pts,col,g,P,op)=>{const shape=new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1]))),m=ad(new T.ExtrudeGeometry(shape,{depth:.12,steps:1,bevelEnabled:true,bevelSegments:2,bevelSize:.015,bevelThickness:.02}),col,0,0,0,{op:op||.97},P);m.position.z=-.07;m.renderOrder=RO++;GR.push([m,col,g]);return m},
-  TB=(pts,r,col,g,P,op)=>{const m=tb(pts.map(p=>[p[0],p[1],0]),r,col,P,op||.97);m.renderOrder=RO++;GR.push([m,col,g]);return m},
+ const LY=(pts,col,g,P,op)=>{const shape=new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1]))),m=ad(new T.ExtrudeGeometry(shape,{depth:.12,steps:1,bevelEnabled:true,bevelSegments:2,bevelSize:.015,bevelThickness:.02}),col,0,0,0,{op:op||.97},P);m.position.z=-.07+RO*.004;m.renderOrder=RO++;GR.push([m,col,g]);return m},
+  TB=(pts,r,col,g,P,op)=>{const m=tb(pts.map(p=>[p[0],p[1],0]),r,col,P,op||.97);m.position.z=.07+RO*.004;m.renderOrder=RO++;GR.push([m,col,g]);return m},
   SUL=(outer,cx,cy,n,seed,P)=>{const rn=RN(seed);for(let k=0;k<n;k++){const p=outer[Math.floor(rn()*outer.length)],d=.05+rn()*.1,q=[];for(let j=0;j<4;j++){const f=1-d*j/3,w=(rn()-.5)*.03*j;q.push([cx+(p[0]-cx)*f+w,cy+(p[1]-cy)*f+w])}TB(q,.005,0x1d2f55,.1,P,.9)}},
   PL=EYX.bp,CS=0x1d2f55,CX=0xc9a6a0,WM=0xf3ece0,BN=0xf3eedd,SK=0xe3b79b,GM2=0xb9a0a8;
  EYX.btn.eybp=()=>{EYX.bp=(EYX.bp+1)%3;EYX.show('brain')};EYX.btn.eybl=()=>{EYX.bl=1-EYX.bl;EYX.show('brain')};

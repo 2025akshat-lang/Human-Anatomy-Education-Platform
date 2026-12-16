@@ -40,6 +40,7 @@ jobs:
           pnpm audit:eye
           pnpm audit:viewer
           pnpm audit:features
+          pnpm audit:body-descriptions
           pnpm audit:reproductive
 
       - name: Typecheck

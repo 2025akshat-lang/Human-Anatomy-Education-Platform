@@ -18,7 +18,7 @@ const JNT=[['Suture joint','bdJnt1'],['Gomphosis','bdJnt1'],['Cartilaginous join
 window.BodyReg.add(GEN.map(r=>({name:r[0],domain:DOM,node:r[1],status:'m'})).concat(JNT.map(r=>({name:r[0],domain:DOM,node:r[1],status:'m'}))));
 if(!window.AtlasDetail||!window.AtlasDetail.EYX)return;
 const {T,EYX,part}=window.AtlasDetail;
-const note=id=>{try{const r=window.BodyReg.get(id);return r?r.name+' ('+r.domain+'). Educational schematic; validation pending.':id}catch(e){return id}};
+const note=id=>{const d=window.BodyDescriptions&&window.BodyDescriptions[id];return d||''};
 const P=(n,id,chip)=>part(n,note(id),chip||0);
 EYX.N.bdGen1=['Body planes, fascia and fascial compartments',c=>{
  const {sp,tb,dc,lb,ad}=c;

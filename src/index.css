@@ -201,10 +201,6 @@ button:disabled {
   cursor: pointer;
 }
 
-a.clean-button {
-  text-decoration: none;
-}
-
 .clean-button:hover,
 .restore-interface:hover {
   color: var(--text);
@@ -382,17 +378,6 @@ a.clean-button {
     max-width: calc(100% - 5.5rem);
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-}
-
-@media (max-width: 26rem) {
-  .lab-header {
-    gap: 0.25rem;
-    padding: 0 0.4rem;
-  }
-
-  .lab-brand {
-    display: none;
   }
 }
 

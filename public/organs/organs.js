@@ -87,6 +87,7 @@
     section: '<path d="M12 3a9 9 0 1 0 0 18z"/><path d="M12 3v18" stroke-dasharray="2 2.4"/>',
     hide: '<path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3 3.4M6.5 7.5C4 9.2 3 12 3 12s4 6 9 6c1.2 0 2.3-.3 3.3-.7"/>',
     rotate: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',
+    swap: '<path d="M7 7h13l-3-3M17 17H4l3 3"/>',
     reset: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'
   };
   /* Side buttons: a small SVG symbol with a short caption under it. */
@@ -115,6 +116,10 @@
       b.setAttribute('aria-label', x.label);
       b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>';
     });
+    if (cfg.sw) {
+      var sw2 = sideBtn(mk('button', { id: 'swBtn' }, btns), cfg.sw.icon || 'swap', cfg.sw.label);
+      sw2.onclick = function () { var u = new URLSearchParams(location.search); u.set('m', cfg.sw.model); u.delete('b'); u.delete('sel'); location.search = u.toString(); };
+    }
     var sp = sideBtn(mk('button', {}, btns), 'rotate', 'Auto-rotate'); sp.setAttribute('aria-pressed', 'false');
     sp.onclick = function () { st.auto = !st.auto; sp.setAttribute('aria-pressed', String(st.auto)); };
     sideBtn(mk('button', { id: 'resetBtn', onclick: function () { resetView(); } }, btns), 'reset', 'Reset view');
@@ -128,7 +133,7 @@
     var d = $('info'); d.hidden = false;
     goBtn = mk('button', { id: 'goBtn', hidden: true }, d); goBtn.onclick = function () { if (selKey && cfg.links && cfg.links[selKey]) go(cfg.links[selKey]); };
     var first = cfg.parts[keys[0]] || [cfg.title, ''];
-    d.innerHTML = '<b></b><p></p>'; d.appendChild(goBtn); d.querySelector('b').textContent = isBone ? first[0] : cfg.title; d.querySelector('p').textContent = isBone ? first[1] : 'Tap a part of the model to read about it. Drag to turn, pinch to zoom, double-tap to reset.';
+    d.innerHTML = '<b></b><p></p>'; d.appendChild(goBtn); d.querySelector('b').textContent = isBone ? first[0] : cfg.title; d.querySelector('p').textContent = isBone ? first[1] : (cfg.intro || 'Tap a part of the model to read about it. Drag to turn, pinch to zoom, double-tap to reset.');
   }
   var embedded = q.get('embed') === '1' && parent !== window, goBtn = null;
   function go(scene) { if (embedded) parent.postMessage({ type: 'organs:go', scene: String(scene).replace(/[^a-z0-9_]/gi, ''), key: selKey || '' }, location.origin); }

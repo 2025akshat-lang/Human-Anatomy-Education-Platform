@@ -2,10 +2,39 @@ import { useEffect, useState } from "react"
 
 /* Small corner mascot: a blue white-blood-cell soldier with a "WBC" belt and an "Under construction" caption.
    Shown or hidden by SHOW_UNDER_CONSTRUCTION in src/config.ts. It never takes taps (pointer-events: none). */
+/* True when something other than the bare 3D canvas sits at this point: a button, a text block or a panel with a background.
+   Looks through nested same-origin iframes (the viewer, and the GLB model viewer inside it). */
+function coveredAt(doc: Document, x: number, y: number, depth = 0): boolean {
+  const top = doc.elementsFromPoint(x, y).find((el) => !el.closest(".mascot"))
+  if (!top) return false
+  const tag = top.tagName
+  if (tag === "IFRAME" && depth < 3) {
+    try {
+      const f = top as HTMLIFrameElement
+      const r = f.getBoundingClientRect()
+      const inner = f.contentDocument
+      return inner ? coveredAt(inner, x - r.left, y - r.top, depth + 1) : true
+    } catch {
+      return true
+    }
+  }
+  if (tag === "CANVAS" || tag === "HTML" || tag === "BODY" || tag === "svg") return false
+  if (/^(BUTTON|INPUT|LABEL|A|SELECT|TEXTAREA)$/.test(tag)) return true
+  const cs = (doc.defaultView || window).getComputedStyle(top)
+  const m = cs.backgroundColor.match(/rgba?\(([^)]+)\)/)
+  if (m) {
+    const p = m[1].split(",").map((v) => parseFloat(v))
+    if (p.length < 4 || p[3] > 0.05) return true
+  }
+  return Array.from(top.childNodes).some((n) => n.nodeType === 3 && (n.textContent || "").trim() !== "")
+}
+
 export function ConstructionMascot() {
   const [hidden, setHidden] = useState(false)
+  const [faded, setFaded] = useState(false)
 
-  /* The viewer shows full-screen detail views with their own buttons along the bottom. Step aside while one is open. */
+  /* The viewer shows full-screen detail views with their own buttons along the bottom. Step aside while one is open,
+     and fade out whenever the mascot sits on top of a button, label or panel so that nothing behind it is hidden. */
   useEffect(() => {
     const id = window.setInterval(() => {
       try {
@@ -14,12 +43,26 @@ export function ConstructionMascot() {
       } catch {
         setHidden(false)
       }
-    }, 400)
+      try {
+        const el = document.querySelector<HTMLElement>(".mascot")
+        if (!el) return
+        const r = el.getBoundingClientRect()
+        let hit = false
+        for (let i = 0; i < 4 && !hit; i++) {
+          for (let j = 0; j < 6 && !hit; j++) {
+            hit = coveredAt(document, r.left + ((i + 0.5) / 4) * r.width, r.top + ((j + 0.5) / 6) * r.height)
+          }
+        }
+        setFaded(hit)
+      } catch {
+        setFaded(false)
+      }
+    }, 300)
     return () => window.clearInterval(id)
   }, [])
 
   return (
-    <div className={`mascot ${hidden ? "mascot--hidden" : ""}`} role="img" aria-label="Under construction: white blood cell mascot">
+    <div className={`mascot ${hidden ? "mascot--hidden" : ""} ${faded ? "mascot--faded" : ""}`} role="img" aria-label="Under construction: white blood cell mascot">
       <svg viewBox="0 0 250 500" width="100%" focusable="false" aria-hidden="true">
         <g strokeLinejoin="round" strokeLinecap="round" stroke="#14110f" strokeWidth="3.5">
           {/* boots */}

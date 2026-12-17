@@ -17,15 +17,10 @@
     const b = BONES.find((x) => x[0].test(name));
     return b ? 'm=bone&b=' + b[1] : null;
   };
-  let frame = null, brainMesh = null;
+  let frame = null, brainMesh = null, brainSel = '';
   const remove = () => { if (frame) frame.remove(); frame = null; };
 
-  const openDetail = window.openDV;
-  if (typeof openDetail !== 'function') return console.warn('organs-open: openDV missing');
-  window.openDV = (mesh, live) => {
-    const q = live ? null : route(mesh?.userData?.name || '');
-    if (!q) return openDetail(mesh, live);
-    if (q === 'm=brain') brainMesh = mesh;
+  const show = (q) => {
     remove();
     frame = document.createElement('iframe');
     frame.id = 'organs-view';
@@ -35,18 +30,44 @@
     document.body.appendChild(frame);
   };
 
+  const openDetail = window.openDV;
+  if (typeof openDetail !== 'function') return console.warn('organs-open: openDV missing');
+  window.openDV = (mesh, live) => {
+    const q = live ? null : route(mesh?.userData?.name || '');
+    if (!q) return openDetail(mesh, live);
+    if (q === 'm=brain') brainMesh = mesh;
+    brainSel = '';
+    show(q);
+  };
+
+  /* Back from a scene opened out of the brain model: close the detail view and show the model again with the same part selected. */
+  const EY = window.AtlasDetail?.EYX;
+  if (EY?.N && EY.show) {
+    EY.N.__glb = ['Brain model', () => {}];
+    const showScene = EY.show;
+    EY.show = function (id) {
+      if (id !== '__glb') return showScene.apply(this, arguments);
+      EY.st = [];
+      window.closeDetailView();
+      show('m=brain' + (brainSel ? '&sel=' + brainSel : ''));
+    };
+  }
+
   const closeDetail = window.closeDetailView;
   window.closeDetailView = () => { remove(); if (closeDetail) closeDetail(); };
 
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.source !== frame?.contentWindow) return;
     if (e.data?.type === 'organs:close') remove();
-    /* A part of the brain model asked for its detail scene: close the model and open that scene one step below the cross-section scene. */
+    /* A part of the brain model asked for its detail scene. The trail starts with a marker so that Back returns to the model. */
     if (e.data?.type === 'organs:go' && /^[a-z0-9_]+$/i.test(e.data.scene || '') && brainMesh) {
-      remove();
       const E = window.AtlasDetail?.EYX, id = e.data.scene;
-      openDetail(brainMesh, false); /* the normal brain route: opens the cross-section scene */
-      if (id !== 'brain' && E?.N?.[id]) E.go(id);
+      if (!E?.N?.[id]) return;
+      brainSel = /^[a-z0-9_]*$/i.test(e.data.key || '') ? e.data.key : '';
+      remove();
+      openDetail(brainMesh, false); /* the normal brain route: sets everything up and opens the cross-section scene */
+      E.st = ['__glb', id];
+      E.show(id);
     }
   });
 })();

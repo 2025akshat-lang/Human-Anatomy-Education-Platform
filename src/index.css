@@ -429,6 +429,7 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  transition: opacity 0.25s ease;
 }
 .mascot__label {
   margin-top: 1px;
@@ -445,6 +446,7 @@ button:disabled {
   white-space: normal;
 }
 .mascot--hidden { display: none }
+.mascot--faded { opacity: 0.1 }
 @media (min-width: 900px) {
   .mascot { width: 72px; bottom: 84px }
   .mascot__label { font-size: 8.5px }

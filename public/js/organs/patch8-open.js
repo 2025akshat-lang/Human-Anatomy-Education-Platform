@@ -1,4 +1,4 @@
-/* Pure 3D-mesh tap integration for custom patch8 4D GLB models (no extra buttons) */
+/* Pure 3D-mesh 2nd-tap integration for custom patch8 4D GLB models */
 (() => {
   let frame = null;
   const remove = () => { if (frame) { frame.remove(); frame = null; } };
@@ -20,7 +20,7 @@
   const prevClose = window.closeDetailView;
   window.closeDetailView = () => { remove(); if (prevClose) prevClose(); };
 
-  // 1) Map 3D mesh taps inside 4D Heart Internal Anatomy (double-tap selected 3D part)
+  // 1) Map 3D mesh 2nd-tap inside 4D Heart Internal Anatomy
   const heartMeshRoutes = [
     [/ventricle|septum|myocard|apex/i, 'cardiac_cell_1'],
     [/atrium|endocard|valve|mitral|tricuspid|cusp/i, 'heart_histo_1'],
@@ -39,29 +39,27 @@
     [/Portal vein|Splenic vein|Superior mesenteric|Inferior mesenteric/i, 'clinical_anatomy_part2']
   ];
 
-  // Hook into 4D detail canvas (#dc) tap: 1st tap selects part, 2nd tap on same 3D part opens micro-model
-  let lastHeartPart = '';
-  let lastTapTime = 0;
+  // Capture 3D canvas (#dc) tap: 1st tap selects part (#dn b), 2nd tap on same 3D part opens patch8 micro-model
+  let prevPart = '';
   const dc = document.getElementById('dc');
   if (dc) {
     dc.addEventListener('pointerup', () => {
+      const before = document.querySelector('#dn b')?.textContent?.trim() || '';
       setTimeout(() => {
         const title = document.getElementById('dtt')?.textContent || '';
-        if (!/Heart/i.test(title)) return;
-        const partName = document.getElementById('pt')?.textContent || '';
-        const now = Date.now();
-        if (partName && partName === lastHeartPart && (now - lastTapTime) < 1200) {
-          const hit = heartMeshRoutes.find(([rx]) => rx.test(partName));
+        const after = document.querySelector('#dn b')?.textContent?.trim() || '';
+        if (!/Heart/i.test(title)) { prevPart = ''; return; }
+        if (after && after === before && after === prevPart) {
+          const hit = heartMeshRoutes.find(([rx]) => rx.test(after));
           if (hit) {
-            lastHeartPart = '';
+            prevPart = '';
             show(hit[1]);
+            return;
           }
-        } else {
-          lastHeartPart = partName;
-          lastTapTime = now;
         }
-      }, 30);
-    });
+        prevPart = after;
+      }, 40);
+    }, true);
   }
 
   // Hook into 4D body organ tap

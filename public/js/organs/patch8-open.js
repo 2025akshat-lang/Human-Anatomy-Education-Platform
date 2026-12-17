@@ -1,4 +1,4 @@
-/* Adds clean "View inside" button inside #dn info card on 1st tap + supports 2nd-tap on 3D mesh */
+/* Freeze-free "View inside" button integration for custom patch8 4D GLB models */
 (() => {
   let frame = null;
   const remove = () => { if (frame) { frame.remove(); frame = null; } };
@@ -42,30 +42,40 @@
     return hit ? hit[1] : null;
   };
 
-  // 1) Automatically inject "View inside" button inside #dn info card on 1st tap
-  const dn = document.getElementById('dn');
-  if (dn) {
-    new MutationObserver(() => {
-      const title = document.getElementById('dtt')?.textContent || '';
-      const partName = dn.querySelector('b')?.textContent?.trim() || '';
-      if (!/Heart/i.test(title) || !partName) return;
-      const mKey = findHeartModel(partName);
-      if (!mKey) return;
+  const syncViewInsideBtn = () => {
+    const dn = document.getElementById('dn');
+    if (!dn || dn.hidden) return;
+    const title = document.getElementById('dtt')?.textContent || '';
+    const partName = dn.querySelector('b')?.textContent?.trim() || '';
+    if (!/Heart/i.test(title) || !partName) return;
 
-      const existingMv = dn.querySelector('#mv');
-      if (existingMv) {
+    const mKey = findHeartModel(partName);
+    if (!mKey) return;
+
+    const existingMv = dn.querySelector('#mv');
+    if (existingMv) {
+      if (existingMv.dataset.patch8Model !== mKey) {
         existingMv.textContent = 'View inside';
         existingMv.dataset.patch8Model = mKey;
-      } else if (!dn.querySelector('[data-patch8-inside]')) {
-        const btn = document.createElement('button');
-        btn.id = 'mv';
-        btn.dataset.patch8Inside = mKey;
-        btn.textContent = 'View inside';
-        dn.appendChild(btn);
       }
-    }).observe(dn, { childList: true, subtree: true });
+    } else if (!dn.querySelector('[data-patch8-inside]')) {
+      const btn = document.createElement('button');
+      btn.id = 'mv';
+      btn.dataset.patch8Inside = mKey;
+      btn.textContent = 'View inside';
+      dn.appendChild(btn);
+    }
+  };
 
-    // Intercept click on "View inside" (#mv) OR 2nd-tap on the 3D part
+  ['dc', 'dl'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('pointerup', () => setTimeout(syncViewInsideBtn, 50), { passive: true });
+    }
+  });
+
+  const dn = document.getElementById('dn');
+  if (dn) {
     const origDnClick = dn.onclick;
     dn.onclick = function(e) {
       if (e && e.target && e.target.id === 'mv') {
@@ -83,7 +93,6 @@
     };
   }
 
-  // 2) Hook into 4D body organ tap
   const prevOpen = window.openDV;
   if (typeof prevOpen === 'function') {
     window.openDV = (mesh, live) => {

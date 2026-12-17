@@ -82,18 +82,31 @@
   var layersOpen = false;
   function mk(tag, props, parent) { var e = document.createElement(tag); Object.keys(props || {}).forEach(function (k) { e[k] = props[k]; }); if (parent) parent.appendChild(e); return e; }
   function hex(m) { var c = (groups[m][0].userData.baseColor); return '#' + c.getHexString(); }
+  var ICON = {
+    layers: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
+    section: '<path d="M12 3a9 9 0 1 0 0 18z"/><path d="M12 3v18" stroke-dasharray="2 2.4"/>',
+    hide: '<path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3 3.4M6.5 7.5C4 9.2 3 12 3 12s4 6 9 6c1.2 0 2.3-.3 3.3-.7"/>',
+    rotate: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',
+    reset: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'
+  };
+  /* Side buttons: a small SVG symbol with a short caption under it. */
+  function sideBtn(b, icon, label) {
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[icon] + '</svg><span></span>';
+    b.lastChild.textContent = label; b.title = label; b.setAttribute('aria-label', label);
+    return b;
+  }
   function buildUi() {
     var btns = $('btns'), L = $('layers'), keys = Object.keys(groups);
     var rank = function (k) { var i = cfg.order.indexOf(k); return i < 0 ? 99 : i; };
     keys.sort(function (a, b) { return rank(a) - rank(b); });
-    var lb = mk('button', { id: 'layersBtn', textContent: 'Layers' }, btns); lb.setAttribute('aria-pressed', 'false');
+    var lb = sideBtn(mk('button', { id: 'layersBtn' }, btns), 'layers', 'Layers'); lb.setAttribute('aria-pressed', 'false');
     lb.onclick = function () { layersOpen = !layersOpen; L.hidden = !layersOpen; lb.setAttribute('aria-pressed', String(layersOpen)); };
     if (cfg.section) {
-      var sb = mk('button', { id: 'secBtn', textContent: 'Cross-section' }, btns); sb.setAttribute('aria-pressed', 'false');
+      var sb = sideBtn(mk('button', { id: 'secBtn' }, btns), 'section', 'Cross-section'); sb.setAttribute('aria-pressed', 'false');
       sb.onclick = function () { setSection(!st.section); sb.setAttribute('aria-pressed', String(st.section)); };
     }
     (cfg.toggles || []).forEach(function (t) {
-      var b = mk('button', { textContent: t.label }, btns); b.setAttribute('aria-pressed', 'false'); var on = false;
+      var b = sideBtn(mk('button', {}, btns), 'hide', t.label); b.setAttribute('aria-pressed', 'false'); var on = false;
       b.onclick = function () { on = !on; b.setAttribute('aria-pressed', String(on)); t.hide.forEach(function (k) { (groups[k] || []).forEach(function (m) { m.userData.hiddenByToggle = on; }); }); applyVis(); };
     });
     if (embedded) (cfg.extra || []).forEach(function (x, i) {
@@ -102,9 +115,9 @@
       b.setAttribute('aria-label', x.label);
       b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>';
     });
-    var sp = mk('button', { textContent: 'Auto-rotate' }, btns); sp.setAttribute('aria-pressed', 'false');
+    var sp = sideBtn(mk('button', {}, btns), 'rotate', 'Auto-rotate'); sp.setAttribute('aria-pressed', 'false');
     sp.onclick = function () { st.auto = !st.auto; sp.setAttribute('aria-pressed', String(st.auto)); };
-    mk('button', { id: 'resetBtn', textContent: 'Reset view', onclick: function () { resetView(); } }, btns);
+    sideBtn(mk('button', { id: 'resetBtn', onclick: function () { resetView(); } }, btns), 'reset', 'Reset view');
     if (!isBone) keys.forEach(function (k) {
       var row = mk('label', {}, L), sw = mk('i', {}, row); sw.style.background = hex(k);
       var cb = mk('input', { type: 'checkbox', checked: !/^sec_/.test(k) }, row); cb.dataset.key = k;

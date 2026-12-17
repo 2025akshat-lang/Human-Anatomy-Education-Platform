@@ -24,6 +24,7 @@ window.ORGAN_DATA = {
   },
   gallbladder: {
     title: 'Gallbladder and bile ducts',
+    sw: { model: 'gutwall', label: 'Gut wall', icon: 'swap' },
     model: 'models/gallbladder.glb',
     flip: true,
     dir: [-0.18, 0.1, -1],
@@ -91,6 +92,25 @@ window.ORGAN_DATA = {
     },
     extra: [{ label: 'Level sections', scene: 'brain' }],
     toggles: [{ id: 'vessels', label: 'Hide vessels', hide: ['artery', 'vein'] }]
+  },
+  gutwall: {
+    title: 'Gut wall layers (general)',
+    model: 'models/gut-wall.glb',
+    flip: false,
+    dir: [-0.34, 0.2, -1],
+    intro: 'General wall of a hollow gut tube, shown to compare with the gallbladder. The gallbladder wall has no submucosa. Tap a layer to read about it.',
+    sw: { model: 'gallbladder', label: 'Gallbladder', icon: 'swap' },
+    order: ['serosa', 'serosa_cut', 'perimuscular', 'muscular', 'submucosa', 'lamina', 'epithelium', 'lumen'],
+    parts: {
+      serosa: ['Serosa (tube surface)', 'Smooth outer covering of the gut tube, made of mesothelium on a thin layer of connective tissue. It lets the tube slide against its neighbours.'],
+      serosa_cut: ['Serosa (cut edge)', 'The same outer layer seen on the cut face of the wall.'],
+      perimuscular: ['Perimuscular fibrous tissue', 'Connective tissue between the muscle and the serosa. It carries blood vessels, lymphatics and nerves. In the gallbladder it is called the perimuscular connective tissue.'],
+      muscular: ['Muscular layer', 'Smooth muscle, usually an inner circular and an outer longitudinal layer. It moves the contents along by peristalsis.'],
+      submucosa: ['Submucosa', 'Loose connective tissue with larger vessels, nerves and the submucosal nerve plexus. The gallbladder wall does not have this layer.'],
+      lamina: ['Lamina propria', 'Loose connective tissue directly under the epithelium. It supports the lining and holds small vessels and immune cells.'],
+      epithelium: ['Epithelium (mucosa)', 'Lining cell layer that faces the lumen. In the gallbladder it is a tall columnar epithelium that absorbs water and concentrates bile.'],
+      lumen: ['Lumen', 'The open channel inside the tube where food or fluid passes.']
+    }
   },
   femur: {
     title: 'Femur',

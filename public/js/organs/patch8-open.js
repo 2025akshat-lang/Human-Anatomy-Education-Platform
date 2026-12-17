@@ -1,4 +1,4 @@
-/* Integrates custom patch8 4D GLB models directly into Heart 4D Hub and 4D Body Clicks */
+/* Pure 3D-mesh tap integration for custom patch8 4D GLB models (no extra buttons) */
 (() => {
   let frame = null;
   const remove = () => { if (frame) { frame.remove(); frame = null; } };
@@ -20,29 +20,17 @@
   const prevClose = window.closeDetailView;
   window.closeDetailView = () => { remove(); if (prevClose) prevClose(); };
 
-  // 1) Connect Heart 4D Hub categories (14, 15, 16, 17, 18, 20) to custom cardiac GLBs
-  const reg = window.HeartReg;
-  const EY = window.AtlasDetail?.EYX;
-  if (reg && EY?.N) {
-    const catMap = {
-      '14': ['cardiac_nerve_1', 'cardiac_nerve_2'],
-      '15': ['heart_histo_1', 'heart_histo_2'],
-      '16': ['cardiac_cell_1', 'cardiac_cell_2'],
-      '17': ['cardiac_sarc_1', 'cardiac_sarc_2', 'cardiac_sarc_3'],
-      '18': ['cardiac_micro_2'],
-      '20': ['cardiac_embryo_1', 'cardiac_embryo_2', 'cardiac_embryo_3']
-    };
-    Object.entries(catMap).forEach(([catId, models]) => {
-      const list = reg.byCategory(catId) || [];
-      list.forEach((st, idx) => {
-        const target = models[idx % models.length];
-        EY.N[st.id] = [st.name, () => show(target)];
-      });
-    });
-  }
+  // 1) Map 3D mesh taps inside 4D Heart Internal Anatomy (double-tap selected 3D part)
+  const heartMeshRoutes = [
+    [/ventricle|septum|myocard|apex/i, 'cardiac_cell_1'],
+    [/atrium|endocard|valve|mitral|tricuspid|cusp/i, 'heart_histo_1'],
+    [/conduction|node|bundle|purkinje|nerve|plexus/i, 'cardiac_nerve_1'],
+    [/coronary|aorta|vena cava|pulmonary|artery|vein|vessel/i, 'cardiac_micro_2'],
+    [/outer|pericard|embryo|ductus|foramen/i, 'cardiac_embryo_1']
+  ];
 
-  // 2) Connect 4D Inside View clicks on body regions to matching patch8 GLBs
-  const organRoutes = [
+  // 2) Map 3D mesh taps on Main Body in 4D mode
+  const bodyOrganRoutes = [
     [/Stomach|Duodenum|Jejunum|Ileum|Colon|Cecum|Rectum|Esophagus|Liver|Pancreas|Salivary/i, 'digestive_1'],
     [/Spinal cord|Brachial plexus|Sciatic|Vagus|Phrenic|Median nerve|Ulnar nerve|Radial nerve|Femoral nerve/i, 'cns_1'],
     [/Scalp|Calvaria|Frontalis|Occipitalis|Temporalis|Masseter|Sternocleidomastoid|Thyroid|Larynx|Pharynx/i, 'headneck_1'],
@@ -51,13 +39,39 @@
     [/Portal vein|Splenic vein|Superior mesenteric|Inferior mesenteric/i, 'clinical_anatomy_part2']
   ];
 
+  // Hook into 4D detail canvas (#dc) tap: 1st tap selects part, 2nd tap on same 3D part opens micro-model
+  let lastHeartPart = '';
+  let lastTapTime = 0;
+  const dc = document.getElementById('dc');
+  if (dc) {
+    dc.addEventListener('pointerup', () => {
+      setTimeout(() => {
+        const title = document.getElementById('dtt')?.textContent || '';
+        if (!/Heart/i.test(title)) return;
+        const partName = document.getElementById('pt')?.textContent || '';
+        const now = Date.now();
+        if (partName && partName === lastHeartPart && (now - lastTapTime) < 1200) {
+          const hit = heartMeshRoutes.find(([rx]) => rx.test(partName));
+          if (hit) {
+            lastHeartPart = '';
+            show(hit[1]);
+          }
+        } else {
+          lastHeartPart = partName;
+          lastTapTime = now;
+        }
+      }, 30);
+    });
+  }
+
+  // Hook into 4D body organ tap
   const prevOpen = window.openDV;
   if (typeof prevOpen === 'function') {
     window.openDV = (mesh, live) => {
       const name = mesh?.userData?.name || '';
       const is4D = window.AtlasModes && typeof window.AtlasModes.isLive === 'function' && window.AtlasModes.isLive();
       if (is4D && name) {
-        const hit = organRoutes.find(([rx]) => rx.test(name));
+        const hit = bodyOrganRoutes.find(([rx]) => rx.test(name));
         if (hit) {
           show(hit[1]);
           return;

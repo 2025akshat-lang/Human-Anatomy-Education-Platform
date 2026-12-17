@@ -141,6 +141,15 @@ export default function App() {
             <Icon name="layers" size={17} />
             <span>Atlas library</span>
           </Button>
+          <a
+            className="clean-button"
+            href={`${import.meta.env.BASE_URL}patch8.html`}
+            aria-label="Detail models"
+            title="Detail models"
+          >
+            <Icon name="search" size={17} />
+            <span>Detail models</span>
+          </a>
         </header>
       )}
 

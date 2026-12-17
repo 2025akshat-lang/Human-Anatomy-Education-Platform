@@ -1,4 +1,4 @@
-/* Pure 3D-mesh 2nd-tap integration for custom patch8 4D GLB models */
+/* Adds clean "View inside" button inside #dn info card on 1st tap + supports 2nd-tap on 3D mesh */
 (() => {
   let frame = null;
   const remove = () => { if (frame) { frame.remove(); frame = null; } };
@@ -20,7 +20,6 @@
   const prevClose = window.closeDetailView;
   window.closeDetailView = () => { remove(); if (prevClose) prevClose(); };
 
-  // 1) Map 3D mesh 2nd-tap inside 4D Heart Internal Anatomy
   const heartMeshRoutes = [
     [/ventricle|septum|myocard|apex/i, 'cardiac_cell_1'],
     [/atrium|endocard|valve|mitral|tricuspid|cusp/i, 'heart_histo_1'],
@@ -29,7 +28,6 @@
     [/outer|pericard|embryo|ductus|foramen/i, 'cardiac_embryo_1']
   ];
 
-  // 2) Map 3D mesh taps on Main Body in 4D mode
   const bodyOrganRoutes = [
     [/Stomach|Duodenum|Jejunum|Ileum|Colon|Cecum|Rectum|Esophagus|Liver|Pancreas|Salivary/i, 'digestive_1'],
     [/Spinal cord|Brachial plexus|Sciatic|Vagus|Phrenic|Median nerve|Ulnar nerve|Radial nerve|Femoral nerve/i, 'cns_1'],
@@ -39,30 +37,53 @@
     [/Portal vein|Splenic vein|Superior mesenteric|Inferior mesenteric/i, 'clinical_anatomy_part2']
   ];
 
-  // Capture 3D canvas (#dc) tap: 1st tap selects part (#dn b), 2nd tap on same 3D part opens patch8 micro-model
-  let prevPart = '';
-  const dc = document.getElementById('dc');
-  if (dc) {
-    dc.addEventListener('pointerup', () => {
-      const before = document.querySelector('#dn b')?.textContent?.trim() || '';
-      setTimeout(() => {
+  const findHeartModel = (partName) => {
+    const hit = heartMeshRoutes.find(([rx]) => rx.test(partName || ''));
+    return hit ? hit[1] : null;
+  };
+
+  // 1) Automatically inject "View inside" button inside #dn info card on 1st tap
+  const dn = document.getElementById('dn');
+  if (dn) {
+    new MutationObserver(() => {
+      const title = document.getElementById('dtt')?.textContent || '';
+      const partName = dn.querySelector('b')?.textContent?.trim() || '';
+      if (!/Heart/i.test(title) || !partName) return;
+      const mKey = findHeartModel(partName);
+      if (!mKey) return;
+
+      const existingMv = dn.querySelector('#mv');
+      if (existingMv) {
+        existingMv.textContent = 'View inside';
+        existingMv.dataset.patch8Model = mKey;
+      } else if (!dn.querySelector('[data-patch8-inside]')) {
+        const btn = document.createElement('button');
+        btn.id = 'mv';
+        btn.dataset.patch8Inside = mKey;
+        btn.textContent = 'View inside';
+        dn.appendChild(btn);
+      }
+    }).observe(dn, { childList: true, subtree: true });
+
+    // Intercept click on "View inside" (#mv) OR 2nd-tap on the 3D part
+    const origDnClick = dn.onclick;
+    dn.onclick = function(e) {
+      if (e && e.target && e.target.id === 'mv') {
         const title = document.getElementById('dtt')?.textContent || '';
-        const after = document.querySelector('#dn b')?.textContent?.trim() || '';
-        if (!/Heart/i.test(title)) { prevPart = ''; return; }
-        if (after && after === before && after === prevPart) {
-          const hit = heartMeshRoutes.find(([rx]) => rx.test(after));
-          if (hit) {
-            prevPart = '';
-            show(hit[1]);
-            return;
-          }
+        const partName = dn.querySelector('b')?.textContent?.trim() || '';
+        const mKey = e.target.dataset.patch8Model || e.target.dataset.patch8Inside || (/Heart/i.test(title) ? findHeartModel(partName) : null);
+        if (mKey) {
+          show(mKey);
+          return;
         }
-        prevPart = after;
-      }, 40);
-    }, true);
+      }
+      if (typeof origDnClick === 'function') {
+        return origDnClick.apply(this, arguments);
+      }
+    };
   }
 
-  // Hook into 4D body organ tap
+  // 2) Hook into 4D body organ tap
   const prevOpen = window.openDV;
   if (typeof prevOpen === 'function') {
     window.openDV = (mesh, live) => {

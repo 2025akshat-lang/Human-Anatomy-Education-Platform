@@ -161,20 +161,12 @@ canvas{display:block}
     });
   }
 
-  /* ?organ=heart lists only the heart models, named by their place inside the heart */
-  const HEART = { cardiac_cell_1: 'Muscle cells 1', cardiac_cell_2: 'Muscle cells 2', cardiac_sarc_1: 'Sarcomere 1',
-    cardiac_sarc_2: 'Sarcomere 2', cardiac_sarc_3: 'Sarcomere 3', heart_histo_1: 'Wall layers', heart_histo_2: 'Wall tissue',
-    cardiac_micro_2: 'Small vessels and lymphatics', cardiac_nerve_1: 'Nerves 1', cardiac_nerve_2: 'Nerves 2',
-    cardiac_embryo_1: 'Before birth 1', cardiac_embryo_2: 'Before birth 2', cardiac_embryo_3: 'Before birth 3' };
-  const heart = new URLSearchParams(location.search).get('organ') === 'heart';
-  if (heart) document.querySelector('header a').remove();
-  const list = heart ? Object.keys(HEART) : FILES;
-  list.forEach((f) => $('model').add(new Option(heart ? 'Heart: ' + HEART[f] : pretty(f), f)));
+  FILES.forEach((f) => $('model').add(new Option(pretty(f), f)));
   $('model').onchange = () => show($('model').value);
   $('all').onclick = () => select(null);
   new ResizeObserver(resize).observe(stage);
   resize();
-  show(list[0]);
+  show(FILES[0]);
   tick();
 })();
 </script>

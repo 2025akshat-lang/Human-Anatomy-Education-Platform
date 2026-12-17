@@ -1,4 +1,4 @@
-/* Freeze-free "View inside" button integration for custom patch8 4D GLB models */
+/* Freeze-free & accurate 4D tap integration for custom patch8 GLB models */
 (() => {
   let frame = null;
   const remove = () => { if (frame) { frame.remove(); frame = null; } };
@@ -29,9 +29,9 @@
   ];
 
   const bodyOrganRoutes = [
-    [/Stomach|Duodenum|Jejunum|Ileum|Colon|Cecum|Rectum|Esophagus|Liver|Pancreas|Salivary/i, 'digestive_1'],
-    [/Spinal cord|Brachial plexus|Sciatic|Vagus|Phrenic|Median nerve|Ulnar nerve|Radial nerve|Femoral nerve/i, 'cns_1'],
-    [/Scalp|Calvaria|Frontalis|Occipitalis|Temporalis|Masseter|Sternocleidomastoid|Thyroid|Larynx|Pharynx/i, 'headneck_1'],
+    [/Oral|Lip|Cheek|Buccal|Tongue|Palate|Salivary|Parotid|Submandibular/i, 'digestive_1'],
+    [/Insula|Precentral|Spinal cord|Brachial plexus|Sciatic|Vagus|Phrenic|Median nerve|Ulnar nerve|Radial nerve|Femoral nerve/i, 'cns_1'],
+    [/Scalp|Calvaria|Frontalis|Occipitalis|Temporalis|Masseter|Sternocleidomastoid/i, 'headneck_1'],
     [/Thenar|Hypothenar|Lumbrical|Interossei|Palmaris|Flexor digitorum|Extensor digitorum/i, 'muscular_2'],
     [/Ilium|Ischium|Pubis|Pelvis|Acetabulum/i, 'skeletal_batch1'],
     [/Portal vein|Splenic vein|Superior mesenteric|Inferior mesenteric/i, 'clinical_anatomy_part2']
@@ -42,6 +42,7 @@
     return hit ? hit[1] : null;
   };
 
+  // Passive one-shot "View inside" button sync (no MutationObserver)
   const syncViewInsideBtn = () => {
     const dn = document.getElementById('dn');
     if (!dn || dn.hidden) return;
@@ -93,12 +94,19 @@
     };
   }
 
+  // 4D body organ tap: route Perirenal fat to Kidney & map exact patch8 sub-structures
   const prevOpen = window.openDV;
   if (typeof prevOpen === 'function') {
     window.openDV = (mesh, live) => {
       const name = mesh?.userData?.name || '';
       const is4D = window.AtlasModes && typeof window.AtlasModes.isLive === 'function' && window.AtlasModes.isLive();
       if (is4D && name) {
+        if (/Perirenal fat|Renal fascia|Pararenal fat/i.test(name)) {
+          const fakeKidney = Object.assign({}, mesh, {
+            userData: Object.assign({}, mesh.userData, { name: 'Kidney (left)' })
+          });
+          return prevOpen(fakeKidney, live);
+        }
         const hit = bodyOrganRoutes.find(([rx]) => rx.test(name));
         if (hit) {
           show(hit[1]);

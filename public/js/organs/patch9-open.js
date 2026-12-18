@@ -51,7 +51,7 @@
     if (!mKey) return;
     const mv = dn.querySelector('#mv');
     if (mv && mv.dataset.patch9Model !== mKey) {
-      mv.textContent = 'View inside';
+      mv.textContent = 'View inside'; const mvf = document.getElementById('mvf'); if (mvf) mvf.textContent = 'View inside \u25b8';
       mv.dataset.patch9Model = mKey;
     }
   };

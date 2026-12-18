@@ -1,4 +1,4 @@
-/* Freeze-free & accurate 4D tap integration for custom patch8 GLB models */
+/* Freeze-free & complete 21/21 patch8 4D GLB routing (Heart View inside + 4D Body organs) */
 (() => {
   let frame = null;
   const remove = () => { if (frame) { frame.remove(); frame = null; } };
@@ -20,21 +20,33 @@
   const prevClose = window.closeDetailView;
   window.closeDetailView = () => { remove(); if (prevClose) prevClose(); };
 
+  // All 13 cardiac patch8 GLBs mapped to specific Heart 4D parts
   const heartMeshRoutes = [
-    [/ventricle|septum|myocard|apex/i, 'cardiac_cell_1'],
-    [/atrium|endocard|valve|mitral|tricuspid|cusp/i, 'heart_histo_1'],
-    [/conduction|node|bundle|purkinje|nerve|plexus/i, 'cardiac_nerve_1'],
-    [/coronary|aorta|vena cava|pulmonary|artery|vein|vessel/i, 'cardiac_micro_2'],
-    [/outer|pericard|embryo|ductus|foramen/i, 'cardiac_embryo_1']
+    [/septum|apex/i, 'cardiac_cell_2'],
+    [/ventricle|myocard/i, 'cardiac_cell_1'],
+    [/papillary|trabecul|chordae/i, 'cardiac_sarc_1'],
+    [/tricuspid|mitral/i, 'cardiac_sarc_2'],
+    [/aortic valve|pulmonary valve|cusp|valve/i, 'cardiac_sarc_3'],
+    [/pericard|epicard|outer/i, 'heart_histo_2'],
+    [/atrium|endocard/i, 'heart_histo_1'],
+    [/bundle|purkinje|plexus|gangli/i, 'cardiac_nerve_2'],
+    [/conduction|node|nerve/i, 'cardiac_nerve_1'],
+    [/coronary sinus|sinus venosus/i, 'cardiac_embryo_2'],
+    [/pulmonary|vena cava|trunk/i, 'cardiac_embryo_3'],
+    [/fossa|ovalis|ductus|ligamentum|embryo/i, 'cardiac_embryo_1'],
+    [/coronary|aorta|artery|vein|vessel/i, 'cardiac_micro_2']
   ];
 
+  // All 8 non-cardiac patch8 GLBs mapped to exact 4D body structures
   const bodyOrganRoutes = [
     [/Oral|Lip|Cheek|Buccal|Tongue|Palate|Salivary|Parotid|Submandibular/i, 'digestive_1'],
     [/Insula|Precentral|Spinal cord|Brachial plexus|Sciatic|Vagus|Phrenic|Median nerve|Ulnar nerve|Radial nerve|Femoral nerve/i, 'cns_1'],
     [/Scalp|Calvaria|Frontalis|Occipitalis|Temporalis|Masseter|Sternocleidomastoid/i, 'headneck_1'],
     [/Thenar|Hypothenar|Lumbrical|Interossei|Palmaris|Flexor digitorum|Extensor digitorum/i, 'muscular_2'],
     [/Ilium|Ischium|Pubis|Pelvis|Acetabulum/i, 'skeletal_batch1'],
-    [/Portal vein|Splenic vein|Superior mesenteric|Inferior mesenteric/i, 'clinical_anatomy_part2']
+    [/Portal vein|Splenic vein|Superior mesenteric|Inferior mesenteric/i, 'clinical_anatomy_part2'],
+    [/Meniscus|Rotator cuff|Glenoid|Cruciate|Collateral ligament|Joint capsule|Bursa/i, 'clinical_anatomy_part1'],
+    [/Inguinal|Femoral canal|Femoral triangle|Linea alba|Transversalis|Rectus sheath|Diaphragm/i, 'clinical_anatomy_part3']
   ];
 
   const findHeartModel = (partName) => {
@@ -94,7 +106,7 @@
     };
   }
 
-  // 4D body organ tap: route Perirenal fat to Kidney & map exact patch8 sub-structures
+  // 4D body organ tap routing
   const prevOpen = window.openDV;
   if (typeof prevOpen === 'function') {
     window.openDV = (mesh, live) => {

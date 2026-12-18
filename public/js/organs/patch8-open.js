@@ -94,7 +94,7 @@
       if (e && e.target && e.target.id === 'mv') {
         const title = document.getElementById('dtt')?.textContent || '';
         const partName = dn.querySelector('b')?.textContent?.trim() || '';
-        const mKey = e.target.dataset.patch8Model || e.target.dataset.patch8Inside || (/Heart/i.test(title) ? findHeartModel(partName) : null);
+        const mKey = e.target.dataset?.patch8Model || e.target.dataset?.patch8Inside || (/Heart/i.test(title) ? findHeartModel(partName) : null);
         if (mKey) {
           show(mKey);
           return;

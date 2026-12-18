@@ -65,8 +65,8 @@
   if (dn) {
     const origClick = dn.onclick;
     dn.onclick = function(e) {
-      if (e?.target?.id === 'mv' && e.target.dataset.patch9Model) {
-        if (show(e.target.dataset.patch9Model)) return;
+      if (e?.target?.id === 'mv' && e.target.dataset?.patch9Model) {
+        if (show(e.target.dataset?.patch9Model)) return;
       }
       if (typeof origClick === 'function') return origClick.apply(this, arguments);
     };

@@ -71,11 +71,13 @@
 
   // 2) Clean individual vessel keywords (matches real 3D mesh names like "Cephalic / basilic vein")
   const vascP10Routes = [
-    [/carotid|jugular|subclavian|vertebral artery|facial artery|temporal artery|maxillary|lingual|thyroid artery|ophthalmic/i, 'vasc_head_neck'],
-    [/petrosal|cavernous|straight sinus|occipital sinus|confluence|torcular|dural|sinus/i, 'vasc_dural_sinuses'],
-    [/azygos|hemiazygos|bronchial|intercostal|internal thoracic|mammary|aortic sinus|brachiocephalic/i, 'vasc_thorax'],
-    [/iliac|uterine|spiral|gonadal|testicular|ovarian|adrenal|suprarenal|celiac|gastric|hepatic artery|splenic artery|lumbar|phrenic|pudendal|gluteal|obturator/i, 'vasc_abdomen_pelvis'],
-    [/femoral|profunda|popliteal|sural|tibial|dorsalis pedis|plantar|saphenous|axillary|brachial|radial|ulnar|palmar|digital|cephalic|basilic|median cubital/i, 'vasc_limbs']
+    /* Each pattern needs a vessel word (artery, vein, sinus, trunk...) so nerves, muscles, glands and bones never open a vessel model.
+       Order matters: the first match wins. */
+    [/\baortic sinus|\bsinus of valsalva|\bazygos|\bhemiazygos|\bbronchial arter|\bintercostal (arter|vein)|\binternal thoracic|\bmammary arter/i, 'vasc_thorax'],
+    [/\bconfluence of sinuses|\btorcular|\bstraight sinus|\binferior sagittal sinus|\bpetrosal sinus|\boccipital sinus|\bcavernous sinus|\bsphenoparietal sinus|\bmarginal sinus|\bdural venous sinus|\bvenous sinuses|\bcerebral venous drainage/i, 'vasc_dural_sinuses'],
+    [/\b(common |internal |external )?carotid (arter|segment|branch)|\bcommon carotid|\b(internal|external) jugular|\bsubclavian|\bvertebral arter/i, 'vasc_head_neck'],
+    [/\b(common |internal |external )?iliac (arter|vein)|\buterine arter|\bspiral arter|\b(gonadal|testicular|ovarian) (arter|vein)|\b(adrenal|suprarenal) arter|\bceliac (trunk|arter)|\b(left gastric|gastric|splenic|hepatic) arter/i, 'vasc_abdomen_pelvis'],
+    [/\b(femoral|axillary|brachial|popliteal|sural|tibial|radial(?! medullary)|ulnar|profunda femoris|dorsalis pedis)\b[^,;]{0,22}\b(arter(y|ies)|veins?)\b|\bpalmar (arch|arches)\b|\bdorsalis pedis\b|\b(cephalic|basilic|saphenous)\b[^,;]{0,14}\bveins?\b|\bmedian cubital/i, 'vasc_limbs']
   ];
 
   const prevOpen = window.openDV;

@@ -1,11 +1,9 @@
-/* Exact 4D tap & Heart View-inside router for patch10 models */
+/* Direct 4D tap & Heart View-inside router for patch10 models */
 (() => {
   let frame = null;
   const remove = () => { if (frame) { frame.remove(); frame = null; } };
   const show = (mKey) => {
-    const data = window.ORGAN_DATA || {};
-    const norm = String(mKey || '').trim().replace(/\s+/g, '_');
-    const key = data[mKey] ? mKey : (data[norm] ? norm : null);
+    const key = String(mKey || '').trim().replace(/\s+/g, '_');
     if (!key) return false;
     remove();
     frame = document.createElement('iframe');
@@ -35,7 +33,7 @@
 
   const findHeartP10 = (partName) => {
     const hit = heartP10Routes.find(([rx]) => rx.test(partName || ''));
-    return hit && window.ORGAN_DATA?.[hit[1]] ? hit[1] : null;
+    return hit ? hit[1] : null;
   };
 
   const syncHeartP10Btn = () => {
@@ -71,7 +69,7 @@
     };
   }
 
-  // 2) Clean individual vessel keywords (matches real 3D mesh names like "Femoral artery (left)")
+  // 2) Clean individual vessel keywords (matches real 3D mesh names like "Cephalic / basilic vein")
   const vascP10Routes = [
     [/carotid|jugular|subclavian|vertebral artery|facial artery|temporal artery|maxillary|lingual|thyroid artery|ophthalmic/i, 'vasc_head_neck'],
     [/petrosal|cavernous|straight sinus|occipital sinus|confluence|torcular|dural|sinus/i, 'vasc_dural_sinuses'],

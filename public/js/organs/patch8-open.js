@@ -68,7 +68,7 @@
     const existingMv = dn.querySelector('#mv');
     if (existingMv) {
       if (existingMv.dataset.patch8Model !== mKey) {
-        existingMv.textContent = 'View inside';
+        existingMv.textContent = 'View inside'; const mvf = document.getElementById('mvf'); if (mvf) mvf.textContent = 'View inside \u25b8';
         existingMv.dataset.patch8Model = mKey;
       }
     } else if (!dn.querySelector('[data-patch8-inside]')) {

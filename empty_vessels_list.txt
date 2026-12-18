@@ -1,0 +1,556 @@
+=== EMPTY BLOOD VESSELS (NO 4D CROSS-SECTION / GLB YET): 133 ===
+
+  1. Adjacent vertebral bodies
+  2. Adrenal arteries
+  3. Aortic sinuses
+  4. Arcuate arteries
+  5. Arteries only
+  6. Azygos system
+  7. BODY / VERTEBRAL COLUMN /
+  8. Bronchial arteries
+  9. Carotid canal
+ 10. Carotid sheath
+ 11. Cavernous Internal Carotid Segment
+ 12. Cavernous internal carotid segment
+ 13. Central (helicine) arteries
+ 14. Cephalic flexure
+ 15. Cerebral Peduncle
+ 16. Cerebral arterial system and branches
+ 17. Cerebral arteries
+ 18. Cerebral cortex (context)
+ 19. Cerebral cortex (grey matter)
+ 20. Cerebral peduncle
+ 21. Cerebral venous drainage
+ 22. Cerebral venous drainage (schematic)
+ 23. Cerebral white matter (context)
+ 24. Cerebral white matter and deep landmarks
+ 25. Cerebrum (cerebral hemisphere)
+ 26. Cervical Internal Carotid Segment
+ 27. Cervical internal carotid segment
+ 28. Clinical Anatomy II (Portal-Systemic Anastomoses)
+ 29. Clinoid Internal Carotid Segment
+ 30. Clinoid internal carotid segment
+ 31. Common carotid arteries
+ 32. Common hepatic duct
+ 33. Common iliac arteries
+ 34. Communicating Segment of Internal Carotid
+ 35. Communicating segment of internal carotid
+ 36. Confluence of sinuses
+ 37. Deep radial zone
+ 38. Dilator (radial)
+ 39. Dorsal arteries
+ 40. Dural folds and venous sinuses
+ 41. Dural folds and venous sinuses (schematic)
+ 42. Dural venous sinuses
+ 43. External carotid branches
+ 44. Frontal sinus
+ 45. Gastric arteries
+ 46. Hepatic ducts
+ 47. Hepatic fissure
+ 48. Iliac auricular surface
+ 49. Inferior petrosal sinus
+ 50. Interlobular (cortical radiate) arteries
+ 51. Internal Frontal Arteries
+ 52. Internal frontal arteries
+ 53. Jugular foramen
+ 54. L common carotid
+ 55. L subclavian
+ 56. Lactiferous sinus
+ 57. Left hepatic duct
+ 58. Lenticulostriate arteries
+ 59. Long posterior ciliary arteries (2)
+ 60. Longitudinal cerebral fissure
+ 61. Marginal Sinus
+ 62. Marginal sinus
+ 63. Maternal arteries
+ 64. Maternal uterine and spiral arteries
+ 65. Normal sinus rhythm
+ 66. Oblique sinus
+ 67. Occipital Sinus
+ 68. Occipital sinus
+ 69. Ophthalmic Segment of Internal Carotid
+ 70. Ophthalmic segment of internal carotid
+ 71. Paranasal sinuses
+ 72. Petrous Internal Carotid Segment
+ 73. Petrous internal carotid segment
+ 74. Pontine Arteries
+ 75. Pontine arteries
+ 76. Portal Systemic Anastomoses
+ 77. Portal system
+ 78. Portal triad
+ 79. Portal triad cross-section
+ 80. Portal-systemic anastomoses
+ 81. Posterior Choroidal Arteries
+ 82. Posterior Spinal Arteries
+ 83. Posterior choroidal arteries
+ 84. Posterior humerus above the radial groove
+ 85. Posterior humerus below the radial groove
+ 86. Posterior interosseous (radial)
+ 87. Posterior medial tibial condyle
+ 88. Posterior renal fascia
+ 89. Posterior spinal arteries
+ 90. Radial (C6-C8)
+ 91. Radial Glial Cell
+ 92. Radial Glial Scaffold
+ 93. Radial glial cell
+ 94. Radial glial scaffold
+ 95. Radial head and proximal radioulnar joint
+ 96. Radial zone
+ 97. Renal blood flow
+ 98. Renal blood flow pathway
+ 99. Renal capsule
+100. Renal cortex
+101. Renal innervation
+102. Renal innervation (sympathetic)
+103. Renal papilla
+104. Renal pyramids (medulla)
+105. Renal sinus
+106. Renal sinus (
+107. Retinal arteries
+108. Right hepatic duct
+109. Segmental / interlobar renal arteries
+110. Short posterior ciliary arteries (6-20)
+111. Sinus beat
+112. Sinus bradycardia
+113. Sinus of Valsalva
+114. Sinus rhythm
+115. Sinus tachycardia
+116. Sphenoparietal Sinus
+117. Sphenoparietal sinus
+118. Spiral arteries
+119. Straight sinus
+120. Superior petrosal sinus
+121. Sural arteries (popliteal)
+122. Thalamogeniculate Arteries
+123. Thalamogeniculate arteries
+124. Thalamoperforating arteries
+125. Thyroid arteries
+126. Tibial (L4-L5)
+127. Tibial (S1-S2)
+128. Tibial plateau
+129. Transverse cerebral fissure
+130. Vertebral arteries
+131. Vertebral body
+132. Vertebral column - tap a vertebra to open it
+133. Vertebral development
+
+=== ALREADY COVERED IN 4D / GLB: 418 ===
+
+  1. A1 segment of anterior cerebral artery
+  2. A2 Segment of Anterior Cerebral Artery
+  3. A2 segment of anterior cerebral artery
+  4. A3 Segment of Anterior Cerebral Artery
+  5. A3 segment of anterior cerebral artery
+  6. A4 segment of anterior cerebral artery
+  7. A5 segment of anterior cerebral artery
+  8. AV nodal artery
+  9. Abdominal aorta
+ 10. Abdominal aorta cross-section
+ 11. Adrenal vein
+ 12. Angular Artery
+ 13. Angular artery
+ 14. Anterior Cerebral Artery
+ 15. Anterior Cerebral Veins
+ 16. Anterior Middle Posterior Temporal Arteries
+ 17. Anterior Parietal Artery
+ 18. Anterior Pulmonary Cusp
+ 19. Anterior Spinal Artery
+ 20. Anterior cardiac veins
+ 21. Anterior cerebral artery
+ 22. Anterior cerebral veins
+ 23. Anterior choroidal artery
+ 24. Anterior communicating artery
+ 25. Anterior inferior cerebellar artery
+ 26. Anterior interosseous artery
+ 27. Anterior interventricular artery
+ 28. Anterior parietal artery
+ 29. Anterior pulmonary cusp
+ 30. Anterior septal vein
+ 31. Anterior spinal artery
+ 32. Anterior temporal artery
+ 33. Anterior tibial artery
+ 34. Aorta
+ 35. Aorta T12
+ 36. Aorta to renal vein
+ 37. Aortic plexus of nerves (abdominal aortic plexus)
+ 38. Artery
+ 39. Ascending aorta
+ 40. Auriculotemporal nerve and maxillary artery relation
+ 41. Axillary nerve and posterior circumflex humeral artery
+ 42. Azygos vein
+ 43. Basal Vein of Rosenthal
+ 44. Basal vein
+ 45. Basal vein of Rosenthal
+ 46. Basilar artery
+ 47. Basilar venous plexus
+ 48. Basilic vein
+ 49. Brachial / radial artery
+ 50. Brachial Plexus Lesion Patterns
+ 51. Brachial artery
+ 52. Brachial plexus
+ 53. Brachial plexus lesion patterns
+ 54. Brachial veins
+ 55. Brachiocephalic trunk
+ 56. Calcarine Artery
+ 57. Calcarine artery
+ 58. Callosomarginal Artery
+ 59. Callosomarginal artery
+ 60. Cardiac Nerve Supply I (Superficial Plexus)
+ 61. Cardiac plexus
+ 62. Cardiac vein
+ 63. Cavernous sinus
+ 64. Cavernous sinus cross-section
+ 65. Celiac plexus (solar plexus)
+ 66. Celiac trunk
+ 67. Central Artery of MCA
+ 68. Central adrenal vein
+ 69. Central artery of MCA
+ 70. Central retinal artery
+ 71. Central retinal vein
+ 72. Central vein
+ 73. Cephalic / basilic vein
+ 74. Cephalic vein
+ 75. Cereb Vein 1
+ 76. Cereb Vein 2
+ 77. Cerebral aqueduct (context)
+ 78. Cerebral veins
+ 79. Cerebral veins and deep venous drainage
+ 80. Cervical plexus
+ 81. Cervical sympathetic trunk
+ 82. Choroid Plexus Epithelial Cell
+ 83. Choroid Plexus Primordium
+ 84. Choroid plexus
+ 85. Choroid plexus (glomus)
+ 86. Choroid plexus epithelial cell
+ 87. Choroid plexus of fourth ventricle
+ 88. Choroid plexus of lateral ventricle
+ 89. Choroid plexus of third ventricle
+ 90. Choroid plexus primordium
+ 91. Choroidal veins
+ 92. Cilioretinal artery
+ 93. Circle of Willis and cerebral arteries
+ 94. Circle of Willis and cerebral arteries (schematic)
+ 95. Circumflex artery
+ 96. Common carotid artery
+ 97. Common iliac artery
+ 98. Common iliac vein
+ 99. Coronary
+100. Coronary Artery Development
+101. Coronary Sinus Valve
+102. Coronary Vein Development
+103. Coronary arterial anastomoses
+104. Coronary arterial system
+105. Coronary arteries
+106. Coronary arterioles
+107. Coronary artery (LAD)
+108. Coronary artery (RCA)
+109. Coronary artery development
+110. Coronary artery dominance
+111. Coronary microcirculation
+112. Coronary ostia
+113. Coronary perfusion territories
+114. Coronary sinus
+115. Coronary sinus opening
+116. Coronary sinus ostium
+117. Coronary sinus valve
+118. Coronary sulcus
+119. Coronary vein development
+120. Coronary veins
+121. Coronary veins and the coronary sinus
+122. Coronary veins and the coronary sinus (schematic)
+123. Coronary venous anastomoses
+124. Coronary venous system
+125. Coronary venous tributaries
+126. Cortical Bridging Veins
+127. Cortical bridging veins
+128. Deep Cardiac Plexus
+129. Deep Middle Cerebral Vein
+130. Deep cardiac plexus
+131. Deep dorsal vein
+132. Deep middle cerebral vein
+133. Deep plexus
+134. Descending aorta
+135. Descending thoracic aorta
+136. Diploic Veins
+137. Diploic veins
+138. Emissary Veins
+139. Emissary veins
+140. Epicardial coronary arteries
+141. Facial artery
+142. Facial vein
+143. Femoral
+144. Femoral (L2-L4)
+145. Femoral / great saphenous vein
+146. Femoral Triangle Contents
+147. Femoral artery
+148. Femoral artery (lateral circumflex branches)
+149. Femoral condyles
+150. Femoral head and neck
+151. Femoral nerve
+152. Femoral triangle
+153. Femoral triangle contents
+154. Femoral vein
+155. Fibular artery
+156. Frontopolar Artery
+157. Frontopolar artery
+158. Great cardiac vein
+159. Great cerebral vein
+160. Great saphenous vein
+161. Hepatic artery
+162. Hepatic portal vein
+163. Hepatic veins
+164. Hyaloid artery
+165. Hypothalamic-pituitary portal system
+166. Inferior Anastomotic Vein
+167. Inferior Cerebral Veins
+168. Inferior Thalamostriate Vein
+169. Inferior Vermian Vein
+170. Inferior anastomotic vein
+171. Inferior cerebral veins
+172. Inferior epigastric artery
+173. Inferior ophthalmic vein
+174. Inferior sagittal sinus
+175. Inferior thalamostriate vein
+176. Inferior vena cava
+177. Inferior vermian vein
+178. Inferolateral Trunk
+179. Inferolateral trunk
+180. Inner retina (central retinal artery territory)
+181. Intercavernous sinus
+182. Interlobar renal veins
+183. Internal Cerebral Veins
+184. Internal carotid artery
+185. Internal cerebral vein
+186. Internal cerebral veins
+187. Internal jugular vein
+188. Intramyocardial arteries
+189. L coronary ostium
+190. L pulmonary artery
+191. Lateral (femoral) cutaneous nerve (
+192. Lateral Orbitofrontal Artery
+193. Lateral circumflex femoral artery
+194. Lateral orbitofrontal artery
+195. Left Pulmonary Cusp
+196. Left anterior descending artery
+197. Left common carotid artery
+198. Left coronary artery
+199. Left coronary cusp
+200. Left coronary ostium
+201. Left inferior pulmonary artery branches
+202. Left inferior pulmonary vein opening
+203. Left main coronary trunk
+204. Left main trunk
+205. Left pulmonary artery
+206. Left pulmonary cusp
+207. Left pulmonary surface
+208. Left subclavian artery
+209. Left superior pulmonary artery branches
+210. Left superior pulmonary vein opening
+211. Lingual artery
+212. Lumbar plexus
+213. Lumbosacral Plexus Lesion Patterns
+214. Lumbosacral plexus lesion patterns
+215. Lumbosacral trunk and superior gluteal vessels
+216. M1 segment of middle cerebral artery
+217. M2 segment of middle cerebral artery
+218. M3 Segment of Middle Cerebral Artery
+219. M3 segment of middle cerebral artery
+220. M4 Segment of Middle Cerebral Artery
+221. M4 segment of middle cerebral artery
+222. Marshall vein
+223. Medial circumflex femoral vessels and sciatic nerve
+224. Medullary Veins
+225. Medullary veins
+226. Meningohypophyseal Trunk
+227. Meningohypophyseal trunk
+228. Mesenteric artery branches
+229. Mesenteric lymph node (
+230. Mesenteric vein branches
+231. Midbrain (cerebral peduncles)
+232. Middle Cerebral Artery
+233. Middle and Posterior Cerebral Veins
+234. Middle cardiac vein
+235. Middle cerebral artery
+236. Middle cerebral veins
+237. Middle temporal artery
+238. Non-coronary cusp
+239. Nutrient artery
+240. Oblique Pericardial Sinus
+241. Oblique pericardial sinus
+242. Oblique vein of LA
+243. Oblique vein of left atrium
+244. Opening of Coronary Sinus
+245. Opening of coronary sinus
+246. Ophthalmic artery
+247. Orbitofrontal Artery
+248. Orbitofrontal artery
+249. P1 segment of posterior cerebral artery
+250. P2 segment of posterior cerebral artery
+251. P3 Segment of Posterior Cerebral Artery
+252. P3 segment of posterior cerebral artery
+253. P4 Segment of Posterior Cerebral Artery
+254. P4 segment of posterior cerebral artery
+255. Pampiniform plexus
+256. Paracentral Artery
+257. Paracentral artery
+258. Parietal Artery of ACA
+259. Parietal artery of ACA
+260. Parieto Occipital Artery
+261. Parieto-occipital artery
+262. Pericallosal artery
+263. Popliteal bundle
+264. Popliteal fossa cross-section
+265. Popliteal neurovascular bundle
+266. Portal vein
+267. Posterior Cerebral Artery
+268. Posterior Meningeal Artery
+269. Posterior Parietal Artery
+270. Posterior cerebral artery
+271. Posterior cerebral veins
+272. Posterior communicating artery
+273. Posterior inferior cerebellar artery
+274. Posterior interosseous artery
+275. Posterior interventricular artery
+276. Posterior meningeal artery
+277. Posterior parietal artery
+278. Posterior temporal artery
+279. Posterior tibial artery
+280. Posterior vein of LV
+281. Posterior vein of left ventricle
+282. Precentral Artery
+283. Precentral artery
+284. Precentral cerebellar vein
+285. Profunda brachii artery
+286. Profunda femoris artery
+287. Pulmonary (anterior left)
+288. Pulmonary Valve Annulus
+289. Pulmonary arterial tree
+290. Pulmonary arteries
+291. Pulmonary arterioles
+292. Pulmonary artery
+293. Pulmonary capillaries
+294. Pulmonary circulation
+295. Pulmonary circulation pathway
+296. Pulmonary hilum
+297. Pulmonary trunk
+298. Pulmonary trunk (context)
+299. Pulmonary trunk and arteries
+300. Pulmonary valve
+301. Pulmonary valve annulus
+302. Pulmonary vascular connections
+303. Pulmonary veins
+304. Pulmonary venous ostia
+305. Pulmonary venous tree
+306. Pulmonary venous vestibule
+307. Pulmonary venules
+308. R coronary ostium
+309. R pulmonary artery
+310. Radial
+311. Radial Medullary Veins
+312. Radial and ulnar arteries with median and ulnar nerves
+313. Radial artery
+314. Radial artery and superficial radial nerve relation
+315. Radial collateral and lateral ulnar collateral ligaments
+316. Radial medullary veins
+317. Radial nerve
+318. Radial recurrent artery
+319. Recurrent Artery of Heubner
+320. Recurrent artery of Heubner
+321. Recurrent interosseous artery
+322. Renal artery
+323. Renal pelvis (
+324. Renal pelvis (major calyx)
+325. Renal plexus
+326. Renal plexus (along the renal artery)
+327. Renal vein
+328. Retinal arterioles (superficial plexus)
+329. Retinal veins
+330. Right Pulmonary Cusp
+331. Right coronary artery
+332. Right coronary cusp
+333. Right coronary ostium
+334. Right inferior pulmonary artery branches
+335. Right inferior pulmonary vein opening
+336. Right marginal artery
+337. Right pulmonary artery
+338. Right pulmonary cusp
+339. Right pulmonary surface
+340. Right superior pulmonary artery branches
+341. Right superior pulmonary vein opening
+342. SA nodal artery
+343. Sacral plexus
+344. Saphenous nerve
+345. Sciatic (tibial part)
+346. Septal Veins
+347. Septal veins
+348. Sigmoid sinus
+349. Sinus Venarum
+350. Sinus Venosus
+351. Sinus venarum
+352. Sinus venosus
+353. Sinuses
+354. Small cardiac vein
+355. Small cardiac veins
+356. Small saphenous vein
+357. Small vein
+358. Spinal cord and vertebral arteries
+359. Splenic artery
+360. Splenic vein
+361. Striate Veins
+362. Striate veins
+363. Subcortical Veins
+364. Subcortical veins
+365. Subependymal Veins
+366. Subependymal veins
+367. Superficial Cardiac Plexus
+368. Superficial cardiac plexus
+369. Superficial middle cerebral vein
+370. Superficial plexus
+371. Superficial radial nerve
+372. Superficial temporal artery
+373. Superior Anastomotic Vein
+374. Superior Thalamostriate Vein
+375. Superior Vermian Vein
+376. Superior anastomotic vein
+377. Superior cerebellar artery
+378. Superior cerebral veins
+379. Superior ophthalmic vein
+380. Superior petrosal vein
+381. Superior sagittal sinus
+382. Superior thalamostriate vein
+383. Superior vena cava
+384. Superior vermian vein
+385. Sylvian Veins
+386. Sylvian veins
+387. Sympathetic trunk
+388. Temporoccipital Artery
+389. Temporoccipital artery
+390. Temporopolar Artery
+391. Temporopolar artery
+392. Terminal vein
+393. Thalamostriate vein
+394. Thebesian veins
+395. Thoracic aorta
+396. Tibial
+397. Tibial nerve
+398. Transverse Pericardial Sinus
+399. Transverse Pontine Veins
+400. Transverse pericardial sinus
+401. Transverse pontine veins
+402. Transverse sinus
+403. Trunk and limbs (context)
+404. Ulnar
+405. Ulnar artery
+406. Ulnar collateral ligament complex
+407. Ulnar nerve
+408. Vein
+409. Vein of Galen
+410. Vein of Marshall
+411. Vein of Trolard
+412. Veins
+413. Veins only
+414. Venous plexus
+415. Vertebral artery
+416. Vertebral artery and C1 nerve relation
+417. Vortex vein
+418. Vortex veins (4)

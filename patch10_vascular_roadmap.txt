@@ -1,0 +1,124 @@
+CLEAN EMPTY BLOOD VESSELS ROADMAP (Total: 111 Pure Vessels)
+============================================================
+
+
+1. Head, Neck & Carotid Segments (vasc_head_neck.glb) -> [19 vessels]
+  • Carotid canal
+  • Carotid sheath
+  • Cavernous Internal Carotid Segment
+  • Cavernous internal carotid segment
+  • Cervical Internal Carotid Segment
+  • Cervical internal carotid segment
+  • Clinoid Internal Carotid Segment
+  • Clinoid internal carotid segment
+  • Common carotid arteries
+  • Communicating segment of internal carotid
+  • Communicating Segment of Internal Carotid
+  • External carotid branches
+  • L common carotid
+  • L subclavian
+  • Ophthalmic Segment of Internal Carotid
+  • Ophthalmic segment of internal carotid
+  • Petrous Internal Carotid Segment
+  • Petrous internal carotid segment
+  • Thyroid arteries
+
+2. Dural Venous Sinuses & Intracranial Veins (vasc_dural_sinuses.glb) -> [29 vessels]
+  • Aortic sinuses
+  • Cerebral venous drainage
+  • Cerebral venous drainage (schematic)
+  • Confluence of sinuses
+  • Dural folds and venous sinuses
+  • Dural folds and venous sinuses (schematic)
+  • Dural venous sinuses
+  • Frontal sinus
+  • Inferior petrosal sinus
+  • Jugular foramen
+  • Lactiferous sinus
+  • Marginal sinus
+  • Marginal Sinus
+  • Normal sinus rhythm
+  • Oblique sinus
+  • Occipital Sinus
+  • Occipital sinus
+  • Paranasal sinuses
+  • Renal sinus
+  • Renal sinus (
+  • Sinus beat
+  • Sinus bradycardia
+  • Sinus of Valsalva
+  • Sinus rhythm
+  • Sinus tachycardia
+  • Sphenoparietal Sinus
+  • Sphenoparietal sinus
+  • Straight sinus
+  • Superior petrosal sinus
+
+3. Thorax, Azygous, Bronchial & Aortic Sinuses (vasc_thorax.glb) -> [2 vessels]
+  • Azygos system
+  • Bronchial arteries
+
+4. Abdomen, Pelvis & Iliac Vessels (vasc_abdomen_pelvis.glb) -> [14 vessels]
+  • Adrenal arteries
+  • Arcuate arteries
+  • Common iliac arteries
+  • Gastric arteries
+  • Iliac auricular surface
+  • Posterior renal fascia
+  • Renal blood flow
+  • Renal blood flow pathway
+  • Renal capsule
+  • Renal innervation
+  • Renal innervation (sympathetic)
+  • Renal papilla
+  • Renal pyramids (medulla)
+  • Segmental / interlobar renal arteries
+
+5. Upper & Lower Limb Vessels (vasc_limbs.glb) -> [47 vessels]
+  • Central (helicine) arteries
+  • Cerebral arterial system and branches
+  • Cerebral arteries
+  • Deep radial zone
+  • Dorsal arteries
+  • Hepatic fissure
+  • Interlobular (cortical radiate) arteries
+  • Internal frontal arteries
+  • Internal Frontal Arteries
+  • Lenticulostriate arteries
+  • Long posterior ciliary arteries (2)
+  • Longitudinal cerebral fissure
+  • Maternal arteries
+  • Maternal uterine and spiral arteries
+  • Pontine Arteries
+  • Pontine arteries
+  • Portal system
+  • Portal Systemic Anastomoses
+  • Portal triad
+  • Portal triad cross-section
+  • Portal-systemic anastomoses
+  • Posterior choroidal arteries
+  • Posterior Choroidal Arteries
+  • Posterior humerus above the radial groove
+  • Posterior humerus below the radial groove
+  • Posterior interosseous (radial)
+  • Posterior medial tibial condyle
+  • Posterior Spinal Arteries
+  • Posterior spinal arteries
+  • Radial (C6-C8)
+  • Radial glial cell
+  • Radial Glial Cell
+  • Radial glial scaffold
+  • Radial Glial Scaffold
+  • Radial head and proximal radioulnar joint
+  • Radial zone
+  • Retinal arteries
+  • Short posterior ciliary arteries (6-20)
+  • Spiral arteries
+  • Sural arteries (popliteal)
+  • Thalamogeniculate arteries
+  • Thalamogeniculate Arteries
+  • Thalamoperforating arteries
+  • Tibial (L4-L5)
+  • Tibial (S1-S2)
+  • Tibial plateau
+  • Transverse cerebral fissure

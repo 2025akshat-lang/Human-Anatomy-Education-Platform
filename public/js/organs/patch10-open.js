@@ -3,7 +3,11 @@
   let frame = null;
   const remove = () => { if (frame) { frame.remove(); frame = null; } };
   const show = (mKey) => {
-    if (!window.ORGAN_DATA || !window.ORGAN_DATA[mKey]) return false;
+    const data = window.ORGAN_DATA || {};
+      const norm = String(mKey || "").trim().replace(/\s+/g, "_");
+      const key = data[mKey] ? mKey : (data[norm] ? norm : null);
+      if (!key) return false;
+      mKey = key;
     remove();
     frame = document.createElement('iframe');
     frame.id = 'patch10-organs-view';
@@ -24,8 +28,6 @@
 
   // Heart View inside support for any new cardiac patch10 models (e.g., right_ventricle, left_atrium)
   const heartP10Routes = [
-    [/right ventricle|moderator band|conus|infundibulum/i, 'right_ventricle_1'],
-    [/left atrium|left auricle|pulmonary vein opening/i, 'left_atrium_1']
   ];
   const findHeartP10 = (partName) => {
     const hit = heartP10Routes.find(([rx]) => rx.test(partName || ''));

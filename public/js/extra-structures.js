@@ -473,8 +473,8 @@
       'Basivertebral v. (' + sideName(s) + ')',
       '[Circulatory] A large horizontal vein inside each vertebral body, draining the marrow through a foramen on the posterior surface into the internal vertebral venous plexus. These valveless veins are a route for metastasis of prostate, breast and lung cancer to the spine, and for the spread of pelvic infection.');
 
-    blob(G.organs, FAT, s * 0.3, 4.5, -0.2, 0.19, 0.24, 0.15,
-      'Perirenal fat (' + sideName(s) + ')',
+    blob(G.muscles, FAT, s * 0.3, 4.5, -0.2, 0.19, 0.24, 0.15,
+    'Perirenal fat (' + sideName(s) + ')',
       '[Adipose tissue] Fat capsule between the fibrous capsule of the kidney and the renal fascia (perinephric fat). It cushions the kidney against the diaphragm and the posterior abdominal wall, and it is the plane opened in a perinephric abscess or in a loin approach to the kidney.',
       0.42);
 

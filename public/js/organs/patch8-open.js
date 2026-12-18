@@ -101,12 +101,6 @@
       const name = mesh?.userData?.name || '';
       const is4D = window.AtlasModes && typeof window.AtlasModes.isLive === 'function' && window.AtlasModes.isLive();
       if (is4D && name) {
-        if (/Perirenal fat|Renal fascia|Pararenal fat/i.test(name)) {
-          const fakeKidney = Object.assign({}, mesh, {
-            userData: Object.assign({}, mesh.userData, { name: 'Kidney (left)' })
-          });
-          return prevOpen(fakeKidney, live);
-        }
         const hit = bodyOrganRoutes.find(([rx]) => rx.test(name));
         if (hit) {
           show(hit[1]);

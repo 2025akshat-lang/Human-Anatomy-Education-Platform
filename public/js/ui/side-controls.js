@@ -2,8 +2,8 @@
   const KEEP = /^(layers?|view|front|side|back|top|bottom|reset|\+|\u2212|-|fullscreen|fit)$/i;
   const st = document.createElement('style');
   st.textContent =
-    '#side-actions{position:fixed;left:8px;top:50%;transform:translateY(-50%);display:none;' +
-    'flex-direction:column;gap:6px;max-height:74vh;overflow-y:auto;z-index:36;padding:2px;scrollbar-width:none}' +
+    '#side-actions{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 120px);transform:none;bottom:auto;display:none;' +
+    'flex-direction:column;gap:6px;max-height:calc(100vh - 220px);overflow-y:auto;z-index:36;padding:2px;scrollbar-width:none}' +
     '#side-actions.show{display:flex}' +
     '#side-actions::-webkit-scrollbar{display:none}' +
     '#side-actions button{width:46px;height:46px;min-width:46px;min-height:46px;padding:0;margin:0;' +
@@ -62,7 +62,7 @@
     const cs = getComputedStyle(dv);
     return dv.classList.contains('open') && cs.display !== 'none' && cs.visibility !== 'hidden';
   };
-  let uid = 0, min = localStorage.getItem('sideMin') === '1';
+  let uid = 0, min = localStorage.getItem('sideMin') !== '0';
   const sync = () => {
     const dl = document.getElementById('dl'), dn = document.getElementById('dn');
     let bar = document.getElementById('side-actions');

@@ -1,0 +1,27 @@
+/* Confirmed aliases: app ka structure name -> pehle se maujood GLB model */
+window.GLB_NAME_MAP = Object.assign(window.GLB_NAME_MAP || {}, {
+ "Bladder wall (detrusor)": "Bladder_Detrusor",
+ "CD4 T cell (target cell)": "Dendritic_Langerhans_Cell_and_CD4_T_Cell",
+ "Cortex / medulla zones": "Cortex_and_Medulla_Zones",
+ "Costal part": "Costal_Part_Diaphragm",
+ "Distal tubule (TAL end) in contact": "Distal_Tubule_Macula_Densa_Contact",
+ "GABA-A receptor (pentamer, top view)": "GABA_A_Receptor",
+ "Leydig cells (interstitium)": "Interstitium_Leydig_Cells",
+ "Lobules + seminiferous tubules": "Seminiferous_Tubules",
+ "Mucosa (rugae)": "Mucosa_Lining_and_Rugae",
+ "Mucosa + rugae": "Mucosa_Lining_and_Rugae",
+ "Muscularis (smooth muscle)": "Muscularis_Externa",
+ "Myometrium (3 muscle layers)": "Myometrium_and_Perimetrium",
+ "Neck + centriole": "Neck_and_Centriole_Sperm",
+ "Oesophagus (behind)": "Oesophagus",
+ "Peripheral zone (~70%)": "Peripheral_Zone_Prostate",
+ "Peritubular capillaries (cortical)": "Peritubular_Capillaries",
+ "Red bone marrow": "Bone_Marrow",
+ "Rugae (folds)": "Gastric_Rugae",
+ "SNARE complex (docking + fusion)": "SNARE_Complex_and_Synaptotagmin",
+ "Salivary glands (3 pairs)": "Major_Salivary_Glands",
+ "Sarcomere (actin + myosin)": "Sarcomere_Alignment",
+ "Sarcoplasmic reticulum + RyR1": "Sarcoplasmic_Reticulum",
+ "Skin + Camper fat + Scarpa fascia": "Skin_Camper_Fat_and_Scarpa_Fascia",
+ "Sternal part": "Sternal_Part_Diaphragm"
+});

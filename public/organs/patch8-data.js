@@ -631,7 +631,7 @@ window.ORGAN_DATA = Object.assign(window.ORGAN_DATA || {}, {
   },
   "clinical_anatomy_part1": {
     "title": "Clinical Anatomy I (Joint Stability & ROM)",
-    "model": "../models/patch8/clinical_anatomy_part1 (1).glb",
+    "model": "../models/patch8/clinical_anatomy_part1.glb",
     "flip": false,
     "dir": [
       -0.18,

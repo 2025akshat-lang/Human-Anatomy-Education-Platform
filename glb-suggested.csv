@@ -1,0 +1,589 @@
+patch,key,title,confident,suggested_structure,score
+patch8,cardiac_cell_1,"Cardiac Cellular Anatomy I",low,"",0.33
+patch8,cardiac_cell_2,"Cardiac Cellular Anatomy II (Gap Junctions)",low,"",0.33
+patch8,cardiac_embryo_1,"Cardiac Embryology I (Cardiogenic Mesoderm)",low,"",0.33
+patch8,cardiac_embryo_2,"Cardiac Embryology II (Truncus & Conotruncus)",low,"",0.33
+patch8,cardiac_embryo_3,"Cardiac Embryology III (Fetal Circulation)",yes,"Fetal placental circulation",0.67
+patch8,cardiac_micro_2,"Cardiac Blood Supply Microanatomy",low,"",0.33
+patch8,cardiac_nerve_1,"Cardiac Nerve Supply I (Superficial Plexus)",low,"",0.50
+patch8,cardiac_nerve_2,"Cardiac Nerve Supply II (Cardiac Ganglia)",low,"",0.50
+patch8,cardiac_sarc_1,"Sarcomere Anatomy I (Myofibril Unit)",low,"",0.50
+patch8,cardiac_sarc_2,"Sarcomere Anatomy II (Z-Disc & Boundaries)",low,"",0.50
+patch8,cardiac_sarc_3,"Sarcomere Anatomy III (Costameres)",low,"",0.33
+patch8,clinical_anatomy_part1,"Clinical Anatomy I (Joint Stability & ROM)",low,"",0.50
+patch8,clinical_anatomy_part2,"Clinical Anatomy II (Portal-Systemic Anastomoses)",low,"",0.50
+patch8,clinical_anatomy_part3,"Clinical Anatomy III (Surgical Planes & Landmarks)",low,"",0.25
+patch8,cns_1,"Central Nervous System (Insula & Precentral Gyrus)",low,"",0.50
+patch8,digestive_1,"Digestive Tract & Oral Cavity",low,"",0.50
+patch8,headneck_1,"Head & Neck Layers (Scalp & Calvaria)",low,"",0.50
+patch8,heart_histo_1,"Heart Histology I (Endocardium & Endothelium)",low,"",0.50
+patch8,heart_histo_2,"Heart Histology II (Cardiac Collagen Fibres)",low,"",0.50
+patch8,muscular_2,"Hand & Intrinsic Muscular System",low,"",0.50
+patch8,skeletal_batch1,"Pelvic Girdle & Osteology (Ilium, Ischium, Pubis)",low,"",0.25
+patch9,assoc_tract_1,"Assoc Tract 1",low,"",0.50
+patch9,assoc_tract_2,"Assoc Tract 2",low,"",0.50
+patch9,basal_fg_1,"Basal Fg 1",yes,"Placental fetal plate and maternal basal plate",1.00
+patch9,basal_fg_2,"Basal Fg 2",yes,"Placental fetal plate and maternal basal plate",1.00
+patch9,basal_fg_3,"Basal Fg 3",yes,"Placental fetal plate and maternal basal plate",1.00
+patch9,brain_dev_1,"Brain Dev 1",low,"",0.50
+patch9,brain_dev_2,"Brain Dev 2",low,"",0.50
+patch9,brain_dev_3,"Brain Dev 3",low,"",0.50
+patch9,brainstem_nuc_1,"Brainstem Nuc 1",low,"",0.00
+patch9,brainstem_nuc_2,"Brainstem Nuc 2",low,"",0.00
+patch9,cardiac_septa_1,"Cardiac Septa 1",yes,"Septa",1.00
+patch9,cardiac_septa_2,"Cardiac Septa 2",yes,"Septa",1.00
+patch9,cardiac_valves_2,"Cardiac Valves 2",low,"",0.50
+patch9,cereb_art_1,"Cereb Art 1",low,"",0.00
+patch9,cereb_art_2,"Cereb Art 2",low,"",0.00
+patch9,cereb_art_3,"Cereb Art 3",low,"",0.00
+patch9,cereb_art_4,"Cereb Art 4",low,"",0.00
+patch9,cereb_art_5,"Cereb Art 5",low,"",0.00
+patch9,cereb_vein_1,"Cereb Vein 1",low,"",0.50
+patch9,cereb_vein_2,"Cereb Vein 2",low,"",0.50
+patch9,cerebellum_1,"Cerebellum 1",yes,"Cerebellum",1.00
+patch9,cerebellum_2,"Cerebellum 2",yes,"Cerebellum",1.00
+patch9,cerebellum_3,"Cerebellum 3",yes,"Cerebellum",1.00
+patch9,cerebellum_4,"Cerebellum 4",yes,"Cerebellum",1.00
+patch9,cisterns_1,"Cisterns 1",low,"",0.00
+patch9,cortex_layer_1,"Cortex Layer 1",low,"",0.50
+patch9,cortex_layer_2,"Cortex Layer 2",low,"",0.50
+patch9,cranial_nuc_1,"Cranial Nuc 1",low,"",0.00
+patch9,cranial_nuc_2,"Cranial Nuc 2",low,"",0.00
+patch9,cranial_nuc_3a,"Cranial Nuc 3A",low,"",0.00
+patch9,cranial_nuc_3b,"Cranial Nuc 3B",low,"",0.00
+patch9,ext_heart_3,"Ext Heart 3",low,"",0.50
+patch9,ext_heart_4,"Ext Heart 4",low,"",0.50
+patch9,func_cortex_1,"Func Cortex 1",low,"",0.50
+patch9,func_cortex_2,"Func Cortex 2",low,"",0.50
+patch9,func_cortex_3,"Func Cortex 3",low,"",0.50
+patch9,hippo_amyg_1,"Hippo Amyg 1",low,"",0.00
+patch9,hippo_amyg_2,"Hippo Amyg 2",low,"",0.00
+patch9,hippo_amyg_3,"Hippo Amyg 3",low,"",0.00
+patch9,hypothal_1,"Hypothal 1",low,"",0.00
+patch9,hypothal_2,"Hypothal 2",low,"",0.00
+patch9,hypothal_3,"Hypothal 3",low,"",0.00
+patch9,left_ventricle_2,"Left Ventricle 2",yes,"Ventricles + CSF",1.00
+patch9,limbic_tract_1,"Limbic Tract 1",low,"",0.50
+patch9,limbic_tract_2,"Limbic Tract 2",low,"",0.50
+patch9,medulla_1,"Medulla 1",yes,"Renal pyramids (medulla)",1.00
+patch9,medulla_2,"Medulla 2",yes,"Renal pyramids (medulla)",1.00
+patch9,medulla_3,"Medulla 3",yes,"Renal pyramids (medulla)",1.00
+patch9,meninges_1,"Meninges 1",yes,"Meninges",1.00
+patch9,meninges_2,"Meninges 2",yes,"Meninges",1.00
+patch9,midbrain_1,"Midbrain 1",yes,"Midbrain",1.00
+patch9,midbrain_2,"Midbrain 2",yes,"Midbrain",1.00
+patch9,midbrain_3,"Midbrain 3",yes,"Midbrain",1.00
+patch9,neuro_cell_1,"Neuro Cell 1",low,"",0.50
+patch9,neuro_cell_2,"Neuro Cell 2",low,"",0.50
+patch9,neuro_cell_3,"Neuro Cell 3",low,"",0.50
+patch9,pericardium_1,"Pericardium 1",low,"",0.00
+patch9,pericardium_2,"Pericardium 2",low,"",0.00
+patch9,pons_1,"Pons 1",yes,"Pons",1.00
+patch9,pons_2,"Pons 2",yes,"Pons",1.00
+patch9,pons_3,"Pons 3",yes,"Pons",1.00
+patch9,proj_tract_1,"Proj Tract 1",low,"",0.50
+patch9,proj_tract_2,"Proj Tract 2",low,"",0.50
+patch9,proj_tract_3,"Proj Tract 3",low,"",0.50
+patch9,right_atrium_1,"Right Atrium 1",low,"",0.00
+patch9,right_atrium_2,"Right Atrium 2",low,"",0.00
+patch9,sensory_path_1,"Sensory Path 1",low,"",0.50
+patch9,sensory_path_2,"Sensory Path 2",low,"",0.50
+patch9,thalamus_1,"Thalamus 1",yes,"Thalamus",1.00
+patch9,thalamus_2,"Thalamus 2",yes,"Thalamus",1.00
+patch9,thalamus_3,"Thalamus 3",yes,"Thalamus",1.00
+patch9,urinary_3d,"Urinary 3D",yes,"Urinary bladder and ureters (context)",1.00
+patch9,ventricles_1,"Ventricles 1",yes,"Ventricles + CSF",1.00
+patch9,white_matter_1,"White Matter 1",yes,"White matter (myelinated tracts)",1.00
+patch10,A2_Segment_of_Anterior_Cerebral_Artery,"A2 Segment Of Anterior Cerebral Artery",low,"",0.50
+patch10,A3_Segment_of_Anterior_Cerebral_Artery,"A3 Segment Of Anterior Cerebral Artery",low,"",0.50
+patch10,Abducens_Nerve_Rootlets,"Abducens Nerve Rootlets",low,"",0.50
+patch10,Accessory_Nerve_Cranial_Root,"Accessory Nerve Cranial Root",yes,"Spinal nerve root",0.67
+patch10,Accessory_Nerve_Spinal_Root,"Accessory Nerve Spinal Root",yes,"Spinal nerve root",1.00
+patch10,Adrenal_Suprarenal_Arteries,"Adrenal Suprarenal Arteries",yes,"Adrenal arteries",1.00
+patch10,Alvear_Pathway,"Alvear Pathway",low,"",0.00
+patch10,Angular_Artery,"Angular Artery",low,"",0.50
+patch10,Anterior_Cerebral_Artery,"Anterior Cerebral Artery",low,"",0.50
+patch10,Anterior_Cerebral_Veins,"Anterior Cerebral Veins",low,"",0.50
+patch10,Anterior_Corticospinal_Tract,"Anterior Corticospinal Tract",low,"",0.33
+patch10,Anterior_Limb_Callosal_Fibres,"Anterior Limb Callosal Fibres",low,"",0.33
+patch10,Anterior_Middle_Posterior_Temporal_Arteries,"Anterior Middle Posterior Temporal Arteries",low,"",0.50
+patch10,Anterior_Parietal_Artery,"Anterior Parietal Artery",low,"",0.50
+patch10,Anterior_Posterior_Tibial_and_Dorsalis_Pedis,"Anterior Posterior Tibial And Dorsalis Pedis",low,"",0.33
+patch10,Anterior_Spinal_Artery,"Anterior Spinal Artery",low,"",0.50
+patch10,Aortic_Sac_and_Dorsal_Aortae,"Aortic Sac And Dorsal Aortae",low,"",0.50
+patch10,Aortic_Sinuses_of_Valsalva,"Aortic Sinuses Of Valsalva",low,"",0.50
+patch10,Aortic_Valve_Commissures,"Aortic Valve Commissures",low,"",0.50
+patch10,Axillary_and_Brachial_Arteries,"Axillary And Brachial Arteries",low,"",0.50
+patch10,Azygos_and_Hemiazygos_Venous_System,"Azygos And Hemiazygos Venous System",low,"",0.50
+patch10,Baroreceptor_Pathways,"Baroreceptor Pathways",low,"",0.00
+patch10,Basal_Ganglia,"Basal Ganglia",yes,"Basal ganglia (caudate, putamen, globus pallidus)",1.00
+patch10,Basket_Interneuron,"Basket Interneuron",low,"",0.00
+patch10,Betz_Cell,"Betz Cell",low,"",0.50
+patch10,Bipolar_Neuron,"Bipolar Neuron",low,"",0.50
+patch10,Bronchial_Arteries,"Bronchial Arteries",low,"",0.50
+patch10,Cajal_Retzius_Cell,"Cajal Retzius Cell",low,"",0.50
+patch10,Calcarine_Artery,"Calcarine Artery",low,"",0.50
+patch10,Callosal_Radiations,"Callosal Radiations",low,"",0.00
+patch10,Callosomarginal_Artery,"Callosomarginal Artery",low,"",0.50
+patch10,Cancellous_Bone,"Cancellous Bone",yes,"Spongy (cancellous) bone",1.00
+patch10,Cardiac_Adipocytes,"Cardiac Adipocytes",low,"",0.50
+patch10,Cardiac_Afferent_Fibres,"Cardiac Afferent Fibres",yes,"Sensory (afferent) fibres + pain",0.67
+patch10,Cardiac_Cell_Nuclei,"Cardiac Cell Nuclei",low,"",0.50
+patch10,Cardiac_Collagen_Fibres,"Cardiac Collagen Fibres",low,"",0.33
+patch10,Cardiac_Efferent_Fibres,"Cardiac Efferent Fibres",low,"",0.50
+patch10,Cardiac_Elastic_Fibres,"Cardiac Elastic Fibres",low,"",0.33
+patch10,Cardiac_Extracellular_Matrix,"Cardiac Extracellular Matrix",low,"",0.33
+patch10,Cardiac_Fibroblasts,"Cardiac Fibroblasts",low,"",0.50
+patch10,Cardiac_Ganglia,"Cardiac Ganglia",low,"",0.50
+patch10,Cardiac_Lymphatic_Drainage_Pathways,"Cardiac Lymphatic Drainage Pathways",low,"",0.50
+patch10,Cardiac_Nerve_Fibres,"Cardiac Nerve Fibres",yes,"Sympathetic nerve fibre",0.67
+patch10,Cardiac_Stem_Progenitor_Cells,"Cardiac Stem Progenitor Cells",low,"",0.50
+patch10,Cavernous_Sinus_Venous_Connections,"Cavernous Sinus Venous Connections",low,"",0.50
+patch10,Central_Artery_of_MCA,"Central Artery Of Mca",yes,"Splenic artery + central arterioles",0.67
+patch10,Central_Tegmental_Tract,"Central Tegmental Tract",low,"",0.50
+patch10,Central_Tegmental_Tract_in_Pons,"Central Tegmental Tract In Pons",yes,"Pons",1.00
+patch10,Cephalic_Basilic_Median_Cubital_Veins,"Cephalic Basilic Median Cubital Veins",low,"",0.50
+patch10,Cerebral_Peduncle,"Cerebral Peduncle",low,"",0.50
+patch10,Cervical_Cardiac_Nerves,"Cervical Cardiac Nerves",low,"",0.50
+patch10,Chandelier_Cell,"Chandelier Cell",low,"",0.50
+patch10,Chemoreceptor_Pathways,"Chemoreceptor Pathways",low,"",0.00
+patch10,Choroid_Plexus_Epithelial_Cell,"Choroid Plexus Epithelial Cell",low,"",0.50
+patch10,Cingulum_Hippocampal_Segment,"Cingulum Hippocampal Segment",low,"",0.00
+patch10,Cingulum_Parahippocampal_Segment,"Cingulum Parahippocampal Segment",low,"",0.00
+patch10,Claustrocortical_Fibres,"Claustrocortical Fibres",low,"",0.50
+patch10,Cochlear_Nerve_Root,"Cochlear Nerve Root",yes,"Spinal nerve root",0.67
+patch10,Commissure_of_Inferior_Colliculus,"Commissure Of Inferior Colliculus",low,"",0.33
+patch10,Commissure_of_Optic_Chiasm,"Commissure Of Optic Chiasm",low,"",0.33
+patch10,Commissure_of_Superior_Colliculus,"Commissure Of Superior Colliculus",low,"",0.33
+patch10,Common_Internal_External_Iliac_Arteries_Veins,"Common Internal External Iliac Arteries Veins",low,"",0.50
+patch10,Conducting_Cells,"Conducting Cells",low,"",0.50
+patch10,Contractile_Cardiomyocytes,"Contractile Cardiomyocytes",low,"",0.00
+patch10,Conus_Arteriosus,"Conus Arteriosus",low,"",0.00
+patch10,Coronary_Artery_Development,"Coronary Artery Development",low,"",0.50
+patch10,Coronary_Sinus_Valve,"Coronary Sinus Valve",low,"",0.50
+patch10,Coronary_Vein_Development,"Coronary Vein Development",low,"",0.50
+patch10,Cortical_Bridging_Veins,"Cortical Bridging Veins",low,"",0.50
+patch10,Corticohypothalamic_Fibres,"Corticohypothalamic Fibres",low,"",0.50
+patch10,Corticomesencephalic_Fibres,"Corticomesencephalic Fibres",low,"",0.50
+patch10,Corticoolivary_Fibres,"Corticoolivary Fibres",low,"",0.50
+patch10,Corticopontocerebellar_Pathway,"Corticopontocerebellar Pathway",low,"",0.00
+patch10,Corticoreticular_Tract,"Corticoreticular Tract",low,"",0.50
+patch10,Corticorubral_Tract,"Corticorubral Tract",low,"",0.50
+patch10,Corticostriatal_Fibres,"Corticostriatal Fibres",low,"",0.50
+patch10,Corticostriatal_Tract,"Corticostriatal Tract",low,"",0.50
+patch10,Corticotectal_Tract,"Corticotectal Tract",low,"",0.50
+patch10,Corticothalamic_Fibres,"Corticothalamic Fibres",low,"",0.50
+patch10,Cuneate_Nucleus_of_Accessory_Nerve,"Cuneate Nucleus Of Accessory Nerve",low,"",0.50
+patch10,Decussation_of_Superior_Cerebellar_Peduncles,"Decussation Of Superior Cerebellar Peduncles",low,"",0.33
+patch10,Deep_Middle_Cerebral_Vein,"Deep Middle Cerebral Vein",yes,"Deep dorsal vein",0.67
+patch10,Deep_and_Superficial_Palmar_Arches,"Deep And Superficial Palmar Arches",low,"",0.33
+patch10,Dentatorubrothalamic_Tract,"Dentatorubrothalamic Tract",low,"",0.50
+patch10,Dentatothalamic_Tract,"Dentatothalamic Tract",low,"",0.50
+patch10,Dorsal_Longitudinal_Fasciculus,"Dorsal Longitudinal Fasciculus",low,"",0.50
+patch10,Double_Bouquet_Cell,"Double Bouquet Cell",low,"",0.50
+patch10,Ductus_Arteriosus,"Ductus Arteriosus",low,"",0.50
+patch10,Endothelial_Cells_and_Elastic_Laminae,"Endothelial Cells And Elastic Laminae",yes,"Laminae",1.00
+patch10,Entorhinal_Hippocampal_Pathway,"Entorhinal Hippocampal Pathway",low,"",0.00
+patch10,External_Capsule,"External Capsule",yes,"Capsule",1.00
+patch10,External_Carotid_Branches,"External Carotid Branches",low,"",0.50
+patch10,Extreme_Capsule,"Extreme Capsule",yes,"Capsule",1.00
+patch10,Extreme_Capsule_Fibre_System,"Extreme Capsule Fibre System",yes,"Capsule",1.00
+patch10,Facial_Nerve_Rootlets,"Facial Nerve Rootlets",low,"",0.50
+patch10,Fascial_Spread_Pathways,"Fascial Spread Pathways",low,"",0.50
+patch10,Femoral_and_Profunda_Femoris_Arteries,"Femoral And Profunda Femoris Arteries",low,"",0.50
+patch10,Fibrous_Astrocyte,"Fibrous Astrocyte",low,"",0.50
+patch10,Fornix_Postcommissural_Fibres,"Fornix Postcommissural Fibres",low,"",0.33
+patch10,Fornix_Precommissural_Fibres,"Fornix Precommissural Fibres",low,"",0.33
+patch10,Fronto_Striatal_Fibres,"Fronto Striatal Fibres",low,"",0.33
+patch10,Frontopolar_Artery,"Frontopolar Artery",low,"",0.50
+patch10,Frontopontine_Fibres,"Frontopontine Fibres",low,"",0.50
+patch10,Giant_Pyramidal_Cell_Population,"Giant Pyramidal Cell Population",low,"",0.50
+patch10,Gigantocellular_Reticular_Nucleus,"Gigantocellular Reticular Nucleus",low,"",0.50
+patch10,Glossopharyngeal_Nerve_Rootlets,"Glossopharyngeal Nerve Rootlets",low,"",0.50
+patch10,Golgi_Type_II_Neuron,"Golgi Type Ii Neuron",low,"",0.33
+patch10,Golgi_Type_I_Neuron,"Golgi Type I Neuron",low,"",0.33
+patch10,Gonadal_Arteries_and_Veins,"Gonadal Arteries And Veins",low,"",0.50
+patch10,Great_and_Small_Saphenous_Veins,"Great And Small Saphenous Veins",low,"",0.50
+patch10,Hippocampal_Commissure,"Hippocampal Commissure",low,"",0.00
+patch10,Hippocampal_Entorhinal_Pathway,"Hippocampal Entorhinal Pathway",low,"",0.00
+patch10,Hypoglossal_Nerve_Rootlets,"Hypoglossal Nerve Rootlets",yes,"Hypoglossal nerve (XII)",0.67
+patch10,Inferior_Cerebellar_Peduncle_Fibres,"Inferior Cerebellar Peduncle Fibres",low,"",0.33
+patch10,Inferior_Cerebral_Veins,"Inferior Cerebral Veins",low,"",0.50
+patch10,Inferior_Thalamic_Radiation,"Inferior Thalamic Radiation",low,"",0.33
+patch10,Inferior_Thalamostriate_Vein,"Inferior Thalamostriate Vein",low,"",0.50
+patch10,Inferior_Vermian_Vein,"Inferior Vermian Vein",low,"",0.50
+patch10,Intercalated_Amygdaloid_Cell_Masses,"Intercalated Amygdaloid Cell Masses",low,"",0.50
+patch10,Internal_Capsule,"Internal Capsule",yes,"Capsule",1.00
+patch10,Internal_Carotid_Segments,"Internal Carotid Segments",low,"",0.50
+patch10,Internal_Frontal_Arteries,"Internal Frontal Arteries",low,"",0.50
+patch10,Internal_Jugular_Vein,"Internal Jugular Vein",low,"",0.50
+patch10,Internal_Thoracic_Mammary_Artery,"Internal Thoracic Mammary Artery",low,"",0.50
+patch10,Intervenous_Tubercle,"Intervenous Tubercle",low,"",0.50
+patch10,Lateral_Corticospinal_Tract,"Lateral Corticospinal Tract",low,"",0.50
+patch10,Lateral_Orbitofrontal_Artery,"Lateral Orbitofrontal Artery",low,"",0.50
+patch10,Lateral_Paragigantocellular_Nucleus,"Lateral Paragigantocellular Nucleus",low,"",0.50
+patch10,Left_Inferior_Pulmonary_Vein_Opening,"Left Inferior Pulmonary Vein Opening",yes,"Pulmonary veins",1.00
+patch10,Left_Superior_Pulmonary_Vein_Opening,"Left Superior Pulmonary Vein Opening",yes,"Pulmonary veins",1.00
+patch10,Left_Ventricular_Outflow_Tract,"Left Ventricular Outflow Tract",low,"",0.33
+patch10,Left_Ventricular_Trabecular_Architecture,"Left Ventricular Trabecular Architecture",low,"",0.33
+patch10,Lenticular_Fasciculus,"Lenticular Fasciculus",low,"",0.00
+patch10,Limbic_Striatum,"Limbic Striatum",low,"",0.00
+patch10,Limbus_of_Fossa_Ovalis,"Limbus Of Fossa Ovalis",low,"",0.33
+patch10,Long_Association_Fibres,"Long Association Fibres",low,"",0.33
+patch10,Lymphatic_Capillaries_and_Endothelial_Cells,"Lymphatic Capillaries And Endothelial Cells",low,"",0.50
+patch10,M3_Segment_of_Middle_Cerebral_Artery,"M3 Segment Of Middle Cerebral Artery",low,"",0.50
+patch10,M4_Segment_of_Middle_Cerebral_Artery,"M4 Segment Of Middle Cerebral Artery",low,"",0.50
+patch10,Magnocellular_Reticular_Nucleus,"Magnocellular Reticular Nucleus",low,"",0.50
+patch10,Mammillotegmental_Tract,"Mammillotegmental Tract",low,"",0.50
+patch10,Martinotti_Cell,"Martinotti Cell",low,"",0.50
+patch10,Medial_Longitudinal_Fasciculus,"Medial Longitudinal Fasciculus",low,"",0.33
+patch10,Medial_Magnocellular_Division_of_Mediodorsal_Nucleus,"Medial Magnocellular Division Of Mediodorsal Nucleus",low,"",0.50
+patch10,Medial_Parvocellular_Division_of_Mediodorsal_Nucleus,"Medial Parvocellular Division Of Mediodorsal Nucleus",low,"",0.50
+patch10,Medullary_Veins,"Medullary Veins",low,"",0.50
+patch10,Mesencephalic_Reticular_Formation,"Mesencephalic Reticular Formation",low,"",0.33
+patch10,Mesencephalic_Trigeminal_Nucleus,"Mesencephalic Trigeminal Nucleus",low,"",0.50
+patch10,Middle_Cerebellar_Peduncle_Fibres,"Middle Cerebellar Peduncle Fibres",low,"",0.33
+patch10,Middle_Cerebral_Artery,"Middle Cerebral Artery",low,"",0.50
+patch10,Middle_Longitudinal_Fasciculus,"Middle Longitudinal Fasciculus",low,"",0.33
+patch10,Middle_and_Posterior_Cerebral_Veins,"Middle And Posterior Cerebral Veins",low,"",0.50
+patch10,Mirror_Neuron_System,"Mirror Neuron System",low,"",0.50
+patch10,Mossy_Fibre_Pathway,"Mossy Fibre Pathway",low,"",0.33
+patch10,Multipolar_Neuron,"Multipolar Neuron",low,"",0.50
+patch10,Myocyte_Contractile_Architecture,"Myocyte Contractile Architecture",low,"",0.00
+patch10,Nebulin_Related_Architecture,"Nebulin Related Architecture",low,"",0.00
+patch10,Neurogliaform_Cell,"Neurogliaform Cell",low,"",0.50
+patch10,Nucleus_of_Solitary_Tract_Cardiorespiratory_Part,"Nucleus Of Solitary Tract Cardiorespiratory Part",low,"",0.50
+patch10,Nucleus_of_Solitary_Tract_Gustatory_Part,"Nucleus Of Solitary Tract Gustatory Part",low,"",0.50
+patch10,OPC_Cell,"Opc Cell",low,"",0.50
+patch10,Oblique_Pericardial_Sinus,"Oblique Pericardial Sinus",low,"",0.50
+patch10,Occipitopontine_Fibres,"Occipitopontine Fibres",low,"",0.50
+patch10,Oculomotor_Nerve_Rootlets,"Oculomotor Nerve Rootlets",low,"",0.50
+patch10,Olfactory_Bulb_Granule_Cell_Layer,"Olfactory Bulb Granule Cell Layer",yes,"Olfactory epithelium + bulb",0.67
+patch10,Olfactory_Bulb_Mitral_Cell_Layer,"Olfactory Bulb Mitral Cell Layer",yes,"Olfactory epithelium + bulb",0.67
+patch10,Olfactory_Tract,"Olfactory Tract",low,"",0.50
+patch10,Opening_of_Coronary_Sinus,"Opening Of Coronary Sinus",low,"",0.50
+patch10,Optic_Nerve_Intracranial_Segment,"Optic Nerve Intracranial Segment",yes,"Optic disc + optic nerve",0.67
+patch10,Optic_Tract,"Optic Tract",low,"",0.50
+patch10,Orbitofrontal_Artery,"Orbitofrontal Artery",low,"",0.50
+patch10,Osteocyte_Lacuna,"Osteocyte Lacuna",low,"",0.50
+patch10,Outflow_Tract_Septation,"Outflow Tract Septation",low,"",0.33
+patch10,P3_Segment_of_Posterior_Cerebral_Artery,"P3 Segment Of Posterior Cerebral Artery",low,"",0.50
+patch10,P4_Segment_of_Posterior_Cerebral_Artery,"P4 Segment Of Posterior Cerebral Artery",low,"",0.50
+patch10,Pacemaker_Cells,"Pacemaker Cells",low,"",0.50
+patch10,Paracentral_Artery,"Paracentral Artery",low,"",0.50
+patch10,Paragigantocellular_Nucleus,"Paragigantocellular Nucleus",low,"",0.50
+patch10,Paraventricular_Hypothalamic_Magnocellular_Division,"Paraventricular Hypothalamic Magnocellular Division",low,"",0.00
+patch10,Paraventricular_Hypothalamic_Parvocellular_Division,"Paraventricular Hypothalamic Parvocellular Division",low,"",0.00
+patch10,Parietal_Artery_of_ACA,"Parietal Artery Of Aca",low,"",0.50
+patch10,Parieto_Occipital_Artery,"Parieto Occipital Artery",low,"",0.50
+patch10,Parvocellular_Reticular_Nucleus,"Parvocellular Reticular Nucleus",low,"",0.50
+patch10,Pericardial_Nerve_Supply,"Pericardial Nerve Supply",low,"",0.50
+patch10,Perivascular_Astrocyte_Endfoot,"Perivascular Astrocyte Endfoot",low,"",0.33
+patch10,Pineal_Glial_Cells,"Pineal Glial Cells",low,"",0.50
+patch10,Pontine_Arteries,"Pontine Arteries",low,"",0.50
+patch10,Pontocerebellar_Fibres,"Pontocerebellar Fibres",low,"",0.50
+patch10,Popliteal_and_Sural_Arteries,"Popliteal And Sural Arteries",low,"",0.50
+patch10,Posterior_Cerebral_Artery,"Posterior Cerebral Artery",low,"",0.50
+patch10,Posterior_Choroidal_Arteries,"Posterior Choroidal Arteries",low,"",0.50
+patch10,Posterior_Limb_Callosal_Fibres,"Posterior Limb Callosal Fibres",low,"",0.33
+patch10,Posterior_Meningeal_Artery,"Posterior Meningeal Artery",low,"",0.50
+patch10,Posterior_Parietal_Artery,"Posterior Parietal Artery",low,"",0.50
+patch10,Posterior_Spinal_Arteries,"Posterior Spinal Arteries",low,"",0.50
+patch10,Posterior_and_Anterior_Intercostal_Arteries_Veins,"Posterior And Anterior Intercostal Arteries Veins",low,"",0.50
+patch10,Precentral_Artery,"Precentral Artery",low,"",0.50
+patch10,Protoplasmic_Astrocyte,"Protoplasmic Astrocyte",low,"",0.50
+patch10,Pulmonary_Venous_Vestibule,"Pulmonary Venous Vestibule",low,"",0.50
+patch10,Purkinje_Neuron,"Purkinje Neuron",low,"",0.50
+patch10,Pyramidal_Tract,"Pyramidal Tract",low,"",0.50
+patch10,Radial_Glial_Cell,"Radial Glial Cell",low,"",0.50
+patch10,Radial_Glial_Scaffold,"Radial Glial Scaffold",low,"",0.33
+patch10,Radial_Medullary_Veins,"Radial Medullary Veins",low,"",0.50
+patch10,Radial_and_Ulnar_Arteries,"Radial And Ulnar Arteries",low,"",0.50
+patch10,Recurrent_Artery_of_Heubner,"Recurrent Artery Of Heubner",low,"",0.50
+patch10,Referred_Pain_Pathways,"Referred Pain Pathways",low,"",0.33
+patch10,Reticulospinal_Tract,"Reticulospinal Tract",low,"",0.50
+patch10,Retrolenticular_Part_of_Internal_Capsule,"Retrolenticular Part Of Internal Capsule",yes,"Capsule",1.00
+patch10,Right_Inferior_Pulmonary_Vein_Opening,"Right Inferior Pulmonary Vein Opening",yes,"Pulmonary veins",1.00
+patch10,Right_Superior_Pulmonary_Vein_Opening,"Right Superior Pulmonary Vein Opening",yes,"Pulmonary veins",1.00
+patch10,Right_Ventricular_Outflow_Tract,"Right Ventricular Outflow Tract",low,"",0.33
+patch10,Rubrospinal_Tract,"Rubrospinal Tract",low,"",0.50
+patch10,Schaffer_Collateral_Pathway,"Schaffer Collateral Pathway",low,"",0.50
+patch10,Septal_Veins,"Septal Veins",low,"",0.50
+patch10,Septohippocampal_Pathway,"Septohippocampal Pathway",low,"",0.00
+patch10,Short_Association_Fibres,"Short Association Fibres",low,"",0.33
+patch10,Sinus_Venarum,"Sinus Venarum",low,"",0.00
+patch10,Sinus_Venosus,"Sinus Venosus",low,"",0.00
+patch10,Spiny_Stellate_Neuron,"Spiny Stellate Neuron",low,"",0.33
+patch10,Striate_Veins,"Striate Veins",low,"",0.50
+patch10,Subcallosal_Fasciculus,"Subcallosal Fasciculus",low,"",0.00
+patch10,Subclavian_Artery,"Subclavian Artery",low,"",0.50
+patch10,Subcortical_Veins,"Subcortical Veins",low,"",0.50
+patch10,Subependymal_Veins,"Subependymal Veins",low,"",0.50
+patch10,Sublenticular_Part_of_Internal_Capsule,"Sublenticular Part Of Internal Capsule",yes,"Capsule",1.00
+patch10,Substantia_Nigra_Pars_Compacta_Dopamine_Cells,"Substantia Nigra Pars Compacta Dopamine Cells",low,"",0.50
+patch10,Subthalamic_Fasciculus,"Subthalamic Fasciculus",low,"",0.00
+patch10,Superior_Longitudinal_Fasciculus_I,"Superior Longitudinal Fasciculus I",low,"",0.33
+patch10,Superior_Longitudinal_Fasciculus_III,"Superior Longitudinal Fasciculus Iii",low,"",0.33
+patch10,Superior_Thalamostriate_Vein,"Superior Thalamostriate Vein",yes,"Splenic + superior mesenteric veins > portal vein",0.67
+patch10,Superior_Vermian_Vein,"Superior Vermian Vein",yes,"Splenic + superior mesenteric veins > portal vein",0.67
+patch10,Sylvian_Veins,"Sylvian Veins",low,"",0.50
+patch10,Sympathetic_Cardiac_Nerves,"Sympathetic Cardiac Nerves",yes,"Sympathetic nerve fibre",0.67
+patch10,Tectospinal_Tract,"Tectospinal Tract",low,"",0.50
+patch10,Temporoccipital_Artery,"Temporoccipital Artery",low,"",0.50
+patch10,Temporoparietal_Junction_Fibres,"Temporoparietal Junction Fibres",low,"",0.33
+patch10,Temporopolar_Artery,"Temporopolar Artery",low,"",0.50
+patch10,Temporopontine_Fibres,"Temporopontine Fibres",low,"",0.50
+patch10,Thalamic_Fasciculus,"Thalamic Fasciculus",low,"",0.00
+patch10,Thalamocortical_Radiations,"Thalamocortical Radiations",low,"",0.00
+patch10,Thalamogeniculate_Arteries,"Thalamogeniculate Arteries",low,"",0.50
+patch10,Thoracic_Cardiac_Nerves,"Thoracic Cardiac Nerves",low,"",0.50
+patch10,Transverse_Pericardial_Sinus,"Transverse Pericardial Sinus",low,"",0.50
+patch10,Transverse_Pontine_Veins,"Transverse Pontine Veins",low,"",0.50
+patch10,Trochlear_Nerve_Decussation,"Trochlear Nerve Decussation",low,"",0.50
+patch10,Truncus_Arteriosus,"Truncus Arteriosus",low,"",0.00
+patch10,Tufted_Cells,"Tufted Cells",low,"",0.50
+patch10,U_Fibres,"U Fibres",yes,"Sympathetic nerve fibre",1.00
+patch10,Unipolar_Brush_Cell,"Unipolar Brush Cell",low,"",0.50
+patch10,Uterine_and_Spiral_Arteries,"Uterine And Spiral Arteries",yes,"Maternal uterine and spiral arteries",1.00
+patch10,Vagus_Nerve_Cardiac_Branches,"Vagus Nerve Cardiac Branches",low,"",0.50
+patch10,Vagus_Nerve_Rootlets,"Vagus Nerve Rootlets",low,"",0.50
+patch10,Vascular_Adventitial_Cells,"Vascular Adventitial Cells",low,"",0.50
+patch10,Vascular_Smooth_Muscle_Cells,"Vascular Smooth Muscle Cells",yes,"Muscularis (smooth muscle)",0.67
+patch10,Ventral_Anterior_Magnocellular_Nucleus,"Ventral Anterior Magnocellular Nucleus",low,"",0.50
+patch10,Ventral_Anterior_Parvocellular_Nucleus,"Ventral Anterior Parvocellular Nucleus",low,"",0.50
+patch10,Ventral_Posteromedial_Magnocellular_Nucleus,"Ventral Posteromedial Magnocellular Nucleus",low,"",0.50
+patch10,Ventral_Posteromedial_Parvocellular_Nucleus,"Ventral Posteromedial Parvocellular Nucleus",low,"",0.50
+patch10,Vertebral_Artery,"Vertebral Artery",yes,"Transverse foramen + vertebral artery",1.00
+patch10,Vestibulospinal_Tract,"Vestibulospinal Tract",low,"",0.50
+patch10,Von_Economo_Neuron,"Von Economo Neuron",low,"",0.33
+patch10,brain_sulci_1,"Brain Sulci 1",low,"",0.50
+patch10,cardiac_valves_1,"Cardiac Valves 1",low,"",0.50
+patch10,clinical_anatomy_part1,"Clinical Anatomy Part1",low,"",0.00
+patch10,ext_heart_1,"Ext Heart 1",low,"",0.50
+patch10,ext_heart_2,"Ext Heart 2",low,"",0.50
+patch10,left_atrium_1,"Left Atrium 1",low,"",0.00
+patch10,left_atrium_2,"Left Atrium 2",low,"",0.00
+patch10,right_ventricle_1,"Right Ventricle 1",yes,"Ventricles + CSF",1.00
+patch10,right_ventricle_2,"Right Ventricle 2",yes,"Ventricles + CSF",1.00
+patch10,vasc_abdomen_pelvis,"Vasc Abdomen Pelvis",low,"",0.33
+patch10,vasc_dural_sinuses,"Vasc Dural Sinuses",low,"",0.50
+patch10,vasc_head_neck,"Vasc Head Neck",low,"",0.50
+patch10,vasc_limbs,"Vasc Limbs",low,"",0.00
+patch10,vasc_thorax,"Vasc Thorax",low,"",0.00
+patch11,4d_151_250_cranio_1,"4D 151 250 Cranio 1",low,"",0.00
+patch11,4d_151_250_eye_2,"4D 151 250 Eye 2",low,"",0.00
+patch11,4d_151_250_gi_1,"4D 151 250 Gi 1",low,"",0.00
+patch11,4d_151_250_neuro_mol_2,"4D 151 250 Neuro Mol 2",low,"",0.00
+patch11,4d_151_250_renal_1,"4D 151 250 Renal 1",low,"",0.50
+patch11,4d_151_250_repro_ms_1,"4D 151 250 Repro Ms 1",low,"",0.00
+patch11,4d_151_250_retina_1,"4D 151 250 Retina 1",low,"",0.00
+patch11,4d_251_350_bone_ms_1,"4D 251 350 Bone Ms 1",low,"",0.50
+patch11,4d_251_350_eye_neuro_1,"4D 251 350 Eye Neuro 1",low,"",0.00
+patch11,4d_251_350_female_repro_1,"4D 251 350 Female Repro 1",low,"",0.00
+patch11,4d_251_350_gi_skin_embryo_1,"4D 251 350 Gi Skin Embryo 1",low,"",0.33
+patch11,4d_251_350_male_renal_gi_1,"4D 251 350 Male Renal Gi 1",low,"",0.50
+patch11,4d_251_350_retina_1,"4D 251 350 Retina 1",low,"",0.00
+patch11,4d_351_425_bone_ms_1,"4D 351 425 Bone Ms 1",low,"",0.50
+patch11,4d_351_425_gi_abd_1,"4D 351 425 Gi Abd 1",low,"",0.00
+patch11,4d_351_425_mol_1,"4D 351 425 Mol 1",low,"",0.00
+patch11,4d_351_425_ocular_1,"4D 351 425 Ocular 1",low,"",0.00
+patch11,4d_351_425_repro_1,"4D 351 425 Repro 1",low,"",0.00
+patch11,4d_51_150_cns_cart_1,"4D 51 150 Cns Cart 1",low,"",0.00
+patch11,4d_51_150_female_repro_1,"4D 51 150 Female Repro 1",low,"",0.00
+patch11,4d_51_150_gi_skin_1,"4D 51 150 Gi Skin 1",low,"",0.50
+patch11,4d_51_150_head_1,"4D 51 150 Head 1",low,"",0.50
+patch11,4d_51_150_neuro_mol_1,"4D 51 150 Neuro Mol 1",low,"",0.00
+patch11,4d_51_150_ocular_1,"4D 51 150 Ocular 1",low,"",0.00
+patch11,4d_51_150_resp_renal_1,"4D 51 150 Resp Renal 1",low,"",0.50
+patch11,4d_top50_gi_renal,"4D Top50 Gi Renal",low,"",0.50
+patch11,4d_top50_molecular,"4D Top50 Molecular",low,"",0.00
+patch11,4d_top50_ocular,"4D Top50 Ocular",low,"",0.00
+patch11,4d_top50_repro_neuro,"4D Top50 Repro Neuro",low,"",0.00
+patch11,ACh_Vesicles,"Ach Vesicles",yes,"ACh vesicles",1.00
+patch11,Adipose_and_Fibrous_Stroma,"Adipose And Fibrous Stroma",yes,"Adipose and fibrous stroma",1.00
+patch11,All_Trans_Retinol_Vitamin_A,"All Trans Retinol Vitamin A",low,"",0.00
+patch11,Amacrine_Cells,"Amacrine Cells",low,"",0.50
+patch11,Ampulla_Fertilisation_Site,"Ampulla Fertilisation Site",yes,"Ampulla (fertilisation site)",1.00
+patch11,Anal_Canal_and_Sphincters,"Anal Canal And Sphincters",yes,"Anal canal + sphincters",1.00
+patch11,Anterior_Epithelium_and_Fibres,"Anterior Epithelium And Fibres",low,"",0.50
+patch11,Anterior_Fibromuscular_Stroma,"Anterior Fibromuscular Stroma",yes,"Anterior fibromuscular stroma",1.00
+patch11,Antral_Follicle,"Antral Follicle",yes,"Antral follicle",1.00
+patch11,Aortic_Opening_T12,"Aortic Opening T12",yes,"Aortic opening (T12)",1.00
+patch11,Aqueous_Humour,"Aqueous Humour",yes,"Aqueous humour",1.00
+patch11,Arbor_Vitae_and_Articular_Facets,"Arbor Vitae And Articular Facets",yes,"Arbor vitae",1.00
+patch11,Benzodiazepine_Site,"Benzodiazepine Site",yes,"Benzodiazepine site (alpha+/gamma- interface)",1.00
+patch11,Bile_Canaliculi,"Bile Canaliculi",yes,"Bile canaliculi",1.00
+patch11,Bile_Volume_Gallbladder,"Bile Volume Gallbladder",yes,"Gallbladder",1.00
+patch11,Bladder_Detrusor,"Bladder Detrusor",yes,"Bladder (detrusor)",1.00
+patch11,Blood_Capillaries_in_Villi,"Blood Capillaries In Villi",yes,"Villi",1.00
+patch11,Bowman_Layer,"Bowman Layer",low,"",0.50
+patch11,Broad_Ligament,"Broad Ligament",yes,"Broad ligament",1.00
+patch11,Bulbar_Conjunctiva,"Bulbar Conjunctiva",low,"",0.00
+patch11,Ca2_Channels_PQ_Cav2_1,"Ca2 Channels Pq Cav2 1",yes,"Ca2+ channels (P/Q, Cav2.1)",1.00
+patch11,Calmodulin_on_CNG,"Calmodulin On Cng",low,"",0.00
+patch11,Canal_of_Schlemm,"Canal Of Schlemm",low,"",0.50
+patch11,Capillary_Lumen_Blood,"Capillary Lumen Blood",yes,"Capillary lumen (blood)",1.00
+patch11,Capillary_Network_Blood_Air_Barrier,"Capillary Network Blood Air Barrier",yes,"Capillary network (blood-air barrier)",1.00
+patch11,Cav_Alpha1_Pore_Subunit,"Cav Alpha1 Pore Subunit",yes,"Cav alpha1 (pore-forming) subunit",1.00
+patch11,Caval_Opening_T8,"Caval Opening T8",yes,"Caval opening (T8)",1.00
+patch11,Central_Canal,"Central Canal",yes,"Central canal",1.00
+patch11,Central_Zone_Prostate,"Central Zone Prostate",yes,"Central prostate zone and prostatic urethra",1.00
+patch11,Cervix_and_Endocervical_Canal,"Cervix And Endocervical Canal",yes,"Cervix + endocervical canal",1.00
+patch11,Chalazion_Eyelid_Nodule,"Chalazion Eyelid Nodule",low,"",0.00
+patch11,Chondrocytes_and_Lacunae,"Chondrocytes And Lacunae",yes,"Chondrocytes and lacunae",1.00
+patch11,Chorionic_Villous_Tree,"Chorionic Villous Tree",yes,"Chorionic villous tree",1.00
+patch11,Choroid_Sattler_and_Haller_Layers,"Choroid Sattler And Haller Layers",low,"",0.50
+patch11,Choroidal_Circulation,"Choroidal Circulation",low,"",0.50
+patch11,Ciliary_Body_and_Zonules,"Ciliary Body And Zonules",yes,"Ciliary body + zonules",1.00
+patch11,Ciliary_Processes,"Ciliary Processes",low,"",0.50
+patch11,Cl_Pore_and_Drug_Sites,"Cl Pore And Drug Sites",yes,"Cl- pore + transmembrane drug sites",1.00
+patch11,Collagen_Fibrils_and_Matrix,"Collagen Fibrils And Matrix",yes,"Collagen-proteoglycan matrix",0.67
+patch11,Collecting_Duct,"Collecting Duct",yes,"Collecting duct",1.00
+patch11,Concentric_Lamellae,"Concentric Lamellae",yes,"Concentric lamellae",1.00
+patch11,Cone_Terminal_Glutamate,"Cone Terminal Glutamate",low,"",0.50
+patch11,Corneal_Stroma_Lamellae,"Corneal Stroma Lamellae",low,"",0.50
+patch11,Cortex_Grey_Matter,"Cortex Grey Matter",yes,"Cortex (grey matter)",1.00
+patch11,Cortex_and_Medulla_Zones,"Cortex And Medulla Zones",yes,"Cortex / medulla zones",1.00
+patch11,Costal_Part_Diaphragm,"Costal Part Diaphragm",yes,"Diaphragm",1.00
+patch11,Dendritic_Langerhans_Cell_and_CD4_T_Cell,"Dendritic Langerhans Cell And Cd4 T Cell",yes,"Dendritic / Langerhans cell",1.00
+patch11,Dentinal_Tubules_and_Odontoblast,"Dentinal Tubules And Odontoblast",yes,"Dentinal tubules + odontoblast process",1.00
+patch11,Dentinoenamel_Junction,"Dentinoenamel Junction",yes,"Dentinoenamel junction (DEJ)",1.00
+patch11,Descemet_Membrane,"Descemet Membrane",low,"",0.50
+patch11,Dilator_Pupillae,"Dilator Pupillae",low,"",0.00
+patch11,Distal_Tubule_Macula_Densa_Contact,"Distal Tubule Macula Densa Contact",yes,"Macula densa",1.00
+patch11,Dorsal_and_Ventral_Streams,"Dorsal And Ventral Streams",low,"",0.50
+patch11,Duodenum_Start,"Duodenum Start",yes,"Duodenum (start)",1.00
+patch11,Efferent_Ductules,"Efferent Ductules",yes,"Rete testis and efferent ductules",1.00
+patch11,Enamel_Rods_Prisms,"Enamel Rods Prisms",yes,"Enamel",1.00
+patch11,End_Piece_Spermatozoon,"End Piece Spermatozoon",yes,"End piece",1.00
+patch11,Epidermis_Layers,"Epidermis Layers",yes,"Epidermis (4-5 layers)",1.00
+patch11,Epithelium_Barrier,"Epithelium Barrier",yes,"Epithelium (the barrier)",1.00
+patch11,Esophagus_and_Cardiac_Sphincter,"Esophagus And Cardiac Sphincter",yes,"Esophagus + cardiac sphincter",1.00
+patch11,Eustachian_Auditory_Tube,"Eustachian Auditory Tube",yes,"Eustachian (auditory) tube",1.00
+patch11,External_Oblique,"External Oblique",yes,"External oblique",1.00
+patch11,Extraglomerular_Mesangial_Lacis_Cells,"Extraglomerular Mesangial Lacis Cells",yes,"Mesangial cells",1.00
+patch11,Falciform_Ligament,"Falciform Ligament",yes,"Falciform ligament",1.00
+patch11,Fenestrated_Endothelium,"Fenestrated Endothelium",yes,"Fenestrated endothelium",1.00
+patch11,Follicular_Capillary,"Follicular Capillary",yes,"Follicular capillary",1.00
+patch11,Fovea_and_Foveola_Pit,"Fovea And Foveola Pit",low,"",0.50
+patch11,Foveal_Avascular_Zone,"Foveal Avascular Zone",low,"",0.50
+patch11,GABA_A_Receptor,"Gaba A Receptor",yes,"GABA-A receptor (ligand-gated Cl- channel)",1.00
+patch11,Gamma_Subunit_and_GAT1_Astrocyte,"Gamma Subunit And Gat1 Astrocyte",yes,"Gamma subunit",1.00
+patch11,Gland_Ducts_Breast,"Gland Ducts Breast",low,"",0.50
+patch11,Graafian_Mature_Follicle,"Graafian Mature Follicle",yes,"Graafian (mature) follicle",1.00
+patch11,Greater_Vestibular_Glands,"Greater Vestibular Glands",yes,"Greater vestibular glands",1.00
+patch11,HIV_Virus_Particle_Virion,"Hiv Virus Particle Virion",yes,"HIV virus particle (virion)",1.00
+patch11,Haematopoietic_Marrow_Cells,"Haematopoietic Marrow Cells",yes,"Haematopoietic marrow cells",1.00
+patch11,Hair_Follicle_and_Shaft,"Hair Follicle And Shaft",yes,"Hair follicle + shaft",1.00
+patch11,Henle_Fibre_Layer,"Henle Fibre Layer",low,"",0.50
+patch11,Hepatocyte_Plates,"Hepatocyte Plates",yes,"Hepatocyte plates",1.00
+patch11,Horizontal_Cells,"Horizontal Cells",low,"",0.50
+patch11,Hypodermis_Subcutis,"Hypodermis Subcutis",yes,"Hypodermis (subcutis)",1.00
+patch11,INL_Bipolar_Cells_and_Nuclei,"Inl Bipolar Cells And Nuclei",low,"",0.50
+patch11,IPL_Inner_Plexiform_Layer,"Ipl Inner Plexiform Layer",low,"",0.50
+patch11,Inner_Compact_Table,"Inner Compact Table",yes,"Inner compact table",1.00
+patch11,Inner_Limiting_Membrane,"Inner Limiting Membrane",low,"",0.33
+patch11,Interstitium_Leydig_Cells,"Interstitium Leydig Cells",yes,"Interstitium (Leydig cells)",1.00
+patch11,Iris_Stroma,"Iris Stroma",low,"",0.50
+patch11,Iris_and_Pupil,"Iris And Pupil",yes,"Iris + pupil",1.00
+patch11,Juxtaglomerular_Granular_Cells,"Juxtaglomerular Granular Cells",yes,"Juxtaglomerular (granular) cells",1.00
+patch11,Kupffer_Cells,"Kupffer Cells",yes,"Kupffer cells",1.00
+patch11,L_Cones_and_M_Cones,"L Cones And M Cones",low,"",0.00
+patch11,Labia_Majora,"Labia Majora",yes,"Labia majora",1.00
+patch11,Lacrimal_Gland,"Lacrimal Gland",low,"",0.50
+patch11,Lacteals_Lymph_Capillaries,"Lacteals Lymph Capillaries",yes,"Lacteals (lymph capillaries)",1.00
+patch11,Lactiferous_Ducts,"Lactiferous Ducts",yes,"Lactiferous ducts",1.00
+patch11,Lateral_Geniculate_Nucleus,"Lateral Geniculate Nucleus",low,"",0.50
+patch11,Lateral_and_Medial_Canthus_Caruncle,"Lateral And Medial Canthus Caruncle",yes,"Medial and lateral menisci",0.67
+patch11,Ligament_Fibroblasts,"Ligament Fibroblasts",yes,"Ligament fibroblasts",1.00
+patch11,Limbal_Epithelium_and_Stem_Cells,"Limbal Epithelium And Stem Cells",low,"",0.50
+patch11,Limbal_Vascular_Arcades_and_Sclera,"Limbal Vascular Arcades And Sclera",low,"",0.00
+patch11,Lower_Teeth_Arch_16,"Lower Teeth Arch 16",yes,"Lower teeth (16)",1.00
+patch11,Macula_Densa,"Macula Densa",yes,"Macula densa",1.00
+patch11,Macula_Lutea_and_Fovea,"Macula Lutea And Fovea",yes,"Fovea (macula)",1.00
+patch11,Main_Pancreatic_Duct_Wirsung,"Main Pancreatic Duct Wirsung",yes,"Main pancreatic duct (Wirsung)",1.00
+patch11,Mesangial_Cells,"Mesangial Cells",yes,"Mesangial cells",1.00
+patch11,Middle_Transitional_Zone_Prostate,"Middle Transitional Zone Prostate",yes,"Middle transitional zone",1.00
+patch11,Motor_End_Plate_and_Junctional_Folds,"Motor End Plate And Junctional Folds",yes,"Motor end plate + junctional folds",1.00
+patch11,Mucosa_Lining_and_Rugae,"Mucosa Lining And Rugae",yes,"Mucosa (lining)",1.00
+patch11,Mucosal_Folds_and_Cilia,"Mucosal Folds And Cilia",yes,"Mucosal folds + cilia",1.00
+patch11,Muller_Glia,"Muller Glia",low,"",0.00
+patch11,Muscularis_Externa,"Muscularis Externa",yes,"Muscularis externa",1.00
+patch11,Myometrium_and_Perimetrium,"Myometrium And Perimetrium",yes,"Myometrium and perimetrium",1.00
+patch11,NCKX_Exchanger,"Nckx Exchanger",low,"",0.00
+patch11,Na_K_ATPase_Pump,"Na K Atpase Pump",yes,"Na+/K+ ATPase (pump)",1.00
+patch11,Neck_and_Centriole_Sperm,"Neck And Centriole Sperm",yes,"Sperm",1.00
+patch11,Neural_Crest_Mesenchyme,"Neural Crest Mesenchyme",low,"",0.00
+patch11,ONL_Photoreceptor_Nuclei,"Onl Photoreceptor Nuclei",low,"",0.00
+patch11,Odontoblast_Layer_and_Predentine,"Odontoblast Layer And Predentine",yes,"Odontoblast layer + predentine",1.00
+patch11,Oesophageal_Opening_T10,"Oesophageal Opening T10",yes,"Oesophageal opening (T10)",1.00
+patch11,Optic_Cup_and_Rim,"Optic Cup And Rim",low,"",0.33
+patch11,Orbicularis_Oculi,"Orbicularis Oculi",low,"",0.00
+patch11,Osteocytes_Lacunae_and_Canaliculi,"Osteocytes Lacunae And Canaliculi",yes,"Osteocytes, lacunae and canaliculi",1.00
+patch11,Osteon_Haversian_System,"Osteon Haversian System",yes,"Osteon (Haversian system), magnified",1.00
+patch11,Ovaries_and_Follicles,"Ovaries And Follicles",yes,"Ovaries and follicles",1.00
+patch11,Ovulation_Stigma,"Ovulation Stigma",yes,"Ovulation (stigma)",1.00
+patch11,Palisades_of_Vogt,"Palisades Of Vogt",low,"",0.00
+patch11,Palpebral_Conjunctiva,"Palpebral Conjunctiva",low,"",0.00
+patch11,Pelvic_Floor_and_Perineal_Body,"Pelvic Floor And Perineal Body",yes,"Pelvic floor and perineal body",1.00
+patch11,Perifoveal_Capillary_Ring,"Perifoveal Capillary Ring",low,"",0.50
+patch11,Perimetrium_Serosa,"Perimetrium Serosa",yes,"Perimetrium (serosa)",1.00
+patch11,Periodontal_Ligament,"Periodontal Ligament",yes,"Periodontal ligament",1.00
+patch11,Peripheral_Zone_Prostate,"Peripheral Zone Prostate",yes,"Peripheral prostate zone",1.00
+patch11,Peritubular_Capillaries,"Peritubular Capillaries",yes,"Peritubular capillaries",1.00
+patch11,Photoreceptor_Inner_Segment,"Photoreceptor Inner Segment",low,"",0.33
+patch11,Photoreceptor_and_RPE_Complex,"Photoreceptor And Rpe Complex",low,"",0.33
+patch11,Pineal_Gland_Calcified,"Pineal Gland Calcified",low,"",0.50
+patch11,Plicae_Circulares_Circular_Folds,"Plicae Circulares Circular Folds",yes,"Plicae circulares (circular folds)",1.00
+patch11,Podocyte_Cell_Body,"Podocyte Cell Body",yes,"Body",1.00
+patch11,Portal_Triad,"Portal Triad",yes,"Portal triad",1.00
+patch11,Posterior_Pigment_Epithelium,"Posterior Pigment Epithelium",low,"",0.50
+patch11,Primary_Follicle,"Primary Follicle",yes,"Primary follicle",1.00
+patch11,Primary_Spermatocytes,"Primary Spermatocytes",yes,"Primary spermatocytes",1.00
+patch11,Primary_Visual_Cortex_V1,"Primary Visual Cortex V1",low,"",0.50
+patch11,Primordial_Follicles,"Primordial Follicles",yes,"Primordial follicles",1.00
+patch11,Principal_Piece_Flagellum,"Principal Piece Flagellum",yes,"Principal piece (flagellum)",1.00
+patch11,Prostatic_Glands_and_Acini,"Prostatic Glands And Acini",low,"",0.50
+patch11,Proteoglycans_Keratan_Sulfate,"Proteoglycans Keratan Sulfate",low,"",0.33
+patch11,Proximal_Convoluted_Tubule_PCT,"Proximal Convoluted Tubule Pct",yes,"Proximal convoluted tubule (PCT)",1.00
+patch11,RPE_Bruch_and_Choroid,"Rpe Bruch And Choroid",low,"",0.00
+patch11,RPE_Cell,"Rpe Cell",low,"",0.50
+patch11,Remodelling_Unit_BMU,"Remodelling Unit Bmu",yes,"Remodelling unit",1.00
+patch11,Retroperitoneal_Fat,"Retroperitoneal Fat",low,"",0.50
+patch11,Rods,"Rods",yes,"Enamel rods (prisms)",1.00
+patch11,Rugae_Folds_Stomach,"Rugae Folds Stomach",yes,"Rugae (folds)",1.00
+patch11,SNARE_Complex_and_Synaptotagmin,"Snare Complex And Synaptotagmin",yes,"SNARE complex + synaptotagmin",1.00
+patch11,S_Cones_Short_Wavelength,"S Cones Short Wavelength",low,"",0.00
+patch11,Sclera,"Sclera",low,"",0.00
+patch11,Sebaceous_Gland,"Sebaceous Gland",yes,"Sebaceous gland",1.00
+patch11,Secondary_Follicle,"Secondary Follicle",yes,"Secondary follicle",1.00
+patch11,Secondary_Spermatocytes,"Secondary Spermatocytes",yes,"Secondary spermatocytes (n)",1.00
+patch11,Seminiferous_Tubules,"Seminiferous Tubules",yes,"Seminiferous tubules",1.00
+patch11,Serosa_and_Perimuscular_Tissue,"Serosa And Perimuscular Tissue",yes,"Serosa + perimuscular tissue",1.00
+patch11,Skin_Areola_and_Nipple,"Skin Areola And Nipple",yes,"Skin, areola and nipple",1.00
+patch11,Skin_Camper_Fat_and_Scarpa_Fascia,"Skin Camper Fat And Scarpa Fascia",yes,"Skin + Camper fat + Scarpa fascia",1.00
+patch11,Skin_Dartos_and_Buck_Fascia,"Skin Dartos And Buck Fascia",yes,"Skin, dartos fascia + Buck fascia",1.00
+patch11,Skin_Fat_and_Deep_Fascia,"Skin Fat And Deep Fascia",yes,"Skin + fat + deep fascia",1.00
+patch11,Spermatic_Cord_Contents,"Spermatic Cord Contents",yes,"Spermatic cord contents",1.00
+patch11,Spermatids_Haploid,"Spermatids Haploid",yes,"Spermatids (n)",1.00
+patch11,Spermatogonia_Diploid,"Spermatogonia Diploid",yes,"Spermatogonia (2n)",1.00
+patch11,Spermatozoa_in_Lumen,"Spermatozoa In Lumen",yes,"Spermatozoa in the lumen",1.00
+patch11,Sphincter_Pupillae,"Sphincter Pupillae",low,"",0.50
+patch11,Sternal_Part_Diaphragm,"Sternal Part Diaphragm",yes,"Diaphragm",1.00
+patch11,Superficial_Tangential_Zone_Cartilage,"Superficial Tangential Zone Cartilage",yes,"Superficial tangential zone",1.00
+patch11,Synaptic_Cleft_and_AChE,"Synaptic Cleft And Ache",yes,"Synaptic cleft + AChE (basal lamina)",1.00
+patch11,Synaptic_Spherule_Rod,"Synaptic Spherule Rod",low,"",0.33
+patch11,Synaptic_Terminal_Vesicles_and_Ca2_Channels,"Synaptic Terminal Vesicles And Ca2 Channels",yes,"Synaptic vesicles (GABA)",0.67
+patch11,Synaptic_Vesicles_GABA,"Synaptic Vesicles Gaba",yes,"Synaptic vesicles (GABA)",1.00
+patch11,T_Tubule_and_DHPR,"T Tubule And Dhpr",yes,"T-tubule + DHPR",1.00
+patch11,Tear_Film,"Tear Film",low,"",0.00
+patch11,Teres_Minor,"Teres Minor",yes,"Teres minor",1.00
+patch11,Transition_Zone_BPH,"Transition Zone Bph",yes,"Transition zone (BPH)",1.00
+patch11,Transversus_Abdominis,"Transversus Abdominis",yes,"Transversus abdominis",1.00
+patch11,Tubal_Openings_Ostia,"Tubal Openings Ostia",yes,"Tubal openings (ostia)",1.00
+patch11,Type_I_Collagen_Fascicles,"Type I Collagen Fascicles",yes,"Type-I collagen fascicles",1.00
+patch11,Uveoscleral_Pathway,"Uveoscleral Pathway",low,"",0.00
+patch11,Visual_Association_Cortex_V2_V5,"Visual Association Cortex V2 V5",low,"",0.50
+patch11,Vitreous_Humour,"Vitreous Humour",yes,"Vitreous humour",1.00
+patch11,Voltage_Gated_Ca2_Channels_PQ_N,"Voltage Gated Ca2 Channels Pq N",yes,"Voltage-gated Ca2+ channels (P/Q, N-type)",1.00
+patch11,Xanthophyll_Pigment,"Xanthophyll Pigment",low,"",0.00

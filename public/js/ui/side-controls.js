@@ -1,6 +1,6 @@
 (() => {
   const INNER = /inside|theory|test|tunic|section|cross|explod|micro|function|label|view|detail|part/i;
-  const SKIP = /^(layers?|view|front|side|back|top|bottom|left|right|reset|transparent)/i;
+  const SKIP = /^(layers?|view|front|side|back|top|bottom|left|right|reset)/i;
   const st = document.createElement('style');
   st.textContent =
     '#side-actions{position:fixed;left:8px;top:50%;transform:translateY(-50%);display:none;' +

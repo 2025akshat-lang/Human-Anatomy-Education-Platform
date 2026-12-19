@@ -35,17 +35,17 @@
   };
   let uid = 0;
   const sync = () => {
-    const dl = document.getElementById('dl');
+    const dl = document.getElementById('dl'), dn = document.getElementById('dn');
     let bar = document.getElementById('side-actions');
     if (!bar) { bar = document.createElement('div'); bar.id = 'side-actions'; document.body.appendChild(bar); }
     if (!dl || !detailOpen()) {
       bar.classList.remove('show');
       bar.dataset.sig = '';
-      if (dl) dl.querySelectorAll('button').forEach((b) => { if (b.style.display === 'none') b.style.display = ''; });
+      if (dl) [...(dl?dl.querySelectorAll('button'):[]),...(dn?dn.querySelectorAll('button'):[])].forEach((b) => { if (b.style.display === 'none') b.style.display = ''; });
       return;
     }
     const want = [];
-    dl.querySelectorAll('button').forEach((b) => {
+    [...(dl?dl.querySelectorAll('button'):[]),...(dn?dn.querySelectorAll('button'):[])].forEach((b) => {
       const label = (b.getAttribute('aria-label') || b.textContent || '').trim();
       if (!label || SKIP.test(label) || !INNER.test(label)) { if (b.style.display === 'none') b.style.display = ''; return; }
       if (!b.dataset.sideId) b.dataset.sideId = String(++uid);

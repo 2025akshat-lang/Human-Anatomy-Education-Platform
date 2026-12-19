@@ -681,7 +681,10 @@ window.GLB_PARENTS = {
     "T_Tubules",
     "Titin",
     "Troponin_Complex",
-    "Z_Discs"
+    "Z_Discs",
+    "Infraspinatus_and_Subscapularis",
+    "Supraspinatus_and_Subacromial_Bursa",
+    "Long_Head_of_Biceps_Tendon"
   ],
   "Knee joint": [
     "clinical_anatomy_part1"
@@ -746,7 +749,13 @@ window.GLB_PARENTS = {
     "Presynaptic_Terminal",
     "Subendothelial_Layer",
     "Surgical_Planes",
-    "Visceral_Layer"
+    "Visceral_Layer",
+    "csv_4d_bone_1",
+    "csv_4d_dental_1",
+    "csv_4d_gi_1",
+    "csv_4d_head_1",
+    "csv_4d_ms_1",
+    "csv_4d_renal_1"
   ],
   "Liver": [
     "Falciform_Ligament",
@@ -756,7 +765,12 @@ window.GLB_PARENTS = {
     "Kupffer_Cells",
     "Bile_Volume_Gallbladder",
     "Portal_Triad",
-    "Portal_Systemic_Anastomoses"
+    "Portal_Systemic_Anastomoses",
+    "Bile_Stored_Gallbladder",
+    "Common_Bile_Duct",
+    "Cystic_Duct_Spiral_Valve",
+    "Gallstones",
+    "Central_Vein_Hepatic"
   ],
   "Thyroid": [
     "Follicular_Capillary",
@@ -809,7 +823,11 @@ window.GLB_PARENTS = {
     "Major_Salivary_Glands",
     "Oesophageal_Constrictions",
     "Oesophagus",
-    "Pylorus"
+    "Pylorus",
+    "Accessory_Duct_Santorini",
+    "Acini_Exocrine_Pancreas",
+    "Ampulla_and_Sphincter_of_Oddi",
+    "Pyloric_Sphincter"
   ],
   "REGION": [
     "Adrenal_Suprarenal_Arteries",
@@ -1042,7 +1060,16 @@ window.GLB_PARENTS = {
     "Proximal_Convoluted_Tubule_PCT",
     "4d_top50_gi_renal",
     "4d_251_350_male_renal_gi_1",
-    "4d_51_150_resp_renal_1"
+    "4d_51_150_resp_renal_1",
+    "Afferent_and_Efferent_Arterioles",
+    "Bowman_Space_Filtrate",
+    "Cortical_Nephron",
+    "Distal_Convoluted_Tubule",
+    "Glomerular_Basement_Membrane",
+    "Glomerulus",
+    "Juxtamedullary_Nephron",
+    "Renal_Vein",
+    "Trigone_and_Urethral_Sphincters"
   ],
   "Skin": [
     "Dendritic_Langerhans_Cell_and_CD4_T_Cell",
@@ -1110,7 +1137,40 @@ window.GLB_PARENTS = {
     "Joint_Stability_and_ROM",
     "Metatarsals",
     "Phalanges_of_Foot",
-    "Pubis"
+    "Pubis",
+    "Acromion_and_Coracoacromial_Arch",
+    "Alveolar_Bone_and_Lamina_Dura",
+    "Alveolar_Process_and_Septa",
+    "Angle_and_Masseteric_Tuberosity",
+    "Apical_Foramen_Neurovascular",
+    "Articular_Cartilage_and_Tidemark",
+    "Articular_Disc_TMJ",
+    "Articular_Processes_Facets",
+    "Bilaminar_Zone_Retrodiscal",
+    "Bone_Remodelling_Surfaces",
+    "Cementum_and_Dentine",
+    "Circumvallate_Papillae",
+    "Compact_Bone_and_Periosteum",
+    "Condylar_and_Coronoid_Processes",
+    "Costal_Facets_and_Pedicles",
+    "Distal_Femur_Condyles",
+    "Endosteum_and_Yellow_Marrow",
+    "Enthesis_Ligament_to_Bone",
+    "Fibrous_Capsule_and_Synovial_Cavity",
+    "Genioglossus_and_Lingual_Frenulum",
+    "Gingiva_Alveolar_and_CEJ_Sulcus",
+    "Glenoid_and_Labrum",
+    "Hard_and_Soft_Palate_with_Uvula",
+    "Humeral_Head_and_Tubercles",
+    "Inferior_and_Superior_TMJ_Compartments",
+    "Intervertebral_Disc_and_Pubic_Symphysis",
+    "Lateral_Temporomandibular_Ligament",
+    "Mandibular_Foramen_and_Lingula",
+    "Medial_and_Lateral_Menisci",
+    "Mental_Foramen_and_Protuberance",
+    "Mylohyoid_Line_Ramus_and_Pterygoid_Fovea",
+    "Outer_Compact_Table_and_Diploe",
+    "Pulp_Chamber_and_Root_Canal"
   ],
   "Testis": [
     "Interstitium_Leydig_Cells",

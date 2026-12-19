@@ -205,7 +205,22 @@ window.GLB_PARENTS = {
     "Membranous_Septum",
     "Muscular_Septum",
     "Outlet_Septum",
-    "Subendocardial_Connective_Tissue"
+    "Subendocardial_Connective_Tissue",
+    "Cardiogenic_Cords",
+    "Cardiogenic_Mesoderm",
+    "Crista_Terminalis",
+    "Ductus_Venosus",
+    "Fetal_Circulation",
+    "Intercalated_Discs",
+    "Koch_Triangle",
+    "Left_Auricle",
+    "Opening_of_IVC",
+    "Opening_of_SVC",
+    "Postnatal_Circulation_Transition",
+    "RV_Inlet_Portion",
+    "RV_Outlet_Portion",
+    "Right_Auricle",
+    "Right_and_Left_Borders"
   ],
   "Cerebrum": [
     "Olfactory_Bulb_Mitral_Cell_Layer",
@@ -550,7 +565,37 @@ window.GLB_PARENTS = {
     "Ventromedial_Prefrontal_Cortex",
     "Vestibular_Cortical_Area",
     "Cerebrospinal_Fluid_Pathways",
-    "Cingulate_Motor_Area"
+    "Cingulate_Motor_Area",
+    "A4_and_A5_Segments_of_ACA",
+    "Ansa_Lenticularis",
+    "Cavum_Septi_Pellucidi",
+    "Cavum_Veli_Interpositi",
+    "Cavum_Vergae",
+    "Corpus_Callosum_Primordium",
+    "Dorsal_Visual_Stream",
+    "Ependymal_Cilia",
+    "Ependymal_Lining",
+    "External_Pyramidal_Layer",
+    "Geschwind_Territory",
+    "Internal_Pyramidal_Layer",
+    "Lateral_Mediodorsal_Division",
+    "Multiform_Layer",
+    "Olfactory_Bulb",
+    "Olfactory_Bulb_External_Plexiform_Layer",
+    "Olfactory_Bulb_Internal_Plexiform_Layer",
+    "Olfactory_Striae",
+    "Papez_Circuit_Components",
+    "Perifornical_Area",
+    "Preplate",
+    "Retrochiasmatic_Area",
+    "Striosomes",
+    "Subependymal_Zone",
+    "Subplate_Remnant",
+    "Substantia_Innominata",
+    "Tanycyte",
+    "Tapetum",
+    "Transverse_Cerebral_Fissure",
+    "Ventral_Visual_Stream"
   ],
   "Cerebellum": [
     "Purkinje_Neuron",
@@ -566,7 +611,12 @@ window.GLB_PARENTS = {
     "Middle_Cerebellar_Peduncle_Fibres",
     "Arbor_Vitae_and_Articular_Facets",
     "Cerebellar_Ventricular_Zone",
-    "Cerebellar_White_Matter_Core"
+    "Cerebellar_White_Matter_Core",
+    "External_Granular_Layer",
+    "External_Sagittal_Stratum",
+    "Internal_Granular_Layer",
+    "Internal_Sagittal_Stratum",
+    "Intermediate_Zone"
   ],
   "Muscle": [
     "Aortic_Opening_T12",
@@ -613,7 +663,25 @@ window.GLB_PARENTS = {
     "Thin_Filaments",
     "Tropomyosin",
     "Vertical_Limb_of_Diagonal_Band",
-    "Z_Disc_and_M_Band_Proteins"
+    "Z_Disc_and_M_Band_Proteins",
+    "Compartment_Anatomy",
+    "Cross_Bridge_Arrangement",
+    "H_Zones_and_M_Lines",
+    "Hip_Adductors",
+    "Iliopsoas",
+    "Interossei_of_Hand",
+    "Lumbricals_of_Hand",
+    "Motor_End_Plate_Distribution",
+    "Piriformis",
+    "Quadriceps_Femoris",
+    "Rotator_Cuff_Functional_Unit",
+    "Sarcolemma",
+    "Sarcoplasm",
+    "Sarcoplasmic_Reticulum",
+    "T_Tubules",
+    "Titin",
+    "Troponin_Complex",
+    "Z_Discs"
   ],
   "Knee joint": [
     "clinical_anatomy_part1"
@@ -666,7 +734,19 @@ window.GLB_PARENTS = {
     "Marginal_Zone_Remnant",
     "Obtuse_Margin",
     "Right_Pulmonary_Surface",
-    "Sternocostal_Surface"
+    "Sternocostal_Surface",
+    "Dermatomal_Sensory_Testing",
+    "Endothelium",
+    "Gap_Junctions",
+    "Matrix_Compartment",
+    "Mesothelium",
+    "Mitochondria",
+    "Neural_Groove",
+    "Neural_Plate",
+    "Presynaptic_Terminal",
+    "Subendothelial_Layer",
+    "Surgical_Planes",
+    "Visceral_Layer"
   ],
   "Liver": [
     "Falciform_Ligament",
@@ -675,7 +755,8 @@ window.GLB_PARENTS = {
     "Hepatocyte_Plates",
     "Kupffer_Cells",
     "Bile_Volume_Gallbladder",
-    "Portal_Triad"
+    "Portal_Triad",
+    "Portal_Systemic_Anastomoses"
   ],
   "Thyroid": [
     "Follicular_Capillary",
@@ -724,7 +805,11 @@ window.GLB_PARENTS = {
     "4d_251_350_gi_skin_embryo_1",
     "4d_51_150_gi_skin_1",
     "4d_251_350_male_renal_gi_1",
-    "Gastric_Rugae"
+    "Gastric_Rugae",
+    "Major_Salivary_Glands",
+    "Oesophageal_Constrictions",
+    "Oesophagus",
+    "Pylorus"
   ],
   "REGION": [
     "Adrenal_Suprarenal_Arteries",
@@ -770,7 +855,10 @@ window.GLB_PARENTS = {
     "Microvascular_Anastomoses",
     "Ophthalmic_Segment_of_Internal_Carotid",
     "Petrous_Internal_Carotid_Segment",
-    "Vascular_Access_Anatomy"
+    "Vascular_Access_Anatomy",
+    "Celiac_Trunk_Branches",
+    "Cubital_Tunnel_Contents",
+    "Inferolateral_Trunk"
   ],
   "Brainstem": [
     "Cerebral_Peduncle",
@@ -834,7 +922,29 @@ window.GLB_PARENTS = {
     "Rostral_and_Caudal_Ventrolateral_Medulla",
     "Subepicardial_Connective_Tissue",
     "Subepicardial_and_Epicardial_Lymphatics",
-    "Ventral_Tegmental_Decussation"
+    "Ventral_Tegmental_Decussation",
+    "Alar_Plate",
+    "Aqueductal_Outlet",
+    "Basal_Plate",
+    "Botzinger_Complex",
+    "Caudal_Ganglionic_Eminence",
+    "Dorsal_Respiratory_Group",
+    "Ganglionic_Eminence",
+    "Geniculate_Ganglion",
+    "Inferior_Glossopharyngeal_Ganglion",
+    "Inferior_Vagal_Ganglion",
+    "Lateral_Ganglionic_Eminence",
+    "Lateral_Superior_Olive",
+    "Medial_Superior_Olive",
+    "Nervus_Intermedius",
+    "Obex",
+    "Pontine_Longitudinal_Fascicles",
+    "Pontine_Raphe",
+    "Pre_Botzinger_Complex",
+    "Superior_Glossopharyngeal_Ganglion",
+    "Superior_Vagal_Ganglion",
+    "Trapezoid_Body",
+    "Ventral_Respiratory_Group"
   ],
   "Spinal cord": [
     "Posterior_Spinal_Arteries",
@@ -948,7 +1058,10 @@ window.GLB_PARENTS = {
     "Skin_Areola_and_Nipple",
     "Skin_Camper_Fat_and_Scarpa_Fascia",
     "Skin_Dartos_and_Buck_Fascia",
-    "Skin_Fat_and_Deep_Fascia"
+    "Skin_Fat_and_Deep_Fascia",
+    "Cheeks",
+    "Lips",
+    "Scalp_Layers"
   ],
   "Skeleton": [
     "Haematopoietic_Marrow_Cells",
@@ -989,7 +1102,15 @@ window.GLB_PARENTS = {
     "Olfactory_Tubercle",
     "Osteon",
     "Tarsal_Bones",
-    "Cranial_Base"
+    "Cranial_Base",
+    "Carpal_Tunnel_Contents",
+    "Epiphyseal_Plate",
+    "Ilium",
+    "Ischium",
+    "Joint_Stability_and_ROM",
+    "Metatarsals",
+    "Phalanges_of_Foot",
+    "Pubis"
   ],
   "Testis": [
     "Interstitium_Leydig_Cells",
@@ -1016,19 +1137,24 @@ window.GLB_PARENTS = {
     "headneck_1",
     "vasc_head_neck",
     "4d_151_250_cranio_1",
-    "4d_51_150_head_1"
+    "4d_51_150_head_1",
+    "Pterion"
   ],
   "Lung": [
     "Bronchial_Arteries",
     "4d_51_150_resp_renal_1",
     "Capillary_Network_Blood_Air_Barrier",
     "Airway_Anatomy",
-    "Pharynx"
+    "Pharynx",
+    "Superior_Border",
+    "Inferior_Border"
   ],
   "Ear": [
     "Cochlear_Nerve_Root",
     "Eustachian_Auditory_Tube",
-    "Primary_Auditory_Cortex"
+    "Primary_Auditory_Cortex",
+    "Spiral_Ganglion",
+    "Vestibular_Ganglion"
   ],
   "Pancreas": [
     "Main_Pancreatic_Duct_Wirsung"

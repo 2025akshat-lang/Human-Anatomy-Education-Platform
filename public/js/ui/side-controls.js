@@ -1,18 +1,16 @@
 (() => {
   const INNER = /inside|theory|test|tunic|section|cross|explod|micro|function|label|view|detail|part/i;
-  const SKIP = /^(layers?|view|front|side|back|top|bottom|left|right|reset)$/i;
+  const SKIP = /^(layers?|view|front|side|back|top|bottom|left|right|reset|transparent)/i;
   const st = document.createElement('style');
   st.textContent =
     '#side-actions{position:fixed;left:8px;top:50%;transform:translateY(-50%);display:none;' +
-    'flex-direction:column;gap:6px;max-height:72vh;overflow-y:auto;z-index:36;padding:2px;' +
-    'scrollbar-width:none}' +
+    'flex-direction:column;gap:6px;max-height:72vh;overflow-y:auto;z-index:36;padding:2px;scrollbar-width:none}' +
     '#side-actions.show{display:flex}' +
     '#side-actions::-webkit-scrollbar{display:none}' +
     '#side-actions button{width:46px;height:46px;min-width:46px;min-height:46px;padding:0;margin:0;' +
     'border-radius:12px;display:flex;align-items:center;justify-content:center;' +
     'background:rgba(8,18,26,.92);border:1px solid #1d3b4d;color:#7fe0f0}' +
-    '#side-actions button.on,#side-actions button[aria-pressed="true"]{color:#ff8a80;border-color:#ff8a80;' +
-    'background:rgba(255,138,128,.12)}' +
+    '#side-actions button.on{color:#ff8a80;border-color:#ff8a80;background:rgba(255,138,128,.12)}' +
     '#side-actions svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;' +
     'stroke-linecap:round;stroke-linejoin:round;pointer-events:none}';
   document.head.appendChild(st);
@@ -35,36 +33,48 @@
     const cs = getComputedStyle(dv);
     return dv.classList.contains('open') && cs.display !== 'none' && cs.visibility !== 'hidden';
   };
+  let uid = 0;
   const sync = () => {
     const dl = document.getElementById('dl');
     let bar = document.getElementById('side-actions');
     if (!bar) { bar = document.createElement('div'); bar.id = 'side-actions'; document.body.appendChild(bar); }
     if (!dl || !detailOpen()) {
       bar.classList.remove('show');
+      bar.dataset.sig = '';
       if (dl) dl.querySelectorAll('button').forEach((b) => { if (b.style.display === 'none') b.style.display = ''; });
-      bar.dataset.count = '';
       return;
     }
     const want = [];
     dl.querySelectorAll('button').forEach((b) => {
       const label = (b.getAttribute('aria-label') || b.textContent || '').trim();
       if (!label || SKIP.test(label) || !INNER.test(label)) { if (b.style.display === 'none') b.style.display = ''; return; }
-      want.push({ b, label });
+      if (!b.dataset.sideId) b.dataset.sideId = String(++uid);
+      want.push({ b, label, id: b.dataset.sideId, on: b.classList.contains('on') });
       b.style.display = 'none';
     });
-    if (!want.length) { bar.classList.remove('show'); bar.dataset.count = ''; bar.innerHTML = ''; return; }
+    if (!want.length) { bar.classList.remove('show'); bar.dataset.sig = ''; bar.innerHTML = ''; return; }
     bar.classList.add('show');
-    if (bar.dataset.count === String(want.length)) return;
-    bar.dataset.count = String(want.length);
+    const sig = want.map((w) => w.id + ':' + w.label + ':' + (w.on ? 1 : 0)).join('|');
+    if (bar.dataset.sig === sig) return;
+    bar.dataset.sig = sig;
     bar.innerHTML = '';
-    want.forEach(({ b, label }) => {
+    want.forEach((w) => {
       const c = document.createElement('button');
       c.type = 'button';
-      c.setAttribute('aria-label', label);
-      c.setAttribute('title', label);
-      if (b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true') c.classList.add('on');
-      c.innerHTML = icon(label);
-      c.onclick = (e) => { e.stopPropagation(); b.click(); };
+      c.setAttribute('aria-label', w.label);
+      c.setAttribute('title', w.label);
+      if (w.on) c.classList.add('on');
+      c.innerHTML = icon(w.label);
+      c.addEventListener('pointerup', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const t = w.b;
+        if (!t) return;
+        ['pointerdown', 'pointerup', 'click'].forEach((type) => {
+          try { t.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window })); } catch (err) {}
+        });
+        if (typeof t.onclick === 'function') { try { t.click(); } catch (err) {} }
+      });
       bar.appendChild(c);
     });
   };

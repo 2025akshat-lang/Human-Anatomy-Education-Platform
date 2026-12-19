@@ -1,10 +1,12 @@
 (() => {
-  const INNER = /inside|theory|test|tunic|section|cross|explod|micro|function|label|layer|view|detail|part/i;
+  const INNER = /inside|theory|test|tunic|section|cross|explod|micro|function|label|view|detail|part/i;
+  const SKIP = /^(layers?|view|front|side|back|top|bottom|left|right|reset)$/i;
   const st = document.createElement('style');
   st.textContent =
-    '#side-actions{position:fixed;left:8px;top:50%;transform:translateY(-50%);display:flex;' +
+    '#side-actions{position:fixed;left:8px;top:50%;transform:translateY(-50%);display:none;' +
     'flex-direction:column;gap:6px;max-height:72vh;overflow-y:auto;z-index:36;padding:2px;' +
     'scrollbar-width:none}' +
+    '#side-actions.show{display:flex}' +
     '#side-actions::-webkit-scrollbar{display:none}' +
     '#side-actions button{width:46px;height:46px;min-width:46px;min-height:46px;padding:0;margin:0;' +
     'border-radius:12px;display:flex;align-items:center;justify-content:center;' +
@@ -27,18 +29,31 @@
     [/view|detail|part/i, P('<circle cx="12" cy="12" r="8"/><path d="M4 12h16"/>')]
   ];
   const icon = (t) => { const h = ICONS.find((i) => i[0].test(t)); return h ? h[1] : P('<text x="12" y="17" text-anchor="middle" font-size="12" fill="currentColor" stroke="none">' + (t || '?').trim().charAt(0).toUpperCase() + '</text>'); };
+  const detailOpen = () => {
+    const dv = document.getElementById('dv');
+    if (!dv) return false;
+    const cs = getComputedStyle(dv);
+    return dv.classList.contains('open') && cs.display !== 'none' && cs.visibility !== 'hidden';
+  };
   const sync = () => {
     const dl = document.getElementById('dl');
-    if (!dl) return;
     let bar = document.getElementById('side-actions');
     if (!bar) { bar = document.createElement('div'); bar.id = 'side-actions'; document.body.appendChild(bar); }
+    if (!dl || !detailOpen()) {
+      bar.classList.remove('show');
+      if (dl) dl.querySelectorAll('button').forEach((b) => { if (b.style.display === 'none') b.style.display = ''; });
+      bar.dataset.count = '';
+      return;
+    }
     const want = [];
     dl.querySelectorAll('button').forEach((b) => {
       const label = (b.getAttribute('aria-label') || b.textContent || '').trim();
-      if (!label || !INNER.test(label)) { b.style.display = ''; return; }
+      if (!label || SKIP.test(label) || !INNER.test(label)) { if (b.style.display === 'none') b.style.display = ''; return; }
       want.push({ b, label });
       b.style.display = 'none';
     });
+    if (!want.length) { bar.classList.remove('show'); bar.dataset.count = ''; bar.innerHTML = ''; return; }
+    bar.classList.add('show');
     if (bar.dataset.count === String(want.length)) return;
     bar.dataset.count = String(want.length);
     bar.innerHTML = '';
@@ -53,5 +68,5 @@
       bar.appendChild(c);
     });
   };
-  setInterval(sync, 700);
+  setInterval(sync, 600);
 })();

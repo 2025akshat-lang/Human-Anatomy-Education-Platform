@@ -84,9 +84,8 @@
   if (typeof prevOpen === 'function') {
     window.openDV = (mesh, live) => {
       const name = mesh?.userData?.name || '';
-      /* AtlasModes.isLive() is true only in 5D (Function). The Inside view is mode '4D', so check the mode itself. */
-      const is4D = !!(window.AtlasModes && typeof window.AtlasModes.get === 'function' && window.AtlasModes.get() === '4D');
-      if (is4D && name) {
+      /* Open in 4D and 5D. AtlasModes.isLive() is 5D only, so use the shared gate. */
+      if (name && window.AtlasGlbGate?.allows(name)) {
         const hit = vascP10Routes.find(([rx]) => rx.test(name));
         if (hit && show(hit[1])) return;
       }

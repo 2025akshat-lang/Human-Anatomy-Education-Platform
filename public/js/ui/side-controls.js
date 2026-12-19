@@ -70,7 +70,7 @@
         e.stopPropagation();
         const t = w.b;
         if (!t) return;
-        ['pointerdown', 'pointerup', 'click'].forEach((type) => {
+        ['click'].forEach((type) => {
           try { t.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window })); } catch (err) {}
         });
         if (typeof t.onclick === 'function') { try { t.click(); } catch (err) {} }

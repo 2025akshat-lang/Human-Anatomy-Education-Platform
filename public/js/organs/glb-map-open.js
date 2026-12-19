@@ -30,3 +30,32 @@
     document.body.appendChild(frame);
   };
 })();
+/* Vessel fallback: a structure with no dedicated model opens the regional vessel atlas. */
+(() => {
+  const RULES = [
+    [/dural sinus|sagittal sinus|transverse sinus|cavernous sinus/i, 'vasc_dural_sinuses'],
+    [/femoral|brachial|radial|ulnar|popliteal|tibial|fibular|sural|palmar|saphenous|axillary|profunda|dorsalis pedis|thigh/i, 'vasc_limbs'],
+    [/colic|ileal|ileum|jejunal|mesenteric|gastric|splenic|hepatic|renal artery|iliac|gonadal|uterine|appendicular|inferior vena cava|lymph node/i, 'vasc_abdomen_pelvis'],
+    [/aorta|aortic|pulmonary (artery|vein|venous|trunk)|vena cava|intercostal|chest wall|azygos|internal thoracic|mammary|subclavian|jugular|carotid/i, 'vasc_thorax']
+  ];
+  if (typeof window.openDV !== 'function') return;
+  const open = window.openDV;
+  let frame = null;
+  const close = () => { if (frame) { frame.remove(); frame = null; } };
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'organs:close') close();
+  });
+  window.openDV = (mesh, live) => {
+    const name = (mesh && mesh.userData && mesh.userData.name) || '';
+    const rule = RULES.find((r) => r[0].test(name));
+    const gate = window.AtlasGlbGate;
+    if (!rule || (gate && typeof gate.allows === 'function' && !gate.allows(name))) return open(mesh, live);
+    close();
+    frame = document.createElement('iframe');
+    frame.id = 'vasc-view';
+    frame.title = name;
+    frame.src = './organs/index.html?embed=1&m=' + encodeURIComponent(rule[1]);
+    frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:47;background:#05090d';
+    document.body.appendChild(frame);
+  };
+})();

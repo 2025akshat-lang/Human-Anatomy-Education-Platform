@@ -36,7 +36,7 @@
     [/dural sinus|sagittal sinus|transverse sinus|cavernous sinus/i, 'vasc_dural_sinuses'],
     [/femoral|brachial|radial|ulnar|popliteal|tibial|fibular|sural|palmar|saphenous|axillary|profunda|dorsalis pedis|thigh/i, 'vasc_limbs'],
     [/colic|ileal|ileum|jejunal|mesenteric|gastric|splenic|hepatic|renal artery|iliac|gonadal|uterine|appendicular|inferior vena cava|lymph node/i, 'vasc_abdomen_pelvis'],
-    [/aorta|aortic|pulmonary (artery|vein|venous|trunk)|vena cava|intercostal|chest wall|azygos|internal thoracic|mammary|subclavian|jugular|carotid/i, 'vasc_thorax']
+    [/aorta|aortic|pulmonary (artery|vein|venous|trunk)|vena cava|intercostal|chest wall|azygos|internal thoracic|subclavian|jugular|carotid/i, 'vasc_thorax']
   ];
   if (typeof window.openDV !== 'function') return;
   const open = window.openDV;

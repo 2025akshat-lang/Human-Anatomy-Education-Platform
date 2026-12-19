@@ -1,3 +1,4 @@
+/* parent structure -> GLB child models (multi-organ keys appear under each parent) */
 window.GLB_PARENTS = {
   "Heart": [
     "cardiac_cell_1",
@@ -275,7 +276,9 @@ window.GLB_PARENTS = {
     "Dorsal_and_Ventral_Streams",
     "Lateral_Geniculate_Nucleus",
     "Pineal_Glial_Cells",
-    "Pineal_Gland_Calcified"
+    "Pineal_Gland_Calcified",
+    "4d_top50_repro_neuro",
+    "4d_251_350_eye_neuro_1"
   ],
   "Cerebellum": [
     "Purkinje_Neuron",
@@ -306,7 +309,10 @@ window.GLB_PARENTS = {
     "Synaptic_Cleft_and_AChE",
     "T_Tubule_and_DHPR",
     "Teres_Minor",
-    "Transversus_Abdominis"
+    "Transversus_Abdominis",
+    "4d_151_250_repro_ms_1",
+    "4d_251_350_bone_ms_1",
+    "4d_351_425_bone_ms_1"
   ],
   "Knee joint": [
     "clinical_anatomy_part1"
@@ -392,7 +398,10 @@ window.GLB_PARENTS = {
     "Lacteals_Lymph_Capillaries",
     "Mucosa_Lining_and_Rugae",
     "Plicae_Circulares_Circular_Folds",
-    "Rugae_Folds_Stomach"
+    "Rugae_Folds_Stomach",
+    "4d_251_350_gi_skin_embryo_1",
+    "4d_51_150_gi_skin_1",
+    "4d_251_350_male_renal_gi_1"
   ],
   "REGION": [
     "Adrenal_Suprarenal_Arteries",
@@ -552,7 +561,10 @@ window.GLB_PARENTS = {
     "Podocyte_Cell_Body",
     "Collecting_Duct",
     "Peritubular_Capillaries",
-    "Proximal_Convoluted_Tubule_PCT"
+    "Proximal_Convoluted_Tubule_PCT",
+    "4d_top50_gi_renal",
+    "4d_251_350_male_renal_gi_1",
+    "4d_51_150_resp_renal_1"
   ],
   "Skin": [
     "Dendritic_Langerhans_Cell_and_CD4_T_Cell",
@@ -589,7 +601,8 @@ window.GLB_PARENTS = {
     "Odontoblast_Layer_and_Predentine",
     "Periodontal_Ligament",
     "Remodelling_Unit_BMU",
-    "Superficial_Tangential_Zone_Cartilage"
+    "Superficial_Tangential_Zone_Cartilage",
+    "4d_51_150_cns_cart_1"
   ],
   "Testis": [
     "Interstitium_Leydig_Cells",

@@ -3,7 +3,8 @@
   let frame = null;
   const remove = () => { if (frame) { frame.remove(); frame = null; } };
   const show = (mKey) => {
-    if (!window.ORGAN_DATA || !window.ORGAN_DATA[mKey]) return false;
+    /* The model data lives in the ./organs viewer frame, not on this page, so there is nothing to check here. A check on window.ORGAN_DATA made every patch9 route fail. */
+    if (!mKey) return false;
     remove();
     frame = document.createElement('iframe');
     frame.id = 'patch9-organs-view';
@@ -74,14 +75,14 @@
 
   // 2) Direct 4D body taps for Urinary & Brain sub-structures
   const bodyP9Routes = [
-    [/Urinary bladder|Trigone|Urethra|Ureter/i, 'urinary_3d'],
+    [/\b(Urinary bladder|Trigone|Urethra|Ureter)\b/i, 'urinary_3d'],
     [/Hypothalamus|Pituitary|Infundibulum/i, 'hypothal_1'],
     [/Thalamus|Epithalamus|Subthalamus/i, 'thalamus_1'],
     [/Basal ganglia|Caudate|Putamen|Globus pallidus|Striatum|Amygdala/i, 'basal_fg_1'],
     [/Hippocampus|Dentate gyrus|Fornix/i, 'hippo_amyg_1'],
     [/Cerebellum|Vermis|Cerebellar/i, 'cerebellum_1'],
     [/Midbrain|Mesencephalon|Colliculus/i, 'midbrain_1'],
-    [/Pons/i, 'pons_1'],
+    [/\bPons\b/i, 'pons_1'],
     [/Medulla oblongata/i, 'medulla_1'],
     [/Brainstem/i, 'brainstem_nuc_1'],
     [/Dura mater|Arachnoid|Pia mater|Meninges|Falx|Tentorium/i, 'meninges_1'],
@@ -96,8 +97,7 @@
   if (typeof prevOpen === 'function') {
     window.openDV = (mesh, live) => {
       const name = mesh?.userData?.name || '';
-      const is4D = window.AtlasModes && typeof window.AtlasModes.isLive === 'function' && window.AtlasModes.isLive();
-      if (is4D && name) {
+      if (name && window.AtlasGlbGate?.allows(name)) {
         const hit = bodyP9Routes.find(([rx]) => rx.test(name));
         if (hit && show(hit[1])) return;
       }

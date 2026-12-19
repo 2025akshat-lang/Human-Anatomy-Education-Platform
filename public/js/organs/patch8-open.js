@@ -39,14 +39,15 @@
 
   // All 8 non-cardiac patch8 GLBs mapped to exact 4D body structures
   const bodyOrganRoutes = [
-    [/Oral|Lip|Cheek|Buccal|Tongue|Palate|Salivary|Parotid|Submandibular/i, 'digestive_1'],
-    [/Insula|Precentral|Spinal cord|Brachial plexus|Sciatic|Vagus|Phrenic|Median nerve|Ulnar nerve|Radial nerve|Femoral nerve/i, 'cns_1'],
-    [/Scalp|Calvaria|Frontalis|Occipitalis|Temporalis|Masseter|Sternocleidomastoid/i, 'headneck_1'],
-    [/Thenar|Hypothenar|Lumbrical|Interossei|Palmaris|Flexor digitorum|Extensor digitorum/i, 'muscular_2'],
-    [/Ilium|Ischium|Pubis|Pelvis|Acetabulum/i, 'skeletal_batch1'],
-    [/Portal vein|Splenic vein|Superior mesenteric|Inferior mesenteric/i, 'clinical_anatomy_part2'],
-    [/Meniscus|Rotator cuff|Glenoid|Cruciate|Collateral ligament|Joint capsule|Bursa/i, 'clinical_anatomy_part1'],
-    [/Inguinal|Femoral canal|Femoral triangle|Linea alba|Transversalis|Rectus sheath|Diaphragm/i, 'clinical_anatomy_part3']
+    /* Word boundaries matter: a bare /Oral/ matched Fem-oral artery, Temp-oral bone and Pect-oral-is and sent them to the mouth model. */
+    [/\b(Oral|Lips?|Cheeks?|Buccal|Tongue|Palate|Salivary|Parotid|Submandibular)\b/i, 'digestive_1'],
+    [/\b(Insula|Precentral|Spinal cord|Brachial plexus|Sciatic|Vagus|Phrenic|Median nerve|Ulnar nerve|Radial nerve|Femoral nerve)\b/i, 'cns_1'],
+    [/\b(Scalp|Calvaria|Frontalis|Occipitalis|Temporalis|Masseter|Sternocleidomastoid)\b/i, 'headneck_1'],
+    [/\b(Thenar|Hypothenar|Lumbricals?|Interossei|Palmaris|Flexor digitorum|Extensor digitorum)\b/i, 'muscular_2'],
+    [/^(Ilium|Ischium|Pubis|Hip bone|Acetabulum|Bony pelvis|Pelvis)\b/i, 'skeletal_batch1'],
+    [/\b(Portal vein|Splenic vein|Superior mesenteric|Inferior mesenteric)\b/i, 'clinical_anatomy_part2'],
+    [/^(?!Omental)(?=.*\b(Meniscus|Rotator cuff|Glenoid|Cruciate|Collateral ligament|Joint capsule|Bursa)\b)/i, 'clinical_anatomy_part1'],
+    [/\b(Inguinal|Femoral canal|Femoral triangle|Linea alba|Transversalis|Rectus sheath|Diaphragm)\b/i, 'clinical_anatomy_part3']
   ];
 
   const findHeartModel = (partName) => {
@@ -111,8 +112,7 @@
   if (typeof prevOpen === 'function') {
     window.openDV = (mesh, live) => {
       const name = mesh?.userData?.name || '';
-      const is4D = window.AtlasModes && typeof window.AtlasModes.isLive === 'function' && window.AtlasModes.isLive();
-      if (is4D && name) {
+      if (name && window.AtlasGlbGate?.allows(name)) {
         const hit = bodyOrganRoutes.find(([rx]) => rx.test(name));
         if (hit) {
           show(hit[1]);

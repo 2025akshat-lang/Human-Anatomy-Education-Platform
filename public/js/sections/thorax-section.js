@@ -35,7 +35,7 @@
       var h = frame.contentDocument && frame.contentDocument.querySelector('h1');
       if (h) h.style.display = 'none';
     };
-    frame.src = 'sections/thorax-axial.html';
+    frame.src = 'sections/thorax-axial.html?live=' + (window.AtlasModes && AtlasModes.isLive() ? '1' : '0');
     panel.append(head, frame);
     document.body.appendChild(panel);
   }

@@ -518,7 +518,7 @@
       var h = f.contentDocument && f.contentDocument.querySelector('header');
       if (h) h.style.display = 'none';
     };
-    f.src = 'sections/coronal-face.html';
+    f.src = 'sections/coronal-face.html?live=' + (window.AtlasModes && AtlasModes.isLive() ? '1' : '0');
     info.style.display = 'none';
     body.appendChild(f);
   }

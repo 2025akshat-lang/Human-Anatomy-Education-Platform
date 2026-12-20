@@ -7,7 +7,7 @@
     frame = document.createElement('iframe');
     frame.id = 'patch8-organs-view';
     frame.title = '4D Anatomical Micro-Model';
-    frame.src = './organs/index.html?embed=1&m=' + encodeURIComponent(mKey);
+    frame.src = './organs/index.html?embed=1&live=' + (window.AtlasModes && AtlasModes.isLive() ? '1' : '0') + '&m=' + encodeURIComponent(mKey);
     frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:42;background:#05090d';
     document.body.appendChild(frame);
   };

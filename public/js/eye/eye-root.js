@@ -101,6 +101,6 @@ EYX.N.root=['Eye',c=>{
  if(EYX.tun&&!fn)lbl.push(['Fibrous tunic',[.1,-1.25,0],.9,0],['Vascular tunic (uvea)',[.1,-1.05,0],.6,0],['Nervous tunic',[.1,-.85,0],.35,0]);
  if(fn)lbl.push(['Fovea',[1.02,.14,0]],['Optic disc',[.95,-.55,0]],['Object',[SX,.66,0]],['Inverted image',[1.25,.3,0]]);
  LB(lbl);
- return {t:'Eye: '+VW.filter(v=>v[0]==view)[0][1],s:fn?'Light is refracted by the cornea and lens to form an inverted retinal image | Eye button: normal/myopia/hypermetropia':'Tunics, ora serrata, exploded, and microscopic views',rd:xp?8:6.6,rm:xp?(EYX.vert?9.5:16):EYX.vert?7.6:14,cam:[0,.1],tg:EYX.vert?[0,.5,0]:[xp?.2:-.5,0,0],ex}}];
+ return {t:'Eye: '+(VW.filter(v=>v[0]==view)[0]||[0,'External'])[1],s:fn?'Light is refracted by the cornea and lens to form an inverted retinal image | Eye button: normal/myopia/hypermetropia':'Tunics, ora serrata, exploded, and microscopic views',rd:xp?8:6.6,rm:xp?(EYX.vert?9.5:16):EYX.vert?7.6:14,cam:[0,.1],tg:EYX.vert?[0,.5,0]:[xp?.2:-.5,0,0],ex}}];
 
 })();

@@ -43,7 +43,7 @@
       var h = frame.contentDocument && frame.contentDocument.querySelector('h1');
       if (h) h.style.display = 'none';
     };
-    frame.src = 'sections/female-reproductive.html#' + viewFor(name || '');
+    frame.src = 'sections/female-reproductive.html?live=' + (window.AtlasModes && AtlasModes.isLive() ? '1' : '0') + '#' + viewFor(name || '');
     panel.append(head, frame);
     document.body.appendChild(panel);
   }

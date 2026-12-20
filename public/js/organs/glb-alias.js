@@ -23,5 +23,8 @@ window.GLB_NAME_MAP = Object.assign(window.GLB_NAME_MAP || {}, {
  "Sarcomere (actin + myosin)": "Sarcomere_Alignment",
  "Sarcoplasmic reticulum + RyR1": "Sarcoplasmic_Reticulum",
  "Skin + Camper fat + Scarpa fascia": "Skin_Camper_Fat_and_Scarpa_Fascia",
- "Sternal part": "Sternal_Part_Diaphragm"
+ "Sternal part": "Sternal_Part_Diaphragm",
+ "Adrenal arteries": "Adrenal_Suprarenal_Arteries",
+ "Maternal uterine and spiral arteries": "Uterine_and_Spiral_Arteries",
+ "Renal vein": "Renal_Vein"
 });

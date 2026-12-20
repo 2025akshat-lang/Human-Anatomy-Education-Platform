@@ -32,7 +32,7 @@
       var h = frame.contentDocument && frame.contentDocument.querySelector('header');
       if (h) h.style.display = 'none';
     };
-    frame.src = 'sections/abdomen-axial.html';
+    frame.src = 'sections/abdomen-axial.html?live=' + (window.AtlasModes && AtlasModes.isLive() ? '1' : '0');
     panel.append(head, frame);
     host.appendChild(panel);
   }

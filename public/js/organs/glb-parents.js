@@ -617,7 +617,8 @@ window.GLB_PARENTS = {
     "Sympathetic_nerve_fibre",
     "Thalamus",
     "Ventricles_CSF",
-    "White_matter_myelinated_tracts"
+    "White_matter_myelinated_tracts",
+    "Lipid_bilayer_axon_membrane"
   ],
   "Cerebellum": [
     "Purkinje_Neuron",
@@ -801,7 +802,9 @@ window.GLB_PARENTS = {
     "Blood_vessels_plexuses",
     "Arterial_and_venous_supply",
     "Oestradiol_E2_Molecule",
-    "Voltage_Gated_Kv_and_Nav_Channels"
+    "Voltage_Gated_Kv_and_Nav_Channels",
+    "Lipid_bilayer",
+    "Nucleus_head"
   ],
   "Liver": [
     "Falciform_Ligament",
@@ -827,7 +830,8 @@ window.GLB_PARENTS = {
     "Liver_lobes_right_left",
     "Marrow_sinusoid",
     "Portal_vein",
-    "Sinusoids"
+    "Sinusoids",
+    "Cystic_duct_spiral_valve_of_Heister"
   ],
   "Thyroid": [
     "Follicular_Capillary",
@@ -884,7 +888,8 @@ window.GLB_PARENTS = {
     "Uterine_cavity_endometrium",
     "Uterus_fundus_body_and_isthmus",
     "Vagina_and_fornices",
-    "Vaginal_wall_fornices"
+    "Vaginal_wall_fornices",
+    "Clitoris_and_vestibular_erectile_tissue"
   ],
   "Stomach": [
     "Mucosal_Folds_and_Cilia",
@@ -933,7 +938,10 @@ window.GLB_PARENTS = {
     "Vermiform_appendix",
     "Vertebra_spinal_canal",
     "Vertebral_canal_cord_and_meninges",
-    "Volkmann_canal"
+    "Volkmann_canal",
+    "Salivary_glands_3_pairs",
+    "Tongue_context",
+    "Tongue_muscular_body"
   ],
   "REGION": [
     "Adrenal_Suprarenal_Arteries",
@@ -1002,7 +1010,9 @@ window.GLB_PARENTS = {
     "Hypodermis_subcutis",
     "Mammary_lobes_and_terminal_duct_lobular_units",
     "Papillae",
-    "Pulmonary_veins"
+    "Pulmonary_veins",
+    "Capsule",
+    "Fibrous_capsule"
   ],
   "Brainstem": [
     "Cerebral_Peduncle",
@@ -1246,7 +1256,9 @@ window.GLB_PARENTS = {
     "Urethra",
     "Urinary_bladder",
     "Urinary_bladder_and_ureters_context",
-    "Vasa_recta_juxtamedullary_only"
+    "Vasa_recta_juxtamedullary_only",
+    "Capsule_fat",
+    "Collecting_duct_4_Na_variable_water"
   ],
   "Skin": [
     "Dendritic_Langerhans_Cell_and_CD4_T_Cell",
@@ -1388,7 +1400,11 @@ window.GLB_PARENTS = {
     "Subchondral_bone_plate",
     "Temporal_bone_fossa_eminence",
     "Trabecular_bone_endosteum",
-    "White_pulp_Malpighian_corpuscles"
+    "White_pulp_Malpighian_corpuscles",
+    "Hard_soft_palate_uvula",
+    "Joint_capsule",
+    "Paranasal_sinuses",
+    "Synovial_membrane_and_cavity"
   ],
   "Testis": [
     "Interstitium_Leydig_Cells",
@@ -1431,7 +1447,8 @@ window.GLB_PARENTS = {
     "Scrotal_wall_layers",
     "Seminal_vesicle_ejaculatory_duct",
     "Sertoli_cells_blood_testis_barrier",
-    "Testis"
+    "Testis",
+    "Basement_membrane_myoid_cells"
   ],
   "Skull": [
     "headneck_1",
@@ -1455,7 +1472,9 @@ window.GLB_PARENTS = {
     "Bronchial_tree",
     "Gingiva_alveolar_bone",
     "Left_main_bronchus",
-    "Right_main_bronchus"
+    "Right_main_bronchus",
+    "Epiglottis",
+    "Nasal_cavity"
   ],
   "Ear": [
     "Cochlear_Nerve_Root",

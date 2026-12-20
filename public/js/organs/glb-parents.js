@@ -594,7 +594,8 @@ window.GLB_PARENTS = {
     "Tanycyte",
     "Tapetum",
     "Transverse_Cerebral_Fissure",
-    "Ventral_Visual_Stream"
+    "Ventral_Visual_Stream",
+    "Pretectal_Area_and_Nucleus"
   ],
   "Cerebellum": [
     "Purkinje_Neuron",
@@ -682,7 +683,8 @@ window.GLB_PARENTS = {
     "Z_Discs",
     "Infraspinatus_and_Subscapularis",
     "Supraspinatus_and_Subacromial_Bursa",
-    "Long_Head_of_Biceps_Tendon"
+    "Long_Head_of_Biceps_Tendon",
+    "Rectus_Abdominis_and_Sheath"
   ],
   "Knee joint": [
     "clinical_anatomy_part1"
@@ -753,7 +755,11 @@ window.GLB_PARENTS = {
     "csv_4d_gi_1",
     "csv_4d_head_1",
     "csv_4d_ms_1",
-    "csv_4d_renal_1"
+    "csv_4d_renal_1",
+    "Blood_vessels_plexuses",
+    "Arterial_and_venous_supply",
+    "Oestradiol_E2_Molecule",
+    "Voltage_Gated_Kv_and_Nav_Channels"
   ],
   "Liver": [
     "Falciform_Ligament",
@@ -768,12 +774,19 @@ window.GLB_PARENTS = {
     "Common_Bile_Duct",
     "Cystic_Duct_Spiral_Valve",
     "Gallstones",
-    "Central_Vein_Hepatic"
+    "Central_Vein_Hepatic",
+    "Hepatic_artery",
+    "Hepatic_veins",
+    "Central_vein",
+    "Hilum_vessels",
+    "Splenic_superior_mesenteric_veins_portal_vein"
   ],
   "Thyroid": [
     "Follicular_Capillary",
     "Pineal_Recess",
-    "Suprapineal_Recess"
+    "Suprapineal_Recess",
+    "Central_adrenal_vein",
+    "Thyroid_arteries"
   ],
   "Uterus": [
     "Greater_Vestibular_Glands",
@@ -795,7 +808,9 @@ window.GLB_PARENTS = {
     "Ampulla_Fertilisation_Site",
     "Antral_Follicle",
     "Broad_Ligament",
-    "Cervix_and_Endocervical_Canal"
+    "Cervix_and_Endocervical_Canal",
+    "Uterine_and_ovarian_vessels_with_ureter_relation",
+    "Pelvic_Fascia_and_Paracervical_Support"
   ],
   "Stomach": [
     "Mucosal_Folds_and_Cilia",
@@ -824,7 +839,11 @@ window.GLB_PARENTS = {
     "Accessory_Duct_Santorini",
     "Acini_Exocrine_Pancreas",
     "Ampulla_and_Sphincter_of_Oddi",
-    "Pyloric_Sphincter"
+    "Pyloric_Sphincter",
+    "Blood_capillaries_in_villi",
+    "Lingual_artery",
+    "Oesophagus_Posterior_Relation",
+    "Stomach_Bed_Posterior_Relations"
   ],
   "REGION": [
     "Adrenal_Suprarenal_Arteries",
@@ -873,7 +892,18 @@ window.GLB_PARENTS = {
     "Vascular_Access_Anatomy",
     "Celiac_Trunk_Branches",
     "Cubital_Tunnel_Contents",
-    "Inferolateral_Trunk"
+    "Inferolateral_Trunk",
+    "Popliteal_neurovascular_bundle",
+    "Auriculotemporal_nerve_vessels",
+    "Inferior_epigastric_artery",
+    "Venous_valve",
+    "Common_Carotid_Artery",
+    "Confluence_of_Sinuses",
+    "External_Jugular_Vein",
+    "Inferior_Sagittal_Sinus",
+    "Occipital_Sinus",
+    "Straight_Sinus",
+    "Superior_and_Inferior_Petrosal_Sinuses"
   ],
   "Brainstem": [
     "Cerebral_Peduncle",
@@ -1039,7 +1069,11 @@ window.GLB_PARENTS = {
     "Optic_Canal",
     "Optic_Recess",
     "Tela_Choroidea",
-    "Ventrolateral_Preoptic_Nucleus"
+    "Ventrolateral_Preoptic_Nucleus",
+    "OFF_Bipolar_Cell",
+    "ON_Bipolar_Cell",
+    "Posterior_Chamber",
+    "Vitreous_Chamber"
   ],
   "Kidney": [
     "Cortex_and_Medulla_Zones",
@@ -1064,7 +1098,13 @@ window.GLB_PARENTS = {
     "Glomerulus",
     "Juxtamedullary_Nephron",
     "Renal_Vein",
-    "Trigone_and_Urethral_Sphincters"
+    "Trigone_and_Urethral_Sphincters",
+    "Afferent_arteriole",
+    "Efferent_arteriole",
+    "Afferent_efferent_arterioles",
+    "Renal_artery",
+    "Kidney_vessels",
+    "Renal_plexus_along_the_renal_artery"
   ],
   "Skin": [
     "Dendritic_Langerhans_Cell_and_CD4_T_Cell",
@@ -1161,7 +1201,18 @@ window.GLB_PARENTS = {
     "Mylohyoid_Line_Ramus_and_Pterygoid_Fovea",
     "Outer_Compact_Table_and_Diploe",
     "Pulp_Chamber_and_Root_Canal",
-    "4d_151_250_cranio_1"
+    "4d_151_250_cranio_1",
+    "Transverse_foramen_vertebral_artery",
+    "Haversian_canal_vessel_nerve",
+    "Nutrient_artery",
+    "Apical_foramen_neurovascular_bundle",
+    "Pulp_vessels_nerves",
+    "Endoligament_and_vessels",
+    "Oblique_Line_Mandible",
+    "Sacral_Promontory",
+    "Sphenomandibular_and_Stylomandibular_Ligaments",
+    "Spinous_Process",
+    "Transverse_Processes"
   ],
   "Testis": [
     "Interstitium_Leydig_Cells",
@@ -1181,7 +1232,12 @@ window.GLB_PARENTS = {
     "Central_Zone_Prostate",
     "Middle_Transitional_Zone_Prostate",
     "Peripheral_Zone_Prostate",
-    "Seminiferous_Tubules"
+    "Seminiferous_Tubules",
+    "Pampiniform_plexus_testicular_artery",
+    "Tunica_albuginea_dorsal_vessels_and_nerves",
+    "Dorsal_arteries",
+    "Central_helicine_arteries",
+    "Superficial_dorsal_circumflex_veins"
   ],
   "Skull": [
     "headneck_1",
@@ -1195,7 +1251,9 @@ window.GLB_PARENTS = {
     "Airway_Anatomy",
     "Pharynx",
     "Superior_Border",
-    "Inferior_Border"
+    "Inferior_Border",
+    "Pulmonary_arteries",
+    "Pulmonary_trunk_and_arteries"
   ],
   "Ear": [
     "Cochlear_Nerve_Root",
@@ -1206,5 +1264,11 @@ window.GLB_PARENTS = {
   ],
   "Pancreas": [
     "Main_Pancreatic_Duct_Wirsung"
+  ],
+  "Spleen": [
+    "Splenic_artery_central_arterioles",
+    "Splenic_vein",
+    "Lymph_vessel_body",
+    "Lymphatic_drainage_and_axillary_nodes"
   ]
 };

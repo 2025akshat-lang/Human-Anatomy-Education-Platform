@@ -107,4 +107,4 @@ function loop(){requestAnimationFrame(loop);const ch=ctl.update();if(!ch&&!dirty
   a.forEach((o,j)=>{const c=chips[o.i],cy=y0+j*step;c.style.display='block';const cw=c.offsetWidth;const cx=s==='L'?4:w-cw-4;c.style.left=cx+'px';c.style.top=cy+'px';
    const ex=s==='L'?cx+cw:cx;ln+='<line x1="'+ex+'" y1="'+cy+'" x2="'+o.x+'" y2="'+o.y+'" stroke="'+(o.i===sel?'#ffd65a':'#5fb8a5')+'" stroke-opacity=".7" stroke-width="1"/>'})})}
  svg.innerHTML=ln;R.render(scene,cam)}
-</script></body></html>
+</script><script src="../js/ui/mode-gate.js"></script></body></html>

@@ -14,7 +14,7 @@
     frame = document.createElement('iframe');
     frame.id = 'placenta-view';
     frame.title = 'Placenta and umbilical cord';
-    frame.src = './placenta/index.html?embed=1';
+    frame.src = './placenta/index.html?embed=1&live=' + (window.AtlasModes && AtlasModes.isLive() ? '1' : '0');
     frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:40;background:#05090d';
     document.body.appendChild(frame);
   };

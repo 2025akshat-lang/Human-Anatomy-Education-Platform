@@ -1,0 +1,141 @@
+/* Human Atlas — device-uniform layout and keyboard hint.
+ *
+ * Loaded after anatomy-viewer.css. Nothing here changes the model or the scene;
+ * it only makes the shell lay out the same way on a phone, a tablet, a laptop and
+ * a smart board, and styles the keyboard hint that input-bridge.js adds.
+ */
+
+/* ---- one sizing unit everywhere ---------------------------------------- */
+
+html,
+body {
+  /* dvh keeps the canvas the same height when a mobile browser hides its
+     address bar; vh made the phone layout jump and clip the dock */
+  min-height: 100dvh;
+  height: 100dvh;
+}
+
+body {
+  /* keep the dock and the card clear of a notch or a home indicator */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ---- tablet range: 601-1024px had no rules at all --------------------- */
+
+@media (min-width: 601px) and (max-width: 1024px) {
+  .studio-dock {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    max-width: min(720px, calc(100vw - 32px));
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .layers-panel {
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(420px, calc(100vw - 32px));
+  }
+
+  .card {
+    right: 16px;
+    bottom: 96px;
+    width: min(360px, calc(100vw - 32px));
+  }
+
+  .ban {
+    bottom: 92px;
+  }
+}
+
+/* ---- touch screens: drop the affordances that only make sense on hover - */
+
+@media (hover: none) {
+  .studio-dock button:hover,
+  .layer-list button:hover,
+  .camera-views button:hover,
+  .zoom-controls button:hover {
+    background: transparent;
+    color: inherit;
+  }
+
+  /* a hover lift reads as a stuck button on touch */
+  .studio-dock button,
+  .layer-list button {
+    transform: none !important;
+  }
+}
+
+/* ---- keyboard hint: only ever shown when a keyboard layer is on -------- */
+
+#kb-hint {
+  position: fixed;
+  right: calc(env(safe-area-inset-right, 0px) + 12px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  z-index: 30;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #1d3b4d);
+  background: var(--panel-solid, rgba(8, 18, 26, 0.94));
+  color: var(--accent, #7fe0f0);
+  font: 700 15px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#kb-hint[hidden] {
+  display: none;
+}
+
+#kb-sheet {
+  position: fixed;
+  right: calc(env(safe-area-inset-right, 0px) + 12px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 56px);
+  z-index: 31;
+  display: none;
+  min-width: 230px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line, #1d3b4d);
+  background: var(--panel-solid, rgba(8, 18, 26, 0.96));
+  color: var(--text, #dbe9ef);
+  font: 13px/1.5 system-ui, sans-serif;
+}
+
+html.kb-help #kb-sheet {
+  display: block;
+}
+
+#kb-sheet h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent, #7fe0f0);
+}
+
+#kb-sheet dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+#kb-sheet dt {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#kb-sheet dd {
+  margin: 0;
+  color: var(--muted, #9db4c0);
+}
+
+/* a phone with no keyboard never gets the hint at all */
+@media (hover: none) and (pointer: coarse) {
+  html:not(.kb-on) #kb-hint,
+  html:not(.kb-on) #kb-sheet {
+    display: none !important;
+  }
+}

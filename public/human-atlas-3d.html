@@ -6,6 +6,7 @@
 <style>html[data-mode="3D"] #detail,html[data-mode="3D"] #cp{display:none}</style>
 <style>#focusbtn{padding:9px 13px;border-radius:12px;font-weight:700;background:#0f2a44;color:#7fe0f0;border:1px solid #37d4e8}#lockpanel{position:fixed;right:10px;top:62px;z-index:9;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:16px;background:rgba(8,18,26,.94);border:1px solid #1d3b4d}#lockpanel[hidden]{display:none}#lockpanel button{width:50px;height:58px;padding:3px;border-radius:12px;background:transparent;border:1px solid #1d3b4d;color:#7fe0f0}#lockpanel svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#lockpanel button[aria-pressed="true"]{color:#ff8a80;background:rgba(255,138,128,.1)}#lockpanel .sh-open{display:none}#lockpanel [aria-pressed="false"] .sh-open{display:inline}#lockpanel [aria-pressed="false"] .sh-closed{display:none}</style>
 <link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./styles/input-bridge.css">
 <script>
 (()=>{const reportFailure=()=>{if(window.parent!==window)window.parent.postMessage({type:'human-atlas:viewer-error'},location.origin)};
 const guard=()=>{if(!window.__atlasFrame)reportFailure()};
@@ -2869,6 +2870,7 @@ applyL();
 window.AtlasExtras={T,G,mk,tb,sp,cy,bx,xm,xms,V3,pick,refresh:()=>applyL()};
 </script>
 <script src="./js/extra-structures.js"></script>
+<script src="./js/input-bridge.js"></script>
 <script src="./js/eye/eye-root.js"></script>
 <script src="./js/eye/eye-anterior.js"></script>
 <script src="./js/eye/eye-retina.js"></script>

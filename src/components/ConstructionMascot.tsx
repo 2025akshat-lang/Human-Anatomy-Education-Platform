@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 
-/* Small corner mascot: a blue white-blood-cell soldier with a "WBC" belt and an "Under construction" caption.
+/* Small corner mascot: a blue white-blood-cell soldier with a "WBC" belt and an "Under development" caption.
    Shown or hidden by SHOW_UNDER_CONSTRUCTION in src/config.ts. It never takes taps (pointer-events: none). */
 /* True when something other than the bare 3D canvas sits at this point: a button, a text block or a panel with a background.
    Looks through nested same-origin iframes (the viewer, and the GLB model viewer inside it). */
@@ -62,8 +62,8 @@ export function ConstructionMascot() {
   }, [])
 
   return (
-    <div className={`mascot ${hidden ? "mascot--hidden" : ""} ${faded ? "mascot--faded" : ""}`} role="img" aria-label="Under construction: white blood cell mascot">
-      <svg viewBox="0 0 250 500" width="100%" focusable="false" aria-hidden="true">
+    <div className={`mascot ${hidden ? "mascot--hidden" : ""} ${faded ? "mascot--faded" : ""}`} role="img" aria-label="Under development: white blood cell mascot">
+      <svg viewBox="-6 0 262 500" width="100%" focusable="false" aria-hidden="true">
         <g strokeLinejoin="round" strokeLinecap="round" stroke="#14110f" strokeWidth="3.5">
           {/* boots */}
           <path d="M112 395 L180 395 L184 432 L112 432Z" fill="#7b4a2b" />
@@ -103,7 +103,7 @@ export function ConstructionMascot() {
           <rect x="121" y="70" width="10" height="18" rx="2.5" fill="#fff" strokeWidth="2.5" />
         </g>
       </svg>
-      <span className="mascot__label">Under construction</span>
+      <span className="mascot__label">Under development</span>
     </div>
   )
 }

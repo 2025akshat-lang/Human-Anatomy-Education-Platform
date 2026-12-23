@@ -447,6 +447,11 @@ button:disabled {
 }
 .mascot--hidden { display: none }
 .mascot--faded { opacity: 0.1 }
+/* On a narrow screen the dock takes two rows, so lift the mascot above it. */
+@media (max-width: 600px) {
+  .mascot { bottom: calc(env(safe-area-inset-bottom, 0px) + 132px); }
+}
+
 @media (min-width: 900px) {
   .mascot { width: 72px; bottom: 84px }
   .mascot__label { font-size: 8.5px }

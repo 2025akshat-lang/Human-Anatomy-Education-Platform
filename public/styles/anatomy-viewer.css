@@ -161,7 +161,10 @@ button.on, button[aria-pressed="true"] {
 @media (max-width: 600px) {
   .top { left: 10px; right: 10px; }
   .top b small { display: none; }
-  .studio-dock { left: 8px; right: 8px; max-width: none; justify-content: flex-start; transform: none; }
+  /* wrap to two rows instead of scrolling Reset and Tracker off the edge */
+  .studio-dock { left: 8px; right: 8px; max-width: none; justify-content: center; transform: none;
+    flex-wrap: wrap; row-gap: 4px; }
+  .studio-dock .dock-divider { display: none; }
   .studio-dock button { min-height: 34px; }
   .layers-panel { left: 8px; width: calc(100vw - 16px); transform: none; }
   .card { right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 68px); width: min(340px, calc(100vw - 20px)); }

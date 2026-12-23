@@ -103,7 +103,11 @@ button.on, button[aria-pressed="true"] {
   gap: 5px;
   max-width: calc(100vw - 24px);
   padding: 6px;
-  overflow-x: auto;
+  /* wrap into a second row when the row does not fit, at every width, instead of
+     turning into a horizontal scroller that has to be dragged sideways */
+  flex-wrap: wrap;
+  justify-content: center;
+  overflow: visible;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--panel);
@@ -162,8 +166,7 @@ button.on, button[aria-pressed="true"] {
   .top { left: 10px; right: 10px; }
   .top b small { display: none; }
   /* wrap to two rows instead of scrolling Reset and Tracker off the edge */
-  .studio-dock { left: 8px; right: 8px; max-width: none; justify-content: center; transform: none;
-    flex-wrap: wrap; row-gap: 4px; }
+  .studio-dock { left: 8px; right: 8px; max-width: none; transform: none; row-gap: 6px; column-gap: 4px; }
   .studio-dock .dock-divider { display: none; }
   .studio-dock button { min-height: 34px; }
   .layers-panel { left: 8px; width: calc(100vw - 16px); transform: none; }

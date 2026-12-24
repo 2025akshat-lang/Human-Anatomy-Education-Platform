@@ -25,10 +25,32 @@
   R.outputEncoding = T.sRGBEncoding;
   stage.appendChild(R.domElement);
   var S = new T.Scene(), C = new T.PerspectiveCamera(34, 1, 0.1, 100);
-  S.add(new T.HemisphereLight(0xffffff, 0x8a8574, 0.75));
+  var hemi = new T.HemisphereLight(0xffffff, 0x8a8574, 0.75); S.add(hemi);
   var key1 = new T.DirectionalLight(0xfff6ea, 0.95); key1.position.set(-1, 1.2, -1.4); S.add(key1);
   var fill = new T.DirectionalLight(0xe8eeff, 0.3); fill.position.set(1.4, 0.3, -0.6); S.add(fill);
   var rim = new T.DirectionalLight(0xffffff, 0.25); rim.position.set(0.4, -0.7, 1.2); S.add(rim);
+
+  /* Soft studio reflections (generated in code, no download). Gives the surfaces a
+     glossy, wet look. If the device cannot build it, the plain lights above are used. */
+  try {
+    var pm = new T.PMREMGenerator(R), es = new T.Scene();
+    var dg = new T.SphereGeometry(10, 32, 16), cols = [], pa = dg.attributes.position, lo = new T.Color(0x1a1714), mid = new T.Color(0x434a50), hi = new T.Color(0x6c7479), cc = new T.Color();
+    for (var i = 0; i < pa.count; i++) {
+      var h = pa.getY(i) / 10 * 0.5 + 0.5;
+      if (h < 0.5) cc.copy(lo).lerp(mid, h / 0.5); else cc.copy(mid).lerp(hi, (h - 0.5) / 0.5);
+      cols.push(cc.r, cc.g, cc.b);
+    }
+    dg.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
+    var dome = new T.Mesh(dg, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide }));
+    es.add(dome);
+    [[-6, 6, -7, 3.2, 2.2], [7, 2, 3, 1.8, 1.4]].forEach(function (b) {
+      var pl = new T.Mesh(new T.PlaneGeometry(b[3] * 2, b[4] * 2), new T.MeshBasicMaterial({ side: T.DoubleSide }));
+      pl.material.color.setScalar(3); pl.position.set(b[0], b[1], b[2]); pl.lookAt(0, 0, 0); es.add(pl);
+    });
+    S.environment = pm.fromScene(es, 0.04).texture;
+    hemi.intensity = 0.4; key1.intensity = 0.7;
+    pm.dispose();
+  } catch (e) { S.environment = null; }
 
   var root = null, groups = {}, selKey = null, radius = 1, home = {};
   var st = { th: 0, el: 0, r: 3, tth: 0, tel: 0, tr: 3, tx: 0, ty: 0, auto: false, section: false };
@@ -60,7 +82,8 @@
     g.meshes.forEach(function (m) {
       var mesh = m.mesh, b = base(m.name);
       mesh.material.side = T.DoubleSide;
-      mesh.material.roughness = 0.72; mesh.material.metalness = 0;
+      mesh.material.roughness = S.environment ? 0.4 : 0.72; mesh.material.metalness = 0;
+      if (S.environment) mesh.material.envMapIntensity = 0.7;
       mesh.userData.key = b; mesh.userData.baseColor = mesh.material.color.clone();
       if (/^sec_/.test(b)) {
         var mb = new T.MeshBasicMaterial({ color: mesh.material.color.clone(), side: T.DoubleSide });

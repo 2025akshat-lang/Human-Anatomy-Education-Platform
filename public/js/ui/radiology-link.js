@@ -1,0 +1,47 @@
+(() => {
+  // Adds a small "Real scans" link to the detail view title bar.
+  // It only opens a Radiopaedia search page in a new tab. No Radiopaedia images or text are copied.
+  const clean = (n) => String(n || '')
+    .replace(/\s*\([^)]*\)\s*/g, ' ')
+    .replace(/^(left|right)\s+/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const link = () => {
+    let a = document.getElementById('radlink');
+    if (a) return a;
+    a = document.createElement('a');
+    a.id = 'radlink';
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.hidden = true;
+    a.textContent = 'Real scans \u2197';
+    a.title = 'Opens a Radiopaedia search in a new tab. Real patient CT and MRI examples, credited to their authors.';
+    // Fixed to the page so it also shows above the 3D model frames (z-index 45).
+    a.style.cssText = 'position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:60;font:600 11px/1 system-ui,sans-serif;color:#9fe3d3;text-decoration:none;border:1px solid #2c5a52;border-radius:12px;padding:7px 10px;white-space:nowrap;background:#0b1a1fe6';
+    document.body.appendChild(a);
+    const dv = document.getElementById('dv');
+    if (dv && window.MutationObserver) {
+      new MutationObserver(() => { if (!dv.classList.contains('open')) a.hidden = true; })
+        .observe(dv, { attributes: true, attributeFilter: ['class'] });
+    }
+    return a;
+  };
+
+  const prev = window.openDV;
+  if (typeof prev !== 'function') return;
+  window.openDV = function (mesh, live) {
+    const result = prev.apply(this, arguments);
+    try {
+      const name = clean(mesh && mesh.userData && mesh.userData.name);
+      const a = link();
+      if (a && name) {
+        a.href = 'https://radiopaedia.org/search?lang=us&scope=all&q=' + encodeURIComponent(name);
+        a.hidden = false;
+      } else if (a) {
+        a.hidden = true;
+      }
+    } catch (e) { /* never block the detail view */ }
+    return result;
+  };
+})();

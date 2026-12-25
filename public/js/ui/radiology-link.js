@@ -37,6 +37,8 @@
       if (id) return './sections/scan-slices.html?scan=' +
         encodeURIComponent(s.id) + '&s=' + id;
     }
+    // A structure was tapped but no scan has it: say so, do not show an unrelated scan.
+    if (n.trim()) return './sections/scan-slices.html?ctx=' + encodeURIComponent(String(name).replace(/\s*\([^)]*\)\s*/g, ' ').trim());
     return './sections/scan-slices.html';
   };
 
@@ -118,6 +120,14 @@
     current = name || '';
     loadScans();
   };
+
+  // Forget the tapped structure when the detail view closes, so the Layers button opens the scan list.
+  const forget = () => { current = ''; if (hasScan !== null) aim(); };
+  const prevClose = window.closeDetailView;
+  if (typeof prevClose === 'function') {
+    window.closeDetailView = function () { forget(); return prevClose.apply(this, arguments); };
+  }
+  window.addEventListener('message', (e) => { if (e.data && e.data.type === 'organs:close') setTimeout(forget, 0); });
 
   const prev = window.openDV;
   if (typeof prev === 'function') {

@@ -1,8 +1,28 @@
 (() => {
   // "Scan slices" chip in the detail view. It opens our own page (sections/scan-slices.html).
+  // If the tapped structure is one of the labelled structures in the scan (liver, kidney, ...), the page opens on its slice.
   // It is shown only when scan data has been installed (public/data/slices/manifest.json).
   // No link leaves the site.
-  let hasScan = null;
+  let hasScan = null, labels = {};
+
+  const RULES = [
+    [/\bliver\b/, 'liver'], [/\bspleen\b/, 'spleen'], [/\bkidney\b|renal (cortex|medulla|pyramid|pelvis)/, 'kidney'],
+    [/stomach|pylorus|gastric (fundus|body|antrum)/, 'stomach'], [/pancrea/, 'pancreas'], [/gall ?bladder/, 'gallbladder'],
+    [/\baorta\b|aortic arch/, 'aorta'], [/\blung/, 'lung'], [/o?esophag/, 'esophagus'], [/trachea/, 'trachea'],
+    [/\bbladder\b/, 'urinary bladder'], [/\bcolon\b|large intestine|c(a)?ecum|sigmoid/, 'colon'],
+    [/small (intestine|bowel)|jejunum|\bileum|duodenum/, 'small bowel']
+  ];
+  const labelFor = (name) => {
+    const n = String(name || '').toLowerCase().replace(/superior/g, 'upper').replace(/inferior/g, 'lower');
+    const rule = RULES.find((r) => r[0].test(n));
+    if (!rule) return null;
+    let c = Object.keys(labels).filter((id) => labels[id].toLowerCase().indexOf(rule[1]) === 0);
+    ['left', 'right', 'upper', 'middle', 'lower'].forEach((w) => {
+      const f = c.filter((id) => labels[id].toLowerCase().indexOf(w) > -1);
+      if (new RegExp('\\b' + w + '\\b').test(n) && f.length) c = f;
+    });
+    return c.length ? c[0] : null;
+  };
 
   const chip = () => {
     let b = document.getElementById('scanlink');
@@ -23,14 +43,19 @@
     return b;
   };
 
-  const show = () => {
+  const show = (name) => {
     const b = chip();
+    const aim = () => {
+      const id = labelFor(name);
+      b.href = './sections/scan-slices.html' + (id ? '?s=' + id : '');
+    };
     if (hasScan === null) {
       hasScan = false;
       fetch('./data/slices/manifest.json', { cache: 'no-cache' })
-        .then((r) => { hasScan = r.ok; b.hidden = !hasScan; })
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((m) => { labels = m.labels || {}; hasScan = true; aim(); b.hidden = false; })
         .catch(() => { hasScan = false; });
-    } else b.hidden = !hasScan;
+    } else { aim(); b.hidden = !hasScan; }
   };
 
   const hide = () => { const e = document.getElementById('scanlink'); if (e) e.hidden = true; };
@@ -42,9 +67,9 @@
 
   const prev = window.openDV;
   if (typeof prev !== 'function') return;
-  window.openDV = function () {
+  window.openDV = function (mesh) {
     const result = prev.apply(this, arguments);
-    try { show(); } catch (e) { /* never block the detail view */ }
+    try { show(mesh && mesh.userData && mesh.userData.name); } catch (e) { /* never block the detail view */ }
     return result;
   };
 })();

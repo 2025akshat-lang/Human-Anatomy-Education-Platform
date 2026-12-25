@@ -25,8 +25,9 @@ input[type=range]{width:100%}
 </div>
 <script>
 (function(){
-  var M=null,ax='axial',i=0,seg=false,$=function(x){return document.getElementById(x)};
+  var M=null,IX=null,F=null,ax='axial',i=0,seg=false,$=function(x){return document.getElementById(x)};
   function url(a,k,s){return './../data/slices/'+a+'/'+String(k).padStart(3,'0')+(s?'_seg':'')+'.webp'}
+  function pos(a){return F&&IX&&IX[F]&&IX[F][a]!=null?IX[F][a]:Math.floor(M.axes[a].count/2)}
   function draw(){
     var n=M.axes[ax].count;i=Math.max(0,Math.min(n-1,i));$('rng').max=n-1;$('rng').value=i;
     $('base').src=url(ax,i,false);
@@ -38,8 +39,13 @@ input[type=range]{width:100%}
     M=m;$('sub').textContent=m.name+' ('+m.modality+')';
     $('info').textContent=m.note+' Credit: '+m.credit+'. Licence: '+m.license+'.';
     Object.keys(m.axes).forEach(function(a){var b=document.createElement('button');b.textContent=a[0].toUpperCase()+a.slice(1);b.className=a===ax?'on':'';
-      b.onclick=function(){ax=a;i=Math.floor(m.axes[a].count/2);[].forEach.call($('tabs').children,function(c){c.className=c===b?'on':''});draw()};$('tabs').appendChild(b)});
-    i=Math.floor(m.axes[ax].count/2);draw();
+      b.onclick=function(){ax=a;i=pos(a);[].forEach.call($('tabs').children,function(c){c.className=c===b?'on':''});draw()};$('tabs').appendChild(b)});
+    F=new URLSearchParams(location.search).get('s');
+    return fetch('../data/slices/index.json').then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(ix){
+      IX=ix;if(F&&!(m.labels&&m.labels[F]))F=null;
+      if(F&&m.axes[ax].seg){seg=true;$('lab').className='on';$('lab').textContent='Hide colours';$('sub').textContent=m.labels[F]+' · '+m.name}
+      i=pos(ax);draw();
+    });
   }).catch(function(){$('sub').textContent='No scan data installed yet.'});
   $('rng').oninput=function(){i=+this.value;draw()};
   $('lab').onclick=function(){seg=!seg;this.className=seg?'on':'';this.textContent=seg?'Hide colours':'Show colours';draw()};

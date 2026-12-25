@@ -79,7 +79,7 @@ input[type=range]{width:100%}
   }).catch(function(){$('sub').textContent='No scan data installed yet.'});
   $('rng').oninput=function(){i=+this.value;draw()};
   $('lab').onclick=function(){seg=!seg;this.className=seg?'on':'';this.textContent=seg?'Hide colours':'Show colours';draw()};
-  $('back').onclick=function(){if(history.length>1)history.back();else location.href='../human-atlas-3d.html'};
+  $('back').onclick=function(){if(window.parent!==window){parent.postMessage({type:'scan:close'},location.origin)}else if(history.length>1)history.back();else location.href='../human-atlas-3d.html'};
   /* scrub with horizontal drag on the image too */
   var sx=null;$('stage').addEventListener('pointerdown',function(e){sx=e.clientX});
   addEventListener('pointerup',function(){sx=null});

@@ -42,6 +42,7 @@
     b.textContent = 'Scan slices';
     b.title = 'Scroll through an example CT or MRI scan';
     b.style.cssText = 'position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:60;font:600 11px/1 system-ui,sans-serif;color:#ffd65a;text-decoration:none;border:1px solid #6b5a1e;border-radius:12px;padding:7px 10px;white-space:nowrap;background:#0b1a1fe6';
+    b.addEventListener('click', (ev) => { ev.preventDefault(); openScan(b.getAttribute('href')); });
     document.body.appendChild(b);
     const dv = document.getElementById('dv');
     if (dv && window.MutationObserver) {
@@ -49,6 +50,21 @@
         .observe(dv, { attributes: true, attributeFilter: ['class'] });
     }
     return b;
+  };
+
+  // Open the scan page on top of the viewer instead of navigating the viewer frame.
+  // (Navigating it made the app shell think the 3D viewer was loading again and show
+  // "Building anatomical scene", then "Viewer unavailable".)
+  const closeScan = () => { const f = document.getElementById('scanframe'); if (f) f.remove(); };
+  window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.type === 'scan:close') closeScan(); });
+  const openScan = (url) => {
+    closeScan();
+    const f = document.createElement('iframe');
+    f.id = 'scanframe';
+    f.title = 'Scan slices';
+    f.src = url + (url.indexOf('?') > -1 ? '&' : '?') + 'embed=1';
+    f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:70;background:#050a0f';
+    document.body.appendChild(f);
   };
 
   const show = (name) => {

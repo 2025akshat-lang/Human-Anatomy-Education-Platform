@@ -3,10 +3,10 @@
 
 Run on your phone (Termux) or on Google Colab, NOT in the browser:
   pip install numpy pillow nibabel
-  python scripts/build_scan_slices.py scan.nii.gz --seg labels.nii.gz --labels labels.json \
+  python scripts/build_scan_slices.py scan.nii.gz --id ct-body --seg labels.nii.gz --labels labels.json \
       --name "Example CT" --license "CC BY 4.0" --credit "Dataset authors, source link" --modality CT
 
-Output: public/data/slices/{axial,coronal,sagittal}/NNN.webp (+ optional seg overlays) and manifest.json.
+Output: public/data/scans/<id>/{axial,coronal,sagittal}/NNN.webp (+ optional seg overlays), manifest.json, and an entry in public/data/scans/list.json.
 Only use scans whose licence allows reuse, and fill --license and --credit correctly.
 """
 import argparse, json, os, sys
@@ -48,11 +48,13 @@ def fit(arr, size, aspect, resample):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument('volume'); a.add_argument('--seg'); a.add_argument('--labels', help='json {"1":"Spleen",...}')
-    a.add_argument('--out', default='public/data/slices'); a.add_argument('--n', type=int, default=64)
+    a.add_argument('--id', required=True, help='short id, for example ct-body or mri-head'); a.add_argument('--region', default='')
+    a.add_argument('--out', default=None, help='default: public/data/scans/<id>'); a.add_argument('--n', type=int, default=64)
     a.add_argument('--size', type=int, default=320); a.add_argument('--modality', default='CT')
     a.add_argument('--name', default='Example scan'); a.add_argument('--license', required=True); a.add_argument('--credit', required=True)
     a.add_argument('--quality', type=int, default=70)
     o = a.parse_args()
+    o.out = o.out or f'public/data/scans/{o.id}'
 
     vol, zoom = load(o.volume)
     img8 = window(vol, o.modality)
@@ -92,6 +94,13 @@ def main():
     if seg is not None:
         man['palette'] = {str(k): v for k, v in palette.items()}
     json.dump(man, open(f'{o.out}/manifest.json', 'w'), indent=1)
+    lst = os.path.join(os.path.dirname(o.out.rstrip('/')), 'list.json')
+    items = json.load(open(lst)) if os.path.exists(lst) else []
+    items = [x for x in items if x['id'] != o.id] + [{'id': o.id, 'name': o.name, 'region': o.region}]
+    json.dump(items, open(lst, 'w'), indent=1)
+    if seg is not None:
+        import subprocess
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build_scan_index.py'), o.out], check=True)
     print(f'done: {total/1e6:.1f} MB of slices in {o.out}')
     if total > 12e6: print('warning: over 12 MB. Lower --n, --size or --quality before committing.')
 

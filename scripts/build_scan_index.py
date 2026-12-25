@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Writes public/data/slices/index.json: for each labelled structure, the slice (per direction) where it is centred.
-Run it after build_scan_slices.py when the scan has a segmentation:  python scripts/build_scan_index.py"""
+"""Writes public/data/scans/<id>/index.json: for each labelled structure, the slice (per direction) where it is centred.
+Run it after build_scan_slices.py when the scan has a segmentation:  python scripts/build_scan_index.py public/data/scans/<id>"""
 import json, sys
 import numpy as np
 from PIL import Image
 
-d = sys.argv[1] if len(sys.argv) > 1 else 'public/data/slices'
+d = sys.argv[1] if len(sys.argv) > 1 else sys.exit('usage: python scripts/build_scan_index.py public/data/scans/<id>')
 m = json.load(open(d + '/manifest.json'))
 pal = m.get('palette', {})
 idx = {lab: {} for lab in pal}

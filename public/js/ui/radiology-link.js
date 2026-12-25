@@ -1,9 +1,9 @@
 (() => {
   // "Scan slices" chip in the detail view. It opens our own page (sections/scan-slices.html).
   // If the tapped structure is one of the labelled structures in the scan (liver, kidney, ...), the page opens on its slice.
-  // It is shown only when scan data has been installed (public/data/slices/manifest.json).
+  // It is shown only when scan data has been installed (public/data/scans/list.json).
   // No link leaves the site.
-  let hasScan = null, labels = {};
+  let hasScan = null, scans = [], current = ''; // scans: [{ id, labels }]
 
   const RULES = [
     [/\bliver\b/, 'liver'], [/\bspleen\b/, 'spleen'], [/\bkidney\b|renal (cortex|medulla|pyramid|pelvis)/, 'kidney'],
@@ -12,8 +12,7 @@
     [/\bbladder\b/, 'urinary bladder'], [/\bcolon\b|large intestine|c(a)?ecum|sigmoid/, 'colon'],
     [/small (intestine|bowel)|jejunum|\bileum|duodenum/, 'small bowel']
   ];
-  const labelFor = (name) => {
-    const n = String(name || '').toLowerCase().replace(/superior/g, 'upper').replace(/inferior/g, 'lower');
+  const labelIn = (labels, n) => {
     const rule = RULES.find((r) => r[0].test(n));
     if (!rule) return null;
     let c = Object.keys(labels).filter((id) => labels[id].toLowerCase().indexOf(rule[1]) === 0);
@@ -22,6 +21,15 @@
       if (new RegExp('\\b' + w + '\\b').test(n) && f.length) c = f;
     });
     return c.length ? c[0] : null;
+  };
+  // First scan that has a matching labelled structure, else the first scan.
+  const target = (name) => {
+    const n = String(name || '').toLowerCase().replace(/superior/g, 'upper').replace(/inferior/g, 'lower');
+    for (const s of scans) {
+      const id = labelIn(s.labels, n);
+      if (id) return './sections/scan-slices.html?scan=' + encodeURIComponent(s.id) + '&s=' + id;
+    }
+    return './sections/scan-slices.html';
   };
 
   const chip = () => {
@@ -45,15 +53,20 @@
 
   const show = (name) => {
     const b = chip();
-    const aim = () => {
-      const id = labelFor(name);
-      b.href = './sections/scan-slices.html' + (id ? '?s=' + id : '');
-    };
+    current = name;
+    const aim = () => { b.href = target(current); };
     if (hasScan === null) {
       hasScan = false;
-      fetch('./data/slices/manifest.json', { cache: 'no-cache' })
+      fetch('./data/scans/list.json', { cache: 'no-cache' })
         .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((m) => { labels = m.labels || {}; hasScan = true; aim(); b.hidden = false; })
+        .then((list) => Promise.all(list.map((x) =>
+          fetch('./data/scans/' + x.id + '/manifest.json').then((r) => r.json())
+            .then((m) => ({ id: x.id, labels: m.labels || {} })).catch(() => null))))
+        .then((all) => {
+          scans = all.filter(Boolean);
+          hasScan = scans.length > 0;
+          aim(); b.hidden = !hasScan;
+        })
         .catch(() => { hasScan = false; });
     } else { aim(); b.hidden = !hasScan; }
   };

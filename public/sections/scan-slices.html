@@ -16,19 +16,30 @@ button.on{border-color:#ffd65a;color:#ffd65a}
 #bar{padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 10px);display:grid;gap:8px}
 #tabs{display:flex;gap:6px;flex-wrap:wrap}
 input[type=range]{width:100%}
+#names{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+#names button{flex:0 0 auto;padding:6px 10px;font-size:12px;border-radius:14px}
 #info{color:var(--mut);font-size:11.5px}
 #cap{position:absolute;left:8px;bottom:8px;background:#000a;padding:3px 7px;border-radius:8px;font-size:11.5px}
 </style></head><body><div id="app">
 <header><div><h1>Scan slices</h1><div class="sub" id="sub">Loading...</div></div><button id="back">Close</button></header>
 <div id="stage"><img id="base" alt="Scan slice"><img id="seg" alt="" hidden><div id="cap"></div></div>
-<div id="bar"><div id="tabs"></div><input id="rng" type="range" min="0" max="0" value="0" aria-label="Slice"><div><button id="lab" hidden>Show colours</button></div><div id="info"></div></div>
+<div id="bar"><div id="tabs"></div><div id="names" aria-label="Structures in this scan" hidden></div><input id="rng" type="range" min="0" max="0" value="0" aria-label="Slice"><div><button id="lab" hidden>Show colours</button></div><div id="info"></div></div>
 </div>
 <script>
 (function(){
   var M=null,IX=null,F=null,ax='axial',i=0,seg=false,$=function(x){return document.getElementById(x)};
   function url(a,k,s){return './../data/slices/'+a+'/'+String(k).padStart(3,'0')+(s?'_seg':'')+'.webp'}
   function pos(a){return F&&IX&&IX[F]&&IX[F][a]!=null?IX[F][a]:Math.floor(M.axes[a].count/2)}
+  function buildNames(){
+    var box=$('names'),ids=Object.keys(M.labels||{});
+    if(!IX||!M.axes[ax].seg||!ids.length)return;
+    box.hidden=false;box.innerHTML='';
+    ids.forEach(function(id){var b=document.createElement('button');b.textContent=M.labels[id];b.dataset.id=id;
+      b.onclick=function(){F=id;seg=true;$('lab').className='on';$('lab').textContent='Hide colours';$('sub').textContent=M.labels[id]+' \u00b7 '+M.name;i=pos(ax);draw()};
+      box.appendChild(b)});
+  }
   function draw(){
+    [].forEach.call($('names').children,function(c){c.className=c.dataset.id===F?'on':''});
     var n=M.axes[ax].count;i=Math.max(0,Math.min(n-1,i));$('rng').max=n-1;$('rng').value=i;
     $('base').src=url(ax,i,false);
     var has=M.axes[ax].seg;$('lab').hidden=!has;
@@ -44,7 +55,7 @@ input[type=range]{width:100%}
     return fetch('../data/slices/index.json').then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(ix){
       IX=ix;if(F&&!(m.labels&&m.labels[F]))F=null;
       if(F&&m.axes[ax].seg){seg=true;$('lab').className='on';$('lab').textContent='Hide colours';$('sub').textContent=m.labels[F]+' · '+m.name}
-      i=pos(ax);draw();
+      i=pos(ax);buildNames();draw();
     });
   }).catch(function(){$('sub').textContent='No scan data installed yet.'});
   $('rng').oninput=function(){i=+this.value;draw()};

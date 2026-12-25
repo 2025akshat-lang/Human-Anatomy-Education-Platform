@@ -3,86 +3,151 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Scan slices</title>
 <style>
-:root{color-scheme:dark;--bg:#050a0f;--panel:#0d161d;--ink:#e8f1f2;--mut:#8fa6ab;--acc:#5fb8a5}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#app{height:100%;display:flex;flex-direction:column}
-header{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 6px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-h1{font-size:18px;margin:0}.sub{color:var(--mut);font-size:12px}
-button{font:13px system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid #1d2f37;border-radius:12px;padding:8px 12px;cursor:pointer}
-button.on{border-color:#ffd65a;color:#ffd65a}
-#stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000}
-#stage img{position:absolute;max-width:100%;max-height:100%;image-rendering:auto}
-#seg{opacity:1}
-#bar{padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 10px);display:grid;gap:8px}
-#scans{display:flex;gap:6px;overflow-x:auto}
-#scans button{flex:0 0 auto}
-#tabs{display:flex;gap:6px;flex-wrap:wrap}
-input[type=range]{width:100%}
-#names{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-#names button{flex:0 0 auto;padding:6px 10px;font-size:12px;border-radius:14px}
-#info{color:var(--mut);font-size:11.5px}
-#cap{position:absolute;left:8px;bottom:8px;background:#000a;padding:3px 7px;border-radius:8px;font-size:11.5px}
-</style></head><body><div id="app">
-<header><div><h1>Scan slices</h1><div class="sub" id="sub">Loading...</div></div><button id="back">Close</button></header>
-<div id="stage"><img id="base" alt="Scan slice"><img id="seg" alt="" hidden><div id="cap"></div></div>
-<div id="bar"><div id="scans" hidden></div><div id="tabs"></div><div id="names" aria-label="Structures in this scan" hidden></div><input id="rng" type="range" min="0" max="0" value="0" aria-label="Slice"><div><button id="lab" hidden>Show colours</button></div><div id="info"></div></div>
+:root{color-scheme:dark;--bg:#050a0f;--panel:#0d161dee;--ink:#e8f1f2;--mut:#8fa6ab;--acc:#ffd65a;--line:#1d2f37}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 6px 14px;min-height:48px}
+#ttl{flex:1;min-width:0}
+#ttl b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ttl small{color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ib{width:44px;height:44px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0;cursor:pointer}
+.ib svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ib svg .f{fill:currentColor;fill-opacity:.35}
+.ib.on{color:var(--acc);border-color:#6b5a1e}
+.ib[hidden]{display:none}
+#stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;padding-right:58px;touch-action:pan-y}
+#frame{position:relative;display:inline-block;line-height:0}
+#base{display:block;max-width:calc(100vw - 58px);max-height:calc(100dvh - 48px - 52px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+#ov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#rail{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+#cap{position:absolute;left:10px;top:8px;background:#000a;padding:3px 8px;border-radius:9px;font-size:11.5px}
+#msg{position:absolute;left:14px;right:72px;top:50%;transform:translateY(-50%);text-align:center;color:var(--mut);display:none}
+#msg b{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}
+#msg button{margin-top:12px;font:13px system-ui;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 14px}
+#note{position:absolute;left:10px;right:68px;bottom:10px;display:flex;gap:8px;align-items:flex-start;background:#0d161df2;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px;font-size:12px;color:var(--mut)}
+#note .ib{width:30px;height:30px;border-radius:10px}#note .ib svg{width:16px;height:16px}
+#info{position:absolute;right:68px;top:50%;transform:translateY(-50%);width:min(250px,calc(100vw - 130px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--mut)}
+#info b{color:var(--ink)}
+#bar{display:flex;align-items:center;padding:6px 74px calc(env(safe-area-inset-bottom,0px) + 8px) 14px;min-height:52px}
+input[type=range]{width:100%;accent-color:#6fb5ff}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:46dvh;overflow:auto;background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-wrap:wrap;gap:8px;z-index:5}
+#sheet button{font:13px system-ui,sans-serif;color:var(--ink);background:#0b1a1f;border:1px solid var(--line);border-radius:14px;padding:8px 12px;cursor:pointer}
+#sheet button.on{border-color:#6b5a1e;color:var(--acc)}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="app">
+<div id="top"><div id="ttl"><b id="t1">Scan slices</b><small id="t2">Loading...</small></div>
+<button class="ib" id="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="stage">
+<div id="frame"><img id="base" alt="Scan slice" draggable="false"><canvas id="ov"></canvas></div>
+<div id="cap"></div>
+<div id="msg"><b id="m1"></b><span id="m2"></span><br><button id="mall">Browse all scans</button></div>
+<div id="note"><span id="notetxt">Example scan of one person. It is not the 3D model on screen and not for diagnosis.</span><button class="ib" id="noteX" aria-label="Dismiss" title="Dismiss"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="info" hidden></div>
+<div id="rail">
+<button class="ib" data-ax="sagittal" aria-label="Sagittal (side) view" title="Sagittal (side)"><svg viewBox="0 0 24 24"><path d="M5 9h10v10H5zM5 9l4-4h10l-4 4M19 5v10l-4 4"/><path class="f" d="M10 9l4-4v10l-4 4z"/></svg></button>
+<button class="ib" data-ax="coronal" aria-label="Coronal (front) view" title="Coronal (front)"><svg viewBox="0 0 24 24"><path d="M5 9h10v10H5zM5 9l4-4h10l-4 4M19 5v10l-4 4"/><path class="f" d="M5 9h10v10H5z"/></svg></button>
+<button class="ib" data-ax="axial" aria-label="Axial (cross-section) view" title="Axial (cross-section)"><svg viewBox="0 0 24 24"><path d="M5 9h10v10H5zM5 9l4-4h10l-4 4M19 5v10l-4 4"/><path class="f" d="M5 14h10l4-4H9z"/></svg></button>
+<button class="ib" id="bcol" aria-label="Show or hide colours" title="Colours"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button class="ib" id="bnames" aria-label="Structures" title="Structures"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></button>
+<button class="ib" id="bscans" aria-label="Choose scan" title="Scans" hidden><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg></button>
+<button class="ib" id="binfo" aria-label="Credit and licence" title="Credit and licence"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+</div>
+<div id="sheet" hidden></div>
+</div>
+<div id="bar"><input id="rng" type="range" min="0" max="0" value="0" aria-label="Slice"></div>
 </div>
 <script>
 (function(){
-  var SC=null,LIST=[],M=null,IX=null,F=null,ax='axial',i=0,seg=false,$=function(x){return document.getElementById(x)};
+  var $=function(x){return document.getElementById(x)};
+  var SC=null,LIST=[],M=null,IX=null,F=null,CTX=null,ax='axial',i=0,colours=false,tok=0,sheetKind=null;
+  var q=new URLSearchParams(location.search);
+  F=q.get('s');CTX=q.get('ctx');
   function base(){return '../data/scans/'+SC+'/'}
   function url(a,k,s){return base()+a+'/'+String(k).padStart(3,'0')+(s?'_seg':'')+'.webp'}
   function pos(a){return F&&IX&&IX[F]&&IX[F][a]!=null?IX[F][a]:Math.floor(M.axes[a].count/2)}
-  function buildNames(){
-    var box=$('names'),ids=Object.keys(M.labels||{});box.hidden=true;
-    if(!IX||!M.axes[ax].seg||!ids.length)return;
-    box.hidden=false;box.innerHTML='';
-    ids.forEach(function(id){var b=document.createElement('button');b.textContent=M.labels[id];b.dataset.id=id;
-      b.onclick=function(){F=id;seg=true;$('lab').className='on';$('lab').textContent='Hide colours';$('sub').textContent=M.labels[id]+' \u00b7 '+M.name;i=pos(ax);draw()};
-      box.appendChild(b)});
+  function hide(el,h){el.hidden=h}
+  function note(){var seen=false;try{seen=sessionStorage.getItem('scanNoteSeen')==='1'}catch(e){}hide($('note'),seen)}
+  $('noteX').onclick=function(){hide($('note'),true);try{sessionStorage.setItem('scanNoteSeen','1')}catch(e){}};
+
+  function paint(img,t){
+    var c=$('ov'),x=c.getContext('2d');c.width=img.naturalWidth;c.height=img.naturalHeight;x.clearRect(0,0,c.width,c.height);
+    x.drawImage(img,0,0);
+    if(F&&M.palette&&M.palette[F]){
+      var d=x.getImageData(0,0,c.width,c.height),p=d.data,col=M.palette[F];
+      for(var k=0;k<p.length;k+=4){
+        if(p[k+3]<40||Math.abs(p[k]-col[0])+Math.abs(p[k+1]-col[1])+Math.abs(p[k+2]-col[2])>24)p[k+3]=0;else p[k+3]=190;
+      }
+      x.putImageData(d,0,0);
+    }
   }
   function draw(){
-    [].forEach.call($('names').children,function(c){c.className=c.dataset.id===F?'on':''});
+    if(!M)return;
     var n=M.axes[ax].count;i=Math.max(0,Math.min(n-1,i));$('rng').max=n-1;$('rng').value=i;
     $('base').src=url(ax,i,false);
-    var has=M.axes[ax].seg;$('lab').hidden=!has;
-    var s=$('seg');if(has&&seg){s.hidden=false;s.src=url(ax,i,true)}else s.hidden=true;
     $('cap').textContent=ax[0].toUpperCase()+ax.slice(1)+' '+(i+1)+' / '+n;
+    [].forEach.call(document.querySelectorAll('[data-ax]'),function(b){b.className='ib'+(b.dataset.ax===ax?' on':'')});
+    var has=M.axes[ax].seg;hide($('bcol'),!has);$('bcol').className='ib'+(colours?' on':'');
+    var c=$('ov');
+    if(has&&colours){
+      var t=++tok,im=new Image();im.onload=function(){if(t===tok){c.style.display='block';paint(im,t)}};im.src=url(ax,i,true);
+    }else{tok++;c.style.display='none'}
   }
+  function title(){
+    $('t1').textContent=(F&&M.labels&&M.labels[F])?M.labels[F]:'Scan slices';
+    $('t2').textContent=M.name+' ('+M.modality+')'+(F?' · only this structure coloured':'');
+    $('info').innerHTML='<b>'+M.name+'</b><br>'+M.note+'<br><br>Credit: '+M.credit+'<br>Licence: '+M.license;
+  }
+  function pick(id){F=id;colours=!!id||colours;if(id)colours=true;title();i=pos(ax);draw();closeSheet()}
+  function closeSheet(){hide($('sheet'),true);sheetKind=null;$('bnames').className='ib';$('bscans').className='ib'}
+  function openSheet(kind){
+    if(sheetKind===kind){closeSheet();return}
+    closeSheet();sheetKind=kind;var box=$('sheet');box.innerHTML='';
+    if(kind==='names'){
+      var all=document.createElement('button');all.textContent='All structures';all.className=F?'':'on';all.onclick=function(){F=null;colours=true;title();i=pos(ax);draw();closeSheet()};box.appendChild(all);
+      Object.keys(M.labels||{}).forEach(function(id){var b=document.createElement('button');b.textContent=M.labels[id];b.className=id===F?'on':'';b.onclick=function(){pick(id)};box.appendChild(b)});
+      $('bnames').className='ib on';
+    }else{
+      LIST.forEach(function(x){var b=document.createElement('button');b.textContent=x.name;b.className=x.id===SC?'on':'';b.onclick=function(){F=null;closeSheet();load(x.id)};box.appendChild(b)});
+      $('bscans').className='ib on';
+    }
+    hide(box,false);
+  }
+  function showMsg(a,b){$('m1').textContent=a;$('m2').textContent=b;$('msg').style.display='block';$('frame').style.visibility='hidden';$('rail').style.display='none';hide($('note'),true);hide($('bar'),true)}
   function load(id){
-    SC=id;F=F&&LIST.length?F:null;
+    SC=id;
     fetch(base()+'manifest.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(m){
-      M=m;seg=false;$('lab').className='';$('lab').textContent='Show colours';
-      $('sub').textContent=m.name+' ('+m.modality+')';
-      $('info').textContent=m.note+' Credit: '+m.credit+'. Licence: '+m.license+'.';
-      ax=m.axes[ax]?ax:Object.keys(m.axes)[0];
-      $('tabs').innerHTML='';
-      Object.keys(m.axes).forEach(function(a){var b=document.createElement('button');b.textContent=a[0].toUpperCase()+a.slice(1);b.className=a===ax?'on':'';b.dataset.ax=a;
-        b.onclick=function(){ax=a;i=pos(a);[].forEach.call($('tabs').children,function(c){c.className=c===b?'on':''});draw()};$('tabs').appendChild(b)});
+      M=m;ax=m.axes[ax]?ax:Object.keys(m.axes)[0];
+      Object.keys(m.axes);
+      [].forEach.call(document.querySelectorAll('[data-ax]'),function(b){hide(b,!m.axes[b.dataset.ax])});
       return fetch(base()+'index.json').then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(ix){
         IX=ix;if(F&&!(m.labels&&m.labels[F]))F=null;
-        if(F&&m.axes[ax].seg){seg=true;$('lab').className='on';$('lab').textContent='Hide colours';$('sub').textContent=m.labels[F]+' \u00b7 '+m.name}
-        i=pos(ax);buildNames();draw();
+        colours=!!F&&!!m.axes[ax].seg;
+        hide($('bnames'),!(m.labels&&Object.keys(m.labels).length&&m.axes[ax].seg));
+        title();i=pos(ax);draw();
       });
-    }).catch(function(){$('sub').textContent='No scan data installed yet.'});
+    }).catch(function(){showMsg('No scan data installed yet.','')});
   }
-  function buildPicker(){
-    var box=$('scans');if(LIST.length<2){box.hidden=true;return}
-    box.hidden=false;box.innerHTML='';
-    LIST.forEach(function(x){var b=document.createElement('button');b.textContent=x.name;b.dataset.id=x.id;b.className=x.id===SC?'on':'';
-      b.onclick=function(){F=null;[].forEach.call(box.children,function(c){c.className=c===b?'on':''});load(x.id)};box.appendChild(b)});
-  }
-  var q=new URLSearchParams(location.search);F=q.get('s');
-  fetch('../data/scans/list.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){
-    LIST=l;var want=q.get('scan');var pick=l.filter(function(x){return x.id===want})[0]||l[0];
-    if(!pick)throw 0;buildPicker();load(pick.id);
-  }).catch(function(){$('sub').textContent='No scan data installed yet.'});
+  document.querySelectorAll('[data-ax]').forEach(function(b){b.onclick=function(){ax=b.dataset.ax;i=pos(ax);draw()}});
+  $('bcol').onclick=function(){colours=!colours;draw()};
+  $('bnames').onclick=function(){openSheet('names')};
+  $('bscans').onclick=function(){openSheet('scans')};
+  $('binfo').onclick=function(){$('info').hidden=!$('info').hidden;$('binfo').className='ib'+($('info').hidden?'':' on')};
   $('rng').oninput=function(){i=+this.value;draw()};
-  $('lab').onclick=function(){seg=!seg;this.className=seg?'on':'';this.textContent=seg?'Hide colours':'Show colours';draw()};
-  $('back').onclick=function(){if(window.parent!==window){parent.postMessage({type:'scan:close'},location.origin)}else if(history.length>1)history.back();else location.href='../human-atlas-3d.html'};
-  /* scrub with horizontal drag on the image too */
-  var sx=null;$('stage').addEventListener('pointerdown',function(e){sx=e.clientX});
+  $('close').onclick=function(){if(window.parent!==window)parent.postMessage({type:'scan:close'},location.origin);else if(history.length>1)history.back();else location.href='../human-atlas-3d.html'};
+  $('mall').onclick=function(){CTX=null;location.search=''};
+  var sx=null;$('stage').addEventListener('pointerdown',function(e){if(e.target.closest('.ib,#sheet,#note,#info'))return;sx=e.clientX});
   addEventListener('pointerup',function(){sx=null});
   $('stage').addEventListener('pointermove',function(e){if(sx==null||!M)return;var d=e.clientX-sx;if(Math.abs(d)>8){i+=d>0?1:-1;sx=e.clientX;draw()}});
+  hide($('info'),true);note();
+
+  fetch('../data/scans/list.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){
+    LIST=l;if(!l.length)throw 0;
+    hide($('bscans'),!(l.length>1&&!F));
+    if(CTX&&!F){$('t2').textContent='';showMsg('No example scan for "'+CTX+'" yet.','The example scans cover only the structures listed in them.');return}
+    var want=q.get('scan');var pickd=l.filter(function(x){return x.id===want})[0]||l[0];
+    load(pickd.id);
+  }).catch(function(){showMsg('No scan data installed yet.','')});
 })();
 </script></body></html>

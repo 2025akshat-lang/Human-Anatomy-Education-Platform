@@ -25,3 +25,13 @@ A tapped structure opens the first scan that has a matching label (rules in `pub
 - Licence and credit are written into `manifest.json` and shown on the page.
 - No quiz or scoring features.
 - Pages limit: the site must stay under 1 GB and traffic under about 100 GB a month. Slices load only when the page is opened.
+
+## Colab notebook (easiest way)
+Open `notebooks/build_scan.ipynb` in Colab:
+https://colab.research.google.com/github/2025akshat-lang/Human-Anatomy-Education-Platform/blob/main/notebooks/build_scan.ipynb
+Pick `ct-body` or `ct-head`, run all cells, and a zip downloads. Unzip it into `public/data/scans/` and add the scan to `list.json`.
+
+## Licences
+- TotalSegmentator CT small subset: CC BY 4.0 (zenodo.org/records/10047263). Credit is required and added by the notebook.
+- TotalSegmentator MRI: CC BY-NC-SA 2.0 (zenodo.org/records/14710732). Non-commercial and share-alike. Use only if the site stays non-commercial, and cite arXiv 2405.19492.
+- To check any dataset: open its Zenodo page and read the "License" box on the right side.

@@ -3,5 +3,10 @@
   "id": "ct-body",
   "name": "Body CT",
   "region": "Chest and abdomen"
+ },
+ {
+  "id": "ct-head",
+  "name": "Head CT",
+  "region": "Head and neck"
  }
 ]

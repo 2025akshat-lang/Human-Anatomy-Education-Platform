@@ -544,7 +544,7 @@ pick.forEach(m=>{const d=m.userData;if(d.info[0]=='[')return;
 function xanim(on,t,hb){const c=on?(Math.sin(t*2)+1)/2:0;MUL.forEach(m=>{const k=on?(m.userData.act=='bi'?c:1-c):0,b=m.userData.bs;m.scale.set(b.x*(1+.22*k),b.y*(1-.1*k),b.z*(1+.22*k))});if(CM)CM.scale.copy(CM.userData.bs).multiplyScalar(1+.15*hb)}
 const baseR=()=>C.aspect<.8?16.5:11;
 const initialOrientation=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-.1);
-const V={q:initialOrientation.clone(),r:baseR(),t:new T.Vector3(0,4.6,0)},W={q:initialOrientation.clone(),r:baseR(),t:new T.Vector3(0,4.6,0)};
+const V={q:initialOrientation.clone(),r:baseR(),t:new T.Vector3(0,4.6,0),px:0},W={q:initialOrientation.clone(),r:baseR(),t:new T.Vector3(0,4.6,0),px:0};
 const cameraOffset=new T.Vector3();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const interactionLocks={rotation:true,tilt:true,pan:true,zoom:true};
@@ -565,12 +565,12 @@ const dimmed=focusMode==='Off'?selm&&m!==selm:(selm||columnFocus)&&!isFocusedMes
 function applyL(){Object.keys(L).forEach(k=>G[k].visible=L[k]);G.female.visible=(currentSex==='female'||currentSex==='pregnancy')&&L.organs;G.male.visible=currentSex==='male'&&L.organs;G.pregnancy.visible=currentSex==='pregnancy'&&L.organs;HumanAtlasLayers.sync($('#ch'),L);paint();if(mode=='3D')ban(L.muscles&&CAP?'Muscle types: Skeletal = red, striated, voluntary | Cardiac = dark red, branched | Smooth = pale, spindle':'')}
 function sel(m){restoreIsolated();if(columnFocus)ban('');columnFocus=false;selm=m;const bb=new T.Box3();pick.forEach(part=>{if(part.userData.name!==m.userData.name)return;for(let parent=part;parent;parent=parent.parent)if(!parent.visible)return;bb.expandByObject(part)});if(bb.isEmpty())bb.setFromObject(m);
  const center=bb.getCenter(new T.Vector3()),size=bb.getSize(new T.Vector3());
- W.t.set(0,clamp(center.y,.3,9.2),0);
+ W.t.set(0,clamp(center.y,.3,9.2),0);W.px=0;
  const boundsRadius=size.length()/2+new T.Vector3(center.x,center.y-W.t.y,center.z).length(),halfFov=C.fov*Math.PI/360,horizontalHalfFov=Math.atan(Math.tan(halfFov)*C.aspect);
  W.r=clamp(boundsRadius/Math.sin(Math.min(halfFov,horizontalHalfFov))*1.12,2.6,30);
  $('#nm').textContent=m.userData.name;capUI();$('#card').hidden=false;applyFocusVisibility();paint()}
-function focusColumn(){restoreIsolated();selm=null;columnFocus=true;$('#card').hidden=true;W.t.set(0,6,0);W.r=10.5;applyFocusVisibility();paint();ban('Vertebral column - tap a vertebra to open it')}
-function clr(){restoreIsolated();selm=null;columnFocus=false;$('#card').hidden=true;W.t.set(0,cameraHome.t.y,0);W.r=cameraHome.r;W.q.copy(cameraHome.q);paint()}
+function focusColumn(){restoreIsolated();selm=null;columnFocus=true;$('#card').hidden=true;W.t.set(0,6,0);W.px=0;W.r=10.5;applyFocusVisibility();paint();ban('Vertebral column - tap a vertebra to open it')}
+function clr(){restoreIsolated();selm=null;columnFocus=false;$('#card').hidden=true;W.t.set(0,cameraHome.t.y,0);W.px=0;W.r=cameraHome.r;W.q.copy(cameraHome.q);paint()}
 function view(v){if(v=='reset'){clr();return}
  const yaw={front:0,side:Math.PI/2,back:Math.PI,top:0}[v],pitch=v=='top'?-Math.PI/2:-.1;
  if(yaw!==undefined){const turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw);W.q.setFromAxisAngle(new T.Vector3(1,0,0),pitch).premultiply(turn)}}
@@ -2785,7 +2785,7 @@ function drag(h,box){let sx=0,sy=0,ox=0,oy=0,dn=false;
 drag($('#nm'),$('#card'));drag($('#ban'),$('#ban'));
 /* ---- LOOP ---- */
 function zm(f){if(interactionLocks.zoom)return;W.r=clamp(W.r*f,.4,30);W.t.x=0;W.t.z=0}
-function pan(dx,dy){if(interactionLocks.pan)return;const scale=2*V.r*Math.tan(C.fov*Math.PI/360)/Math.max(innerHeight,1);W.t.y=clamp(W.t.y+dy*scale,.3,9.2);W.t.x=0;W.t.z=0}
+function pan(dx,dy){if(interactionLocks.pan)return;const scale=2*V.r*Math.tan(C.fov*Math.PI/360)/Math.max(innerHeight,1);W.t.y=clamp(W.t.y+dy*scale,.3,9.2);W.px=clamp(W.px-dx*scale,-3,3);W.t.x=0;W.t.z=0}
 function rotate(dx,dy){if(!interactionLocks.rotation){const yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-dx*.008);W.q.premultiply(yaw)}
  if(!interactionLocks.tilt){const right=new T.Vector3(1,0,0).applyQuaternion(W.q),pitch=new T.Quaternion().setFromAxisAngle(right,dy*.008);W.q.premultiply(pitch).normalize()}}
 function roll(angle){if(interactionLocks.rotation)return;const axis=new T.Vector3(0,0,1).applyQuaternion(W.q),turn=new T.Quaternion().setFromAxisAngle(axis,angle);W.q.premultiply(turn).normalize()}
@@ -2849,8 +2849,9 @@ const hg=new T.BufferGeometry();hg.setAttribute('position',new T.Float32BufferAt
 const clk=new T.Clock();
 (function loop(){requestAnimationFrame(loop);const t=clk.getElapsedTime(),nw=performance.now(),dt=Math.min(.05,(nw-(loop.l||nw))/1000),f=1-Math.exp(-dt*10);loop.l=nw;
  W.t.x=0;W.t.z=0;V.t.x=0;V.t.z=0;
- V.q.slerp(W.q,f).normalize();V.r+=(W.r-V.r)*f;V.t.lerp(W.t,f);V.t.x=0;V.t.z=0;
- C.position.copy(cameraOffset.set(0,0,V.r).applyQuaternion(V.q).add(V.t));C.up.set(0,1,0).applyQuaternion(V.q);C.lookAt(V.t);
+ V.q.slerp(W.q,f).normalize();V.r+=(W.r-V.r)*f;V.t.lerp(W.t,f);V.t.x=0;V.t.z=0;V.px+=(W.px-V.px)*f;
+ const panOff=new T.Vector3(V.px,0,0).applyQuaternion(V.q),panTg=V.t.clone().add(panOff);
+ C.position.copy(cameraOffset.set(0,0,V.r).applyQuaternion(V.q).add(panTg));C.up.set(0,1,0).applyQuaternion(V.q);C.lookAt(panTg);
  const a=mode=='5D',hb=a?HeartBeat.state().v:0,br=a?(Math.sin(t*Math.PI*.5)+1)/2:0;
  heart.scale.copy(heart.userData.bs).multiplyScalar(1+.15*hb);
  lungs.forEach(l=>l.scale.set(l.userData.bs.x*(1+.07*br),l.userData.bs.y*(1+.1*br),l.userData.bs.z*(1+.07*br)));

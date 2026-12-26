@@ -111,6 +111,7 @@
     hide: '<path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3 3.4M6.5 7.5C4 9.2 3 12 3 12s4 6 9 6c1.2 0 2.3-.3 3.3-.7"/>',
     rotate: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',
     swap: '<path d="M7 7h13l-3-3M17 17H4l3 3"/>',
+    scan: '<path d="M4 7l8-4 8 4-8 4z"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4"/>',
     reset: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'
   };
   /* Side buttons: a small SVG symbol with a short caption under it. */
@@ -146,6 +147,17 @@
     var sp = sideBtn(mk('button', {}, btns), 'rotate', 'Auto-rotate'); sp.setAttribute('aria-pressed', 'false');
     sp.onclick = function () { st.auto = !st.auto; sp.setAttribute('aria-pressed', String(st.auto)); };
     sideBtn(mk('button', { id: 'resetBtn', onclick: function () { resetView(); } }, btns), 'reset', 'Reset view');
+    /* "Scan" button: shown only when the atlas has an example CT/MRI that contains this organ. */
+    if (embedded) {
+      window.addEventListener('message', function (e) {
+        var d = e.data;
+        if (e.origin !== location.origin || !d || d.type !== 'scan:avail' || !d.ok || d.name !== cfg.title || $('scanBtn')) return;
+        var scb = sideBtn(mk('button', { id: 'scanBtn' }), 'scan', 'Scan');
+        scb.onclick = function () { parent.postMessage({ type: 'scan:open', name: cfg.title }, location.origin); };
+        btns.insertBefore(scb, sp);
+      });
+      parent.postMessage({ type: 'scan:query', name: cfg.title }, location.origin);
+    }
     if (!isBone) keys.forEach(function (k) {
       var row = mk('label', {}, L), sw = mk('i', {}, row); sw.style.background = hex(k);
       var cb = mk('input', { type: 'checkbox', checked: !/^sec_/.test(k) }, row); cb.dataset.key = k;

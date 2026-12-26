@@ -61,11 +61,12 @@ input[type=range]{width:100%;accent-color:#6fb5ff}
 <script>
 (function(){
   var $=function(x){return document.getElementById(x)};
-  var SC=null,LIST=[],M=null,IX=null,F=null,CTX=null,ax='axial',i=0,colours=false,tok=0,sheetKind=null;
+  var SC=null,LIST=[],M=null,IX=null,RG=null,LOCK=false,F=null,CTX=null,ax='axial',i=0,colours=false,tok=0,sheetKind=null;
   var q=new URLSearchParams(location.search);
-  F=q.get('s');CTX=q.get('ctx');
+  F=q.get('s');CTX=q.get('ctx');LOCK=!!F;
   function base(){return '../data/scans/'+SC+'/'}
   function url(a,k,s){return base()+a+'/'+String(k).padStart(3,'0')+(s?'_seg':'')+'.webp'}
+  function rng(a){var r=LOCK&&F&&RG&&RG[F]&&RG[F][a];return r?r:[0,M.axes[a].count-1]}
   function pos(a){return F&&IX&&IX[F]&&IX[F][a]!=null?IX[F][a]:Math.floor(M.axes[a].count/2)}
   function hide(el,h){el.hidden=h}
   function note(){var seen=false;try{seen=sessionStorage.getItem('scanNoteSeen')==='1'}catch(e){}hide($('note'),seen)}
@@ -84,7 +85,7 @@ input[type=range]{width:100%;accent-color:#6fb5ff}
   }
   function draw(){
     if(!M)return;
-    var n=M.axes[ax].count;i=Math.max(0,Math.min(n-1,i));$('rng').max=n-1;$('rng').value=i;
+    var n=M.axes[ax].count,r=rng(ax);i=Math.max(r[0],Math.min(r[1],i));$('rng').min=r[0];$('rng').max=r[1];$('rng').value=i;
     $('base').src=url(ax,i,false);
     $('cap').textContent=ax[0].toUpperCase()+ax.slice(1)+' '+(i+1)+' / '+n;
     [].forEach.call(document.querySelectorAll('[data-ax]'),function(b){b.className='ib'+(b.dataset.ax===ax?' on':'')});
@@ -96,7 +97,7 @@ input[type=range]{width:100%;accent-color:#6fb5ff}
   }
   function title(){
     $('t1').textContent=(F&&M.labels&&M.labels[F])?M.labels[F]:'Scan slices';
-    $('t2').textContent=M.name+' ('+M.modality+')'+(F?' · only this structure coloured':'');
+    $('t2').textContent=M.name+' ('+M.modality+')'+(F?(LOCK?' · this structure only':' · only this structure coloured'):'');
     $('info').innerHTML='<b>'+M.name+'</b><br>'+M.note+'<br><br>Credit: '+M.credit+'<br>Licence: '+M.license;
   }
   function pick(id){F=id;colours=!!id||colours;if(id)colours=true;title();i=pos(ax);draw();closeSheet()}
@@ -121,10 +122,11 @@ input[type=range]{width:100%;accent-color:#6fb5ff}
       M=m;ax=m.axes[ax]?ax:Object.keys(m.axes)[0];
       Object.keys(m.axes);
       [].forEach.call(document.querySelectorAll('[data-ax]'),function(b){hide(b,!m.axes[b.dataset.ax])});
-      return fetch(base()+'index.json').then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(ix){
-        IX=ix;if(F&&!(m.labels&&m.labels[F]))F=null;
+      return Promise.all([fetch(base()+'index.json').then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
+        fetch(base()+'range.json').then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(a){
+        var ix=a[0];RG=a[1];IX=ix;if(F&&!(m.labels&&m.labels[F]))F=null;
         colours=!!F&&!!m.axes[ax].seg;
-        hide($('bnames'),!(m.labels&&Object.keys(m.labels).length&&m.axes[ax].seg));
+        hide($('bnames'),LOCK||!(m.labels&&Object.keys(m.labels).length&&m.axes[ax].seg));
         title();i=pos(ax);draw();
       });
     }).catch(function(){showMsg('No scan data installed yet.','')});
@@ -140,11 +142,26 @@ input[type=range]{width:100%;accent-color:#6fb5ff}
   var sx=null;$('stage').addEventListener('pointerdown',function(e){if(e.target.closest('.ib,#sheet,#note,#info'))return;sx=e.clientX});
   addEventListener('pointerup',function(){sx=null});
   $('stage').addEventListener('pointermove',function(e){if(sx==null||!M)return;var d=e.clientX-sx;if(Math.abs(d)>8){i+=d>0?1:-1;sx=e.clientX;draw()}});
+  function closeInfo(){hide($('info'),true);$('binfo').className='ib'}
+  // Tap outside, or swipe down, closes the open sheet / info card. With nothing open, a long swipe down closes the viewer.
+  $('stage').addEventListener('click',function(e){if(e.target.closest('.ib,#sheet,#info,#note'))return;closeSheet();closeInfo()});
+  var ty=null,tx=null,tin=null;
+  function tstart(e,where){var t=e.touches[0];ty=t.clientY;tx=t.clientX;tin=where}
+  function tend(e){
+    if(ty==null)return;var t=e.changedTouches[0],dy=t.clientY-ty,dx=t.clientX-tx,w=tin;ty=null;
+    if(dy<50||Math.abs(dx)>dy/1.5)return;
+    if(w==='sheet'){if($('sheet').scrollTop<=0)closeSheet();return}
+    if(!$('sheet').hidden||!$('info').hidden){closeSheet();closeInfo();return}
+    if(dy>110)$('close').click();
+  }
+  $('sheet').addEventListener('touchstart',function(e){tstart(e,'sheet')},{passive:true});
+  $('stage').addEventListener('touchstart',function(e){if(e.target.closest('#sheet,.ib,#note'))return;tstart(e,'stage')},{passive:true});
+  addEventListener('touchend',tend,{passive:true});addEventListener('touchcancel',function(){ty=null},{passive:true});
   hide($('info'),true);note();
 
   fetch('../data/scans/list.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){
     LIST=l;if(!l.length)throw 0;
-    hide($('bscans'),!(l.length>1&&!F));
+    hide($('bscans'),!(l.length>1&&!F&&!LOCK));
     if(CTX&&!F){$('t2').textContent='';showMsg('No example scan for "'+CTX+'" yet.','The example scans cover only the structures listed in them.');return}
     var want=q.get('scan');var pickd=l.filter(function(x){return x.id===want})[0]||l[0];
     load(pickd.id);

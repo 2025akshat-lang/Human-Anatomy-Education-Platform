@@ -3,7 +3,10 @@
   // Opens our own page (sections/scan-slices.html) inside an overlay iframe (?embed=1).
   // If a structure with a labelled scan was tapped, it opens on its slice.
   // Shown only when scan data is installed (public/data/scans/list.json).
-  let hasScan = null, scans = [], current = '';
+  let hasScan = null, scans = [], current = '', loaded = false;
+  const waiting = [];
+  const whenLoaded = (cb) => { if (loaded) cb(); else waiting.push(cb); };
+  const flush = () => { loaded = true; while (waiting.length) { try { waiting.shift()(); } catch (e) { /* ignore */ } } };
 
   const RULES = [
     [/\bliver\b/, 'liver'], [/\bspleen\b/, 'spleen'],
@@ -14,7 +17,10 @@
     [/o?esophag/, 'esophagus'], [/trachea/, 'trachea'],
     [/\bbladder\b/, 'urinary bladder'],
     [/\bcolon\b|large intestine|c(a)?ecum|sigmoid/, 'colon'],
-    [/small (intestine|bowel)|jejunum|\bileum|duodenum/, 'small bowel']
+    [/small (intestine|bowel)|jejunum|\bileum|duodenum/, 'small bowel'],
+    [/\bbrain\b|cerebr|cerebell|brainstem/, 'brain'],
+    [/skull|cranium|cranial bone/, 'skull'], [/thyroid/, 'thyroid'],
+    [/clavic/, 'clavicula'], [/vertebra/, 'vertebrae']
   ];
 
   const labelIn = (labels, n) => {
@@ -26,7 +32,22 @@
       const f = c.filter((id) => labels[id].toLowerCase().indexOf(w) > -1);
       if (new RegExp('\\b' + w + '\\b').test(n) && f.length) c = f;
     });
+    if (rule[1] === 'vertebrae') {
+      const m = /\bc([1-7])\b/.exec(n);
+      c = m ? c.filter((id) => labels[id].toLowerCase().indexOf('c' + m[1]) > -1) : [];
+    }
     return c.length ? c[0] : null;
+  };
+
+  // Returns the scan link for a structure that really has a labelled scan, otherwise null.
+  const match = (name) => {
+    const n = String(name || '').toLowerCase()
+      .replace(/superior/g, 'upper').replace(/inferior/g, 'lower');
+    for (const s of scans) {
+      const id = labelIn(s.labels, n);
+      if (id) return './sections/scan-slices.html?scan=' + encodeURIComponent(s.id) + '&s=' + id;
+    }
+    return null;
   };
 
   const target = (name) => {
@@ -51,6 +72,16 @@
   };
   window.addEventListener('message', (e) => {
     if (e.origin === location.origin && e.data && e.data.type === 'scan:close') closeScan();
+  });
+  // The organ viewer (brain, heart, ...) asks if its organ has a scan and, if so, shows a Scan button.
+  window.addEventListener('message', (e) => {
+    const d = e.data;
+    if (e.origin !== location.origin || !d || !e.source) return;
+    if (d.type === 'scan:query') {
+      whenLoaded(() => e.source.postMessage({ type: 'scan:avail', name: d.name, ok: !!match(d.name) }, location.origin));
+    } else if (d.type === 'scan:open') {
+      whenLoaded(() => { const u = match(d.name); if (u) openScan(u); });
+    }
   });
   const openScan = (url) => {
     closeScan();
@@ -111,9 +142,9 @@
       .then((all) => {
         scans = all.filter(Boolean);
         hasScan = scans.length > 0;
-        aim();
+        aim(); flush();
       })
-      .catch(() => { hasScan = false; aim(); });
+      .catch(() => { hasScan = false; aim(); flush(); });
   };
 
   const show = (name) => {

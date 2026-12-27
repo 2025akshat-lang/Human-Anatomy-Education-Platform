@@ -98,12 +98,44 @@ const A=[
 ["b01-temporopolar-cortex","Temporopolar cortex","temporal lobe",0xf2a03c,"e",[1.35,-0.5,-1.2,0.1,0.16,0.14],0.95,0,0],
 ["b01-posterior-insular-cortex","Posterior insular cortex","insula",0xe8b84a,"e",[1.03,-0.12,0.0,0.045,0.13,0.2],0.95,1,[1.03,0.05,0.0]]
 ];
+const DEEP_B01 = new Set(["b01-anterior-insular-cortex", "b01-transverse-temporal-gyri"]);
+const B01_GLB_URL = "./organs/models/brain-b01-lateral.glb";
 const base=N[1];
-N[1]=c=>{const o=base(c);const {sp,tb}=c;const L=[];
- A.forEach(d=>{const txt=(d[0]&&info(d[0]))||(d[1]+': '+d[2]+'. Educational schematic; description pending validation.'),P=part(d[1],txt+' [Group: '+d[2]+']',d[7]);
-  if(d[4]==='e'){const g=d[5];sp(g[0],g[1],g[2],g[3],g[4],g[5],d[3],P,d[6])}else d[5].forEach(p=>tb(p,d[9],d[3],P,d[6]));
-  if(d[8])L.push([d[1],d[8]])});
- if(L.length)c.lb(L);return o};
+const _origN1 = function(c){
+  const o = base(c);
+  try {
+    const T = window.THREE;
+    const Loader = T && (T.GLTFLoader || window.GLTFLoader);
+    if (Loader && o && o.add) {
+      const deep = [];
+      new Loader().load(B01_GLB_URL, (gltf) => {
+        const root = gltf.scene;
+        root.name = "b01-destrieux-lateral-cortex";
+        root.traverse((m) => {
+          if (!m.isMesh) return;
+          if (m.geometry && m.geometry.computeVertexNormals) {
+            m.geometry.computeVertexNormals();
+          }
+          if (DEEP_B01.has(m.name)) {
+            m.visible = false;
+            deep.push(m);
+          }
+        });
+        o.children.slice().forEach((ch) => {
+          if (ch !== root) ch.visible = false;
+        });
+        o.userData = o.userData || {};
+        o.userData.b01DeepMeshes = deep;
+        o.userData.setDeepVisible = (flag) => deep.forEach((m) => { m.visible = !!flag; });
+        o.add(root);
+      });
+    }
+  } catch (e) {
+    console.warn("s01-lobes-gyri-3d.js: GLB upgrade fallback", e);
+  }
+  return o;
+};
+N[1] = _origN1;
 try{if(window.BrainReg&&window.BrainReg.define){window.BrainReg.define(["b01-pars-opercularis","b01-pars-triangularis","b01-pars-orbitalis","b01-frontal-operculum","b01-paracentral-lobule","b01-medial-frontal-gyrus","b01-anterior-cingulate-gyrus","b01-posterior-cingulate-gyrus","b01-cingulate-isthmus","b01-subcallosal-area","b01-paraterminal-gyrus","b01-orbitofrontal-cortex","b01-gyrus-rectus","b01-medial-orbital-gyrus","b01-lateral-orbital-gyrus","b01-posterior-orbital-gyrus","b01-olfactory-sulcus","b01-orbital-sulci","b01-superior-frontal-sulcus","b01-inferior-frontal-sulcus","b01-parietal-operculum","b01-inferior-parietal-lobule","b01-precuneus","b01-cuneus","b01-lingual-gyrus","b01-fusiform-gyrus","b01-collateral-sulcus","b01-occipitotemporal-sulcus","b01-superior-occipital-gyrus","b01-middle-occipital-gyrus","b01-inferior-occipital-gyrus","b01-transverse-occipital-sulcus","b01-superior-temporal-sulcus","b01-middle-temporal-sulcus","b01-inferior-temporal-sulcus","b01-planum-temporale","b01-planum-polare","b01-temporal-operculum","b01-uncus","b01-perirhinal-cortex","b01-ectorhinal-cortex","b01-insular-short-gyri","b01-insular-long-gyrus","b01-central-insular-sulcus","b01-circular-sulcus-of-insula","b01-frontal-aslant-tract-region","b01-temporopolar-cortex","b01-posterior-insular-cortex"].map(id=>({id:id,status:'m',node:'bslobes'})))}}catch(e){console.warn('s01-lobes-gyri-3d.js: define failed (additions)',e)}
 })();
 })();

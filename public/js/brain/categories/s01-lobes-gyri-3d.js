@@ -119,7 +119,7 @@ const _origN1 = function(c){
         .multiply(new T.Matrix4().makeRotationY(B01_FIT.rotY))
         .multiply(new T.Matrix4().makeScale(B01_FIT.mirrorX ? -k : k, k, k))
         .multiply(new T.Matrix4().makeTranslation(-mid.x, -mid.y, -mid.z));
-      const deep = [];
+      const deep = [], cent = {};
       g.meshes.forEach((e) => {
         const geo = e.mesh.geometry.clone();
         geo.applyMatrix4(e.mesh.matrixWorld);
@@ -130,6 +130,9 @@ const _origN1 = function(c){
         }
         geo.computeVertexNormals();
         const key = e.name.replace(/^b01-/, "").replace(/-/g, " ");
+        { const pa = geo.attributes.position, n = pa.count, v = new T.Vector3();
+          for (let i = 0; i < n; i++) v.add(new T.Vector3(pa.getX(i), pa.getY(i), pa.getZ(i)));
+          cent[key] = v.multiplyScalar(1 / Math.max(n, 1)); }
         const P = byName[key] || byName[key.replace(/ cortex$/, "")];
         const m = P ? c.ad(geo, 0xffffff, 0, 0, 0, { op: 0.97 }, P) : c.dc(geo, 0xffffff, 0, 0, 0, { op: 0.97 });
         m.material.vertexColors = true;
@@ -137,6 +140,17 @@ const _origN1 = function(c){
         m.material.needsUpdate = true;
         if (DEEP_B01.has(e.name)) { m.visible = false; deep.push(m); }
       });
+      /* move each label to the centre of its real gyrus (labels were placed for the old schematic) */
+      try {
+        const AD = window.AtlasDetail;
+        if (AD && AD.moveLabel) {
+          c.EG.updateMatrixWorld(true);
+          Object.keys(byName).forEach((k) => {
+            const q = cent[k];
+            if (q) AD.moveLabel(byName[k].n, c.EG.localToWorld(q.clone()));
+          });
+        }
+      } catch (err) { console.warn("s01: label move skipped", err); }
       /* the schematic ellipsoids/tubes are replaced; keep only the soft outline shell */
       schem.forEach((m) => {
         if (m.userData && m.userData.p) { m.visible = false; m.raycast = function () {}; }

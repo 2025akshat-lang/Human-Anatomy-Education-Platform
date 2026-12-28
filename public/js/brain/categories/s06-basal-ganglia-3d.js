@@ -95,6 +95,57 @@ N[1]=c=>{const o=base(c);const {sp,tb}=c;const L=[];
   if(d[4]==='e'){const g=d[5];sp(g[0],g[1],g[2],g[3],g[4],g[5],d[3],P,d[6])}else d[5].forEach(p=>tb(p,d[9],d[3],P,d[6]));
   if(d[8])L.push([d[1],d[8]])});
  if(L.length)c.lb(L);return o};
+
+/* ---- GLB upgrade: real atlas meshes (Pauli 2017, CC BY 4.0) replace the schematic nuclei. See docs/BRAIN_PARTS.md and CREDITS.md. ---- */
+const B06_URL='./organs/models/brain-b06-subcortical.glb';
+/* GLB frame is x right, y up, z posterior, 1 unit = 50 mm, no rotation needed. p' = k*p + t, fitted to the schematic nuclei (least squares). */
+const B06_FIT={k:3.86,tx:0.21,ty:0.23,tz:0.02};
+/* mesh key -> [scene part name, colour] ; parts that exist in the scene are reused */
+const B06_MAP={pu:['Putamen',0xf2b84a],ca:['Caudate nucleus',0xf08a3c],nac:['Nucleus accumbens (ventral striatum)',0xf26a5a],gpe:['External globus pallidus (GPe)',0x4aa8e8],gpi:['Internal globus pallidus (GPi)',0x2f5cd0],sth:['Subthalamic nucleus (STN)',0x3cd6a0],snc:['Substantia nigra',0x555a66],snr:['Substantia nigra',0x6a707e],vep:['Ventral pallidum',0x7ac0f0]};
+const B06_NEW={rn:['Red nucleus',0xd04a4a,'Midbrain nucleus at the level of the substantia nigra. It gives rise to the rubrospinal tract and receives input from the cerebellum.'],
+ vta:['Ventral tegmental area',0xe8863a,'Midbrain group of dopamine neurons next to the substantia nigra. It projects to the nucleus accumbens and the prefrontal cortex (mesolimbic and mesocortical pathways).'],
+ hn:['Habenula',0xe8d84a,'Small nucleus on the dorsomedial thalamus, part of the epithalamus. It links the limbic forebrain with midbrain dopamine and serotonin nuclei.'],
+ hth:['Hypothalamus',0xb88ad8,'Region below the thalamus that controls the pituitary, body temperature, hunger, thirst and the autonomic nervous system.'],
+ mn:['Mammillary body',0x8a6ad0,'Pair of small round bodies at the back of the hypothalamus, part of the limbic circuit (fornix to mammillary body to anterior thalamus).'],
+ exa:['Extended amygdala',0xe86f9a,'Band of tissue linking the amygdala with the ventral striatum. It is involved in fear, stress and reward.'],
+ pbp:['Parabrachial pigmented nucleus',0x8a8f9a,'Dopamine-rich cell group in the ventral tegmental region, next to the VTA and the substantia nigra.']};
+const B06_MID={vta:1,hn:1,hth:1,mn:1};
+const base6=N[1];
+N[1]=c=>{const o=base6(c);
+ try{const T=window.THREE,GL=window.GLBLite;if(!GL||!T||!c||!c.EG)return o;
+  const schem=c.EG.children.slice(),byName={};
+  schem.forEach(m=>{const P=m.userData&&m.userData.p;if(P&&P.n)byName[P.n.toLowerCase()]=P});
+  const fresh={};Object.keys(B06_NEW).forEach(k=>{fresh[k]=part(B06_NEW[k][0],B06_NEW[k][2],1)});
+  o.tg=[B06_FIT.tx,B06_FIT.ty-0.1,B06_FIT.tz];               /* orbit around the nuclei, not around a point beside them */
+  GL.load(B06_URL).then(g=>{
+   g.root.updateMatrixWorld(true);
+   const used={},cent={};
+   g.meshes.forEach(e=>{
+    const key=e.name.replace(/^b06-/,'');
+    const geo=e.mesh.geometry.clone();geo.applyMatrix4(e.mesh.matrixWorld);
+    geo.applyMatrix4(new T.Matrix4().makeScale(B06_FIT.k,B06_FIT.k,B06_FIT.k));
+    geo.applyMatrix4(new T.Matrix4().makeTranslation(B06_FIT.tx,B06_FIT.ty,B06_FIT.tz));
+    if(!B06_MID[key]&&geo.index){                          /* the scene shows the right side: drop triangles on the left of the midline */
+     const ix=geo.index.array,pa0=geo.attributes.position,keep=[];
+     for(let i=0;i<ix.length;i+=3){if((pa0.getX(ix[i])+pa0.getX(ix[i+1])+pa0.getX(ix[i+2]))/3>B06_FIT.tx)keep.push(ix[i],ix[i+1],ix[i+2])}
+     geo.setIndex(keep)}
+    geo.computeVertexNormals();
+    let P=null,col=0xcccccc;
+    if(B06_MAP[key]){col=B06_MAP[key][1];P=byName[B06_MAP[key][0].toLowerCase()];used[B06_MAP[key][0].toLowerCase()]=1}
+    else if(fresh[key]){col=B06_NEW[key][1];P=fresh[key]}
+    const m=P?c.ad(geo,col,0,0,0,{op:.95},P):c.dc(geo,col,0,0,0,{op:.95});
+    m.material.roughness=.6;m.material.needsUpdate=true;
+    const pa=geo.attributes.position,v=new T.Vector3();let n=0;
+    for(let i=0;i<pa.count;i++){if(pa.getX(i)>B06_FIT.tx){v.x+=pa.getX(i);v.y+=pa.getY(i);v.z+=pa.getZ(i);n++}}
+    if(n)cent[key]=v.multiplyScalar(1/n);
+   });
+   try{const AD=window.AtlasDetail;if(AD&&AD.moveLabel){c.EG.updateMatrixWorld(true);
+    [['Caudate','ca'],['Putamen','pu'],['Accumbens','nac'],['GPe','gpe'],['GPi','gpi'],['STN','sth'],['Substantia nigra','snc']].forEach(a=>{const q=cent[a[1]];if(q)AD.moveLabel(a[0],c.EG.localToWorld(q.clone()))})}}catch(err){console.warn('s06: label move skipped',err)}
+   /* hide only the schematic shapes that now have a real mesh */
+   schem.forEach(m=>{const P=m.userData&&m.userData.p;if(P&&P.n&&used[P.n.toLowerCase()]){m.visible=false;m.raycast=function(){}}});
+  }).catch(e=>console.warn('s06-basal-ganglia-3d.js: GLB upgrade fallback',e));
+ }catch(e){console.warn('s06-basal-ganglia-3d.js: GLB upgrade fallback',e)}
+ return o};
 try{if(window.BrainReg&&window.BrainReg.define){window.BrainReg.define(["b06-nucleus-accumbens-shell","b06-olfactory-tubercle","b06-substantia-innominata","b06-nucleus-basalis-of-meynert","b06-diagonal-band-of-broca","b06-horizontal-limb-of-diagonal-band","b06-vertical-limb-of-diagonal-band","b06-medial-septal-nucleus","b06-lateral-septal-nucleus","b06-septofimbrial-nucleus","b06-anterior-amygdaloid-area","b06-ventral-pallidum","b06-subthalamic-zona-incerta","b06-lenticular-fasciculus","b06-ansa-lenticularis","b06-fields-of-forel-h1","b06-fields-of-forel-h2","b06-fields-of-forel-h","b06-striatum","b06-ventral-striatum","b06-associative-striatum","b06-limbic-striatum","b06-sensorimotor-striatum","b06-striosomes","b06-matrix-compartment"].map(id=>({id:id,status:'m',node:'bsbg'})))}}catch(e){console.warn('s06-basal-ganglia-3d.js: define failed (additions)',e)}
 })();
 })();

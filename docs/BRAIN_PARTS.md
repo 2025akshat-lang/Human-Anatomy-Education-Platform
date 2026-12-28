@@ -8,3 +8,4 @@
 - Plain glTF, no Draco (the viewer reader `GLBLite` has no Draco support).
 - Atlas licence: Harvard-Oxford or Pauli 2017 (CC BY 4.0) (via nilearn) is under the FSL non-commercial licence. Keep the site non-commercial or use another atlas.
 - Free atlases give whole structures only. Small nuclei (thalamic nuclei, hypothalamic nuclei) stay as schematic shapes.
+- `brain-b06-subcortical.glb` (16 parts) comes from the Pauli 2017 atlas, CC BY 4.0. Credit: Pauli, Nili and Tyszka, Scientific Data 2018. Full list in `CREDITS.md`.

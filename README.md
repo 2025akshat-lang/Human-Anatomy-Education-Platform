@@ -47,6 +47,10 @@ More detail is in `docs/ARCHITECTURE.md` and `docs/MODES.md`.
 
 Every push to `main` runs the checks in `.github/workflows/deploy.yml`, builds the site and publishes it to GitHub Pages. The `dist/` folder is created by that build and is never committed.
 
+## Credits and licences
+
+Every outside source (scans, atlases, images, libraries), with its licence, credit and what was changed, is listed in [CREDITS.md](CREDITS.md). Two section pages use CC BY-NC-SA 4.0 images, so the site must stay non-commercial.
+
 ## Disclaimer
 
 This project is for education. It is not a medical device and does not give medical advice.

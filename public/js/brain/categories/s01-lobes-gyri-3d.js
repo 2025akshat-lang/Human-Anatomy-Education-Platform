@@ -100,36 +100,49 @@ const A=[
 ];
 const DEEP_B01 = new Set(["b01-anterior-insular-cortex", "b01-transverse-temporal-gyri"]);
 const B01_GLB_URL = "./organs/models/brain-b01-lateral.glb";
+/* Fit of the GLB into the scene: length along the scene z axis, centre, and orientation (see tune notes in docs/BRAIN_GLB.md). */
+const B01_FIT = { length: 3.0, cx: 0, cy: 0.3, cz: 0, rotY: Math.PI, mirrorX: true };
 const base=N[1];
 const _origN1 = function(c){
   const o = base(c);
   try {
-    const T = window.THREE;
-    const Loader = T && (T.GLTFLoader || window.GLTFLoader);
-    if (Loader && o && o.add) {
+    const T = window.THREE, GL = window.GLBLite;
+    if (!GL || !T || !c || !c.EG) return o;               /* no reader available: keep the schematic */
+    const schem = c.EG.children.slice();
+    const byName = {};
+    schem.forEach((m) => { const P = m.userData && m.userData.p; if (P && P.n) byName[P.n.toLowerCase()] = P; });
+    GL.load(B01_GLB_URL).then((g) => {
+      g.root.updateMatrixWorld(true);
+      const bb = new T.Box3().setFromObject(g.root), size = bb.getSize(new T.Vector3()), mid = bb.getCenter(new T.Vector3());
+      const k = B01_FIT.length / Math.max(size.z, 1e-6);
+      const fit = new T.Matrix4().makeTranslation(B01_FIT.cx, B01_FIT.cy, B01_FIT.cz)
+        .multiply(new T.Matrix4().makeRotationY(B01_FIT.rotY))
+        .multiply(new T.Matrix4().makeScale(B01_FIT.mirrorX ? -k : k, k, k))
+        .multiply(new T.Matrix4().makeTranslation(-mid.x, -mid.y, -mid.z));
       const deep = [];
-      new Loader().load(B01_GLB_URL, (gltf) => {
-        const root = gltf.scene;
-        root.name = "b01-destrieux-lateral-cortex";
-        root.traverse((m) => {
-          if (!m.isMesh) return;
-          if (m.geometry && m.geometry.computeVertexNormals) {
-            m.geometry.computeVertexNormals();
-          }
-          if (DEEP_B01.has(m.name)) {
-            m.visible = false;
-            deep.push(m);
-          }
-        });
-        o.children.slice().forEach((ch) => {
-          if (ch !== root) ch.visible = false;
-        });
-        o.userData = o.userData || {};
-        o.userData.b01DeepMeshes = deep;
-        o.userData.setDeepVisible = (flag) => deep.forEach((m) => { m.visible = !!flag; });
-        o.add(root);
+      g.meshes.forEach((e) => {
+        const geo = e.mesh.geometry.clone();
+        geo.applyMatrix4(e.mesh.matrixWorld);
+        geo.applyMatrix4(fit);
+        if (B01_FIT.mirrorX && geo.index) {               /* a mirror flips the faces: restore the winding */
+          const ix = geo.index.array;
+          for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; }
+        }
+        geo.computeVertexNormals();
+        const key = e.name.replace(/^b01-/, "").replace(/-/g, " ");
+        const P = byName[key] || byName[key.replace(/ cortex$/, "")];
+        const m = P ? c.ad(geo, 0xffffff, 0, 0, 0, { op: 0.97 }, P) : c.dc(geo, 0xffffff, 0, 0, 0, { op: 0.97 });
+        m.material.vertexColors = true;
+        m.material.roughness = 0.7;
+        m.material.needsUpdate = true;
+        if (DEEP_B01.has(e.name)) { m.visible = false; deep.push(m); }
       });
-    }
+      /* the schematic ellipsoids/tubes are replaced; keep only the soft outline shell */
+      schem.forEach((m) => {
+        if (m.userData && m.userData.p) { m.visible = false; m.raycast = function () {}; }
+      });
+      o.b01DeepMeshes = deep;
+    }).catch((e) => console.warn("s01-lobes-gyri-3d.js: GLB upgrade fallback", e));
   } catch (e) {
     console.warn("s01-lobes-gyri-3d.js: GLB upgrade fallback", e);
   }

@@ -10,7 +10,7 @@ Everything not listed under "Outside sources" (the 3D body, organs, bones, vesse
 - **What we took:** two de-identified example CT scans (one body, one head) and their organ masks, from the "small" subset, version 2.0.1.
 - **Where it is:** `public/data/scans/ct-body/` and `public/data/scans/ct-head/` (webp slices and `manifest.json`). Shown on `public/sections/scan-slices.html`.
 - **Source:** https://zenodo.org/records/10047263
-- **Licence:** CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- **Licence:** CC BY 4.0, SPDX id `CC-BY-4.0` (https://creativecommons.org/licenses/by/4.0/legalcode). Under section 3(a)(1) of this licence we must give the creator's credit, the licence link, and say if we changed the material. This file, `manifest.json` and the scan page do that.
 - **Credit:** Wasserthal J. et al., "TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images", Radiology: Artificial Intelligence 2023, doi 10.1148/ryai.230024.
 - **Changes made:** volumes resampled to 56 slices per direction, 288 px, saved as webp; masks coloured as an overlay. Script: `scripts/build_scan_slices.py`, notebook `notebooks/build_scan.ipynb`.
 
@@ -18,7 +18,7 @@ Everything not listed under "Outside sources" (the 3D body, organs, bones, vesse
 - **What we took:** the deterministic (maximum probability) version of the atlas, 16 structures: putamen, caudate, nucleus accumbens, extended amygdala, external and internal globus pallidus, substantia nigra (pars compacta and pars reticulata), red nucleus, parabrachial pigmented nucleus, ventral tegmental area, ventral pallidum, habenula, hypothalamus, mammillary nucleus, subthalamic nucleus.
 - **Where it is:** `public/organs/models/brain-b06-subcortical.glb`, used in the scene "Basal ganglia: 3D circuit" (`public/js/brain/categories/s06-basal-ganglia-3d.js`).
 - **Source:** https://osf.io/r2hvk/ (downloaded through the `nilearn` function `fetch_atlas_pauli_2017`).
-- **Licence:** CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- **Licence:** CC BY 4.0, SPDX id `CC-BY-4.0` (https://creativecommons.org/licenses/by/4.0/legalcode). Under section 3(a)(1) we must give credit, link the licence and say what we changed. The "Changes made" line below does that.
 - **Credit:** Pauli W.M., Nili A.N., Tyszka J.M., "A high-resolution probabilistic in vivo atlas of human subcortical brain nuclei", Scientific Data 5, 180063 (2018), doi 10.1038/sdata.2018.63.
 - **Changes made:** each structure was smoothed, turned into a surface mesh (marching cubes), reduced to about 1500 triangles, coloured and saved as one named mesh per structure. Only the right side is shown in the scene. Script: `scripts/build_brain_parts.py`, notebook `notebooks/build_brain_parts.ipynb`.
 
@@ -26,14 +26,14 @@ Everything not listed under "Outside sources" (the 3D body, organs, bones, vesse
 - **What we took:** one coronal section image and one abdominal axial section image (Plate 5.6).
 - **Where it is:** `public/sections/coronal-face.html` and `public/sections/abdomen-axial.html`. The credit line is also shown at the bottom of each page.
 - **Source:** https://www.anatomyatlases.org/ and https://anatomyatlases.org/HumanAnatomy/5Section/06.shtml
-- **Licence:** **CC BY-NC-SA 4.0** (https://creativecommons.org/licenses/by-nc-sa/4.0/). This means non-commercial use only, and anything adapted from it must be shared under the same licence.
+- **Licence:** **CC BY-NC-SA 4.0**, SPDX id `CC-BY-NC-SA-4.0` (https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode). "NC" (NonCommercial, defined in section 1) means the adapted pages may not be used for commercial purposes. "SA" (ShareAlike, section 3(b)) means our adapted version must be shared under the same licence. Credit and change notice are required as in section 3(a).
 - **Changes made:** labels removed (coronal page), shown as a 3D relief with pins.
 - **Note:** these two pages are the reason the site must stay non-commercial. If the site ever becomes commercial, remove these two pages first.
 
 ### 4. three.js r128
 - **What we took:** the 3D library `public/vendor/three.min.js`, and `OrbitControls.js` loaded from the jsDelivr CDN (`https://cdn.jsdelivr.net/npm/three@0.128.0/...`) by `public/sections/coronal-face.html` and `public/sections/abdomen-axial.html`.
 - **Source:** https://threejs.org
-- **Licence:** MIT. Copyright 2010-2021 Three.js Authors.
+- **Licence:** MIT, SPDX id `MIT` (https://opensource.org/license/mit). Copyright 2010-2021 Three.js Authors. The copyright and licence notice must stay with the code; it is kept in the header of `three.min.js`.
 
 ### 5. Web page tools (build only)
 React 19 and React DOM (MIT), Vite (MIT), Tailwind CSS 4 (MIT), TypeScript (Apache-2.0). Listed in `package.json`. They build the page but their code is not copied into the data or models.
@@ -41,7 +41,12 @@ React 19 and React DOM (MIT), Vite (MIT), Tailwind CSS 4 (MIT), TypeScript (Apac
 ## To confirm (author, please fill in)
 
 - **`public/organs/models/brain-b01-lateral.glb`** (cerebral lobes and gyri, 27 named parts, made with `trimesh`). The author's download folder held `pial.left.gii` and `lh.aparc.a2009s.annot`, which are the fsaverage pial surface and the Destrieux atlas labels (Destrieux C. et al., NeuroImage 53(1):1-15, 2010, doi 10.1016/j.neuroimage.2010.06.010; surface from FreeSurfer). This looks like the source, but it is not written down anywhere in the repo. Please confirm the exact source and licence of those two files and update this entry.
-- **`public/sections/thorax-axial.html` and `public/sections/female-reproductive.html`** carry no credit line and no outside images were found in their code. If any image or data in them came from outside, list it here.
+- **`public/sections/thorax-axial.html`** carries no credit line and no outside images were found in its code. If any image or data in it came from outside, list it here.
+
+## Ideas only, nothing copied
+
+- **Female reproductive section** (`public/sections/female-reproductive.html`): the author only took the idea of showing this region from an outside reference. No image, text, model or data was copied, so no credit or licence applies. The drawing and the text were made by the project.
+- **Legal basis:** copyright protects the way something is expressed (an image, a model, a text), not an idea or a fact. Anatomical facts and ideas are free to use. See 17 U.S.C. section 102(b) (USA) and, for India, the Copyright Act, 1957, which protects works and not ideas (case: R.G. Anand v. Delux Films, Supreme Court of India, 1978). This is a plain summary, not legal advice.
 
 ## Used by tools only, not part of the site
 

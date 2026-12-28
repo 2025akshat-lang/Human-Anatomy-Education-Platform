@@ -108,6 +108,7 @@ const _origN1 = function(c){
   try {
     const T = window.THREE, GL = window.GLBLite;
     if (!GL || !T || !c || !c.EG) return o;               /* no reader available: keep the schematic */
+    o.tg = [B01_FIT.cx, B01_FIT.cy, B01_FIT.cz];            /* orbit around the brain's own centre, so it turns in place */
     const schem = c.EG.children.slice();
     const byName = {};
     schem.forEach((m) => { const P = m.userData && m.userData.p; if (P && P.n) byName[P.n.toLowerCase()] = P; });

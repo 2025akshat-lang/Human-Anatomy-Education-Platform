@@ -1784,7 +1784,7 @@ new MutationObserver(()=>{if(!selP||!/^E:/.test(selP.v||''))return;const b=$('#m
 {const _o4=window.openDV;window.openDV=(m,lv)=>{if(m.userData.name!=='Eye')return _o4(m,lv);init();cur=m;EYX.st=['root'];EYX.on=!!lv;EYX.br=true;EYX.show('root')}}
 
 }
-window.AtlasDetail={T,V3,EYX,RN,fx,part,open:(m,node)=>{init();cur=m;EYX.st=[node];EYX.show(node)}};/* bridge for public/js/eye/*.js */
+window.AtlasDetail={T,V3,EYX,RN,fx,part,open:(m,node)=>{init();cur=m;EYX.st=[node];EYX.show(node)},moveLabel:(text,v)=>{const t=tgs.find(g=>g.e.textContent===text);if(t)t.p.copy(v)}};/* bridge for public/js/eye/*.js */
 /* ---- v7 EYE: anterior segment nodes (cornea > stroma, iris > plr, lens > aqueous) ---- */
 /* ---- v7 EYE: retina branch (retina > rod > cascade, retina > on/off, fundus > visual pathway) ---- */
 /* ---- v7 EYE: muscles, nerves and orbit bones (muscles > orbit) ---- */

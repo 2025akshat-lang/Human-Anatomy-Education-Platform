@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Heart 5D Sandbox (Study Only)</title>
+  <style>
+    body { margin: 0; padding: 12px; background: #0c1118; color: #e6edf5; font-family: system-ui, sans-serif; }
+    .note { font-size: 11px; color: #9fb0c3; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="note">Educational simulation only — not for medical diagnosis.</div>
+  <div id="mount"></div>
+  <script src="./js/heart/heart-5d-sim.js"></script>
+  <script src="./js/heart/heart-5d-panel.js"></script>
+  <script>
+    window.Heart5DPanel.mount(document.getElementById('mount'));
+  </script>
+</body>
+</html>

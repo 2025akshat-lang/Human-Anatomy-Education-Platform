@@ -4,6 +4,7 @@
 (function (global) {
   'use strict';
   var T = global.THREE;
+  var DEC_URL = (document.currentScript && document.currentScript.src) ? new URL('./meshopt_decoder.module.js', document.currentScript.src).href : './organs/meshopt_decoder.module.js';
   var CT = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
   var NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 
@@ -104,7 +105,7 @@
 
   function ensureDec() {
     if (global.MeshoptDecoder) return global.MeshoptDecoder.ready;
-    return import('./meshopt_decoder.module.js').then(function (m) { global.MeshoptDecoder = m.MeshoptDecoder; return m.MeshoptDecoder.ready; });
+    return import(DEC_URL).then(function (m) { global.MeshoptDecoder = m.MeshoptDecoder; return m.MeshoptDecoder.ready; });
   }
   function load(url) {
     return Promise.all([ensureDec(), fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + url); return r.arrayBuffer(); })]).then(function (res) { return parse(res[1]); });

@@ -1,0 +1,189 @@
+import './patch15-cardiac-bridge.js';
+import '../models/patch15-all-bridge.js';
+
+function pickNumericSeries(inst) {
+  if (inst === null || typeof inst !== 'object') return [];
+  const preferred = ['u', 'V', 'v', 'Ca', 'c_i', 'p', 'y', 'state'];
+  for (const k of preferred) {
+    const val = inst[k];
+    if (ArrayBuffer.isView(val) && val.length > 0) return val;
+    if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'number') return val;
+  }
+  for (const k of Object.keys(inst)) {
+    const val = inst[k];
+    if (ArrayBuffer.isView(val) && val.length > 0) return val;
+    if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'number') return val;
+  }
+  const scalars = [];
+  for (const k of Object.keys(inst)) {
+    if (typeof inst[k] === 'number' && Number.isFinite(inst[k])) scalars.push(inst[k]);
+  }
+  return scalars;
+}
+
+function drawCanvas(ctx, w, h, inst, history) {
+  ctx.fillStyle = '#0b1220';
+  ctx.fillRect(0, 0, w, h);
+  const series = pickNumericSeries(inst);
+  const nx = Number.isInteger(inst && inst.Nx) ? inst.Nx : 0;
+  const ny = Number.isInteger(inst && inst.Ny) ? inst.Ny : 0;
+
+  if (nx > 1 && ny > 1 && series.length >= nx * ny) {
+    let mn = Infinity;
+    let mx = -Infinity;
+    for (let i = 0; i < nx * ny; i++) {
+      const v = series[i];
+      if (Number.isFinite(v)) {
+        if (v < mn) mn = v;
+        if (v > mx) mx = v;
+      }
+    }
+    const span = mx - mn > 1e-9 ? mx - mn : 1;
+    const cw = w / nx;
+    const ch = h / ny;
+    for (let y = 0; y < ny; y++) {
+      for (let x = 0; x < nx; x++) {
+        const norm = Math.max(0, Math.min(1, (series[y * nx + x] - mn) / span));
+        const r = Math.round(20 + 235 * norm);
+        const g = Math.round(35 + 150 * Math.sin(norm * Math.PI));
+        const b = Math.round(90 + 140 * (1 - norm));
+        ctx.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
+        ctx.fillRect(x * cw, y * ch, Math.ceil(cw), Math.ceil(ch));
+      }
+    }
+    return { kind: '2D heatmap ' + nx + 'x' + ny, sample: series[0] };
+  }
+
+  const pts = series.length > 2 ? series : history;
+  if (pts.length > 1) {
+    let mn = Infinity;
+    let mx = -Infinity;
+    for (let i = 0; i < pts.length; i++) {
+      const v = pts[i];
+      if (Number.isFinite(v)) {
+        if (v < mn) mn = v;
+        if (v > mx) mx = v;
+      }
+    }
+    const span = mx - mn > 1e-9 ? mx - mn : 1;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const px = (i / (pts.length - 1)) * (w - 16) + 8;
+      const py = h - 10 - ((pts[i] - mn) / span) * (h - 20);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    return { kind: 'Wave (' + pts.length + ' pts)', sample: pts[pts.length - 1] };
+  }
+  return { kind: 'Ready', sample: 0 };
+}
+
+function mountPatch15UI() {
+  if (document.getElementById('p15-drawer')) return;
+  const engines = window.Patch15All ? window.Patch15All.listPatch15Engines() : [];
+
+  const fab = document.createElement('button');
+  fab.id = 'p15-open-btn';
+  fab.textContent = 'Patch15 5D';
+  fab.style.cssText = 'position:fixed;right:12px;bottom:14px;z-index:99990;background:#0ea5e9;color:#082f49;border:0;border-radius:999px;padding:9px 14px;font:700 13px sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer;';
+  document.body.appendChild(fab);
+
+  const hub = document.getElementById('hhub');
+  if (hub) {
+    const hb = document.createElement('button');
+    hb.type = 'button';
+    hb.textContent = 'Patch15 Cardiac & 5D Lab';
+    hb.style.cssText = 'margin:6px;padding:8px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#e0f2fe;font:600 12px sans-serif;cursor:pointer;';
+    hb.onclick = () => { drawer.style.display = 'block'; };
+    hub.appendChild(hb);
+  }
+
+  const drawer = document.createElement('div');
+  drawer.id = 'p15-drawer';
+  drawer.style.cssText = 'display:none;position:fixed;right:12px;bottom:58px;width:min(340px,92vw);z-index:99991;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:12px;padding:12px;font:12px sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.55);';
+  drawer.innerHTML = [
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">',
+    '<strong>Patch15 5D Engine Lab (' + engines.length + ')</strong>',
+    '<button id="p15-close" style="background:#334155;color:#fff;border:0;border-radius:6px;padding:3px 8px;">X</button>',
+    '</div>',
+    '<select id="p15-sel" style="width:100%;padding:6px;border-radius:6px;background:#1e293b;color:#f8fafc;border:1px solid #475569;margin-bottom:8px;"></select>',
+    '<canvas id="p15-cv" width="310" height="150" style="width:100%;height:150px;border-radius:8px;border:1px solid #1e293b;display:block;"></canvas>',
+    '<div style="display:flex;gap:6px;margin-top:8px;">',
+    '<button id="p15-play" style="flex:1;padding:7px;border:0;border-radius:6px;background:#22c55e;color:#052e16;font-weight:700;">Play</button>',
+    '<button id="p15-step" style="flex:1;padding:7px;border:0;border-radius:6px;background:#38bdf8;color:#082f49;font-weight:700;">1 Step</button>',
+    '<button id="p15-reset" style="flex:1;padding:7px;border:0;border-radius:6px;background:#475569;color:#f8fafc;font-weight:700;">Reset</button>',
+    '</div>',
+    '<div id="p15-stat" style="margin-top:6px;color:#94a3b8;font-family:monospace;"></div>'
+  ].join('');
+  document.body.appendChild(drawer);
+
+  const sel = drawer.querySelector('#p15-sel');
+  engines.forEach(k => {
+    const opt = document.createElement('option');
+    opt.value = k;
+    opt.textContent = k;
+    sel.appendChild(opt);
+  });
+  if (engines.indexOf('cardiac-spiral') >= 0) sel.value = 'cardiac-spiral';
+
+  const cv = drawer.querySelector('#p15-cv');
+  const ctx = cv.getContext('2d');
+  const stat = drawer.querySelector('#p15-stat');
+  let inst = null;
+  let history = [];
+  let timer = null;
+
+  function loadEngine() {
+    history = [];
+    try {
+      inst = window.Patch15All.createPatch15Engine(sel.value);
+      const info = drawCanvas(ctx, cv.width, cv.height, inst, history);
+      stat.textContent = sel.value + ' | ' + info.kind;
+    } catch (err) {
+      stat.textContent = 'Init error: ' + err.message;
+    }
+  }
+
+  function tick() {
+    if (inst && typeof inst.step === 'function') {
+      try { inst.step(0.02); } catch (e) {}
+    }
+    const info = drawCanvas(ctx, cv.width, cv.height, inst, history);
+    if (Number.isFinite(info.sample)) {
+      history.push(info.sample);
+      if (history.length > 140) history.shift();
+    }
+    stat.textContent = sel.value + ' | ' + info.kind + ' | val: ' + (Number.isFinite(info.sample) ? info.sample.toFixed(4) : 'n/a');
+  }
+
+  fab.onclick = () => {
+    drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
+    if (inst === null) loadEngine();
+  };
+  drawer.querySelector('#p15-close').onclick = () => {
+    drawer.style.display = 'none';
+    if (timer) { clearInterval(timer); timer = null; drawer.querySelector('#p15-play').textContent = 'Play'; }
+  };
+  sel.onchange = loadEngine;
+  drawer.querySelector('#p15-step').onclick = tick;
+  drawer.querySelector('#p15-reset').onclick = loadEngine;
+  drawer.querySelector('#p15-play').onclick = (e) => {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+      e.target.textContent = 'Play';
+    } else {
+      timer = setInterval(tick, 60);
+      e.target.textContent = 'Pause';
+    }
+  };
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', mountPatch15UI);
+} else {
+  mountPatch15UI();
+}

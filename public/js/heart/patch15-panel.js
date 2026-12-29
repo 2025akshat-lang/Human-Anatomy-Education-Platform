@@ -1,3 +1,4 @@
+import '../models/patch15-groups-bridge.js';
 import './patch15-cardiac-bridge.js';
 import '../models/patch15-all-bridge.js';
 
@@ -109,7 +110,8 @@ function mountPatch15UI() {
     '<strong>Patch15 5D Engine Lab (' + engines.length + ')</strong>',
     '<button id="p15-close" style="background:#334155;color:#fff;border:0;border-radius:6px;padding:3px 8px;">X</button>',
     '</div>',
-    '<select id="p15-sel" style="width:100%;padding:6px;border-radius:6px;background:#1e293b;color:#f8fafc;border:1px solid #475569;margin-bottom:8px;"></select>',
+    '<select id="p15-grp" style="width:100%;padding:6px;border-radius:6px;background:#1e293b;color:#38bdf8;border:1px solid #334155;margin-bottom:6px;"><option value="all">All systems (29)</option><option value="cardiac">Cardiac</option><option value="vascular">Vascular &amp; BP</option><option value="respiratory">Respiratory</option><option value="endocrine">Endocrine &amp; Circadian</option><option value="neural">Neural &amp; EEG</option><option value="cellular">Cellular &amp; Metabolic</option></select>
+    <select id="p15-sel" style="width:100%;padding:6px;border-radius:6px;background:#1e293b;color:#f8fafc;border:1px solid #475569;margin-bottom:8px;"></select>',
     '<canvas id="p15-cv" width="310" height="150" style="width:100%;height:150px;border-radius:8px;border:1px solid #1e293b;display:block;"></canvas>',
     '<div style="display:flex;gap:6px;margin-top:8px;">',
     '<button id="p15-play" style="flex:1;padding:7px;border:0;border-radius:6px;background:#22c55e;color:#052e16;font-weight:700;">Play</button>',
@@ -167,6 +169,15 @@ function mountPatch15UI() {
     drawer.style.display = 'none';
     if (timer) { clearInterval(timer); timer = null; drawer.querySelector('#p15-play').textContent = 'Play'; }
   };
+  const grp = drawer.querySelector("#p15-grp");
+  if (grp) {
+    grp.onchange = () => {
+      const list = window.Patch15Groups ? window.Patch15Groups.getPatch15GroupKeys(grp.value) : engines;
+      sel.innerHTML = "";
+      list.forEach(k => { const o = document.createElement("option"); o.value = k; o.textContent = k; sel.appendChild(o); });
+      loadEngine();
+    };
+  }
   sel.onchange = loadEngine;
   drawer.querySelector('#p15-step').onclick = tick;
   drawer.querySelector('#p15-reset').onclick = loadEngine;

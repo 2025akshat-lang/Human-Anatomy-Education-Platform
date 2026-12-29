@@ -19,13 +19,27 @@
       off += 8 + len;
     }
     if (!json || !bin) throw new Error('GLB has no JSON or BIN chunk');
+    var decCache = {};
+    function viewBuf(bvi) {
+      if (decCache[bvi]) return decCache[bvi];
+      var bv = json.bufferViews[bvi];
+      var ext = bv.extensions && bv.extensions.EXT_meshopt_compression;
+      if (!ext) { var u = new Uint8Array(bin, bv.byteOffset || 0, bv.byteLength); decCache[bvi] = u; return u; }
+      var dec = global.MeshoptDecoder;
+      if (!dec || !dec.supported) throw new Error('MeshoptDecoder not ready');
+      var src = new Uint8Array(bin, ext.byteOffset || 0, ext.byteLength);
+      var out = new Uint8Array(ext.count * ext.byteStride);
+      dec.decodeGltfBuffer(out, ext.count, ext.byteStride, src, ext.mode, ext.filter);
+      decCache[bvi] = out;
+      return out;
+    }
 
     function accessor(i) {
-      var a = json.accessors[i], bv = json.bufferViews[a.bufferView];
+      var a = json.accessors[i], bv = json.bufferViews[a.bufferView], vb = viewBuf(a.bufferView);
       var Arr = CT[a.componentType], n = NC[a.type], bytes = Arr.BYTES_PER_ELEMENT;
-      var start = (bv.byteOffset || 0) + (a.byteOffset || 0), stride = bv.byteStride || 0;
-      if (!stride || stride === n * bytes) return new Arr(bin.slice(start, start + a.count * n * bytes));
-      var out = new Arr(a.count * n), src = new DataView(bin);
+      var start = a.byteOffset || 0, stride = bv.byteStride || 0;
+      if (!stride || stride === n * bytes) return new Arr(vb.slice(start, start + a.count * n * bytes).buffer);
+      var out = new Arr(a.count * n), src = new DataView(vb.buffer, vb.byteOffset, vb.byteLength);
       for (var k = 0; k < a.count; k++) for (var c = 0; c < n; c++) {
         var p = start + k * stride + c * bytes, v;
         switch (a.componentType) { case 5126: v = src.getFloat32(p, true); break; case 5125: v = src.getUint32(p, true); break; case 5123: v = src.getUint16(p, true); break; case 5122: v = src.getInt16(p, true); break; case 5121: v = src.getUint8(p); break; default: v = src.getInt8(p); }
@@ -50,8 +64,8 @@
       me.primitives.forEach(function (p) {
         if (p.mode != null && p.mode !== 4) return;
         var geo = new T.BufferGeometry(), at = p.attributes;
-        geo.setAttribute('position', new T.BufferAttribute(accessor(at.POSITION), 3));
-        if (at.NORMAL != null) geo.setAttribute('normal', new T.BufferAttribute(accessor(at.NORMAL), 3));
+        geo.setAttribute('position', new T.BufferAttribute(accessor(at.POSITION), 3, !!json.accessors[at.POSITION].normalized));
+        if (at.NORMAL != null) geo.setAttribute('normal', new T.BufferAttribute(accessor(at.NORMAL), 3, !!json.accessors[at.NORMAL].normalized));
         var hasColor = at.COLOR_0 != null;
         if (hasColor) {
           var c = accessor(at.COLOR_0), n = json.accessors[at.COLOR_0].type === 'VEC4' ? 4 : 3, rgb = new Float32Array(c.length / n * 3);
@@ -88,8 +102,12 @@
     return { root: root, meshes: list, json: json };
   }
 
+  function ensureDec() {
+    if (global.MeshoptDecoder) return global.MeshoptDecoder.ready;
+    return import('./meshopt_decoder.module.js').then(function (m) { global.MeshoptDecoder = m.MeshoptDecoder; return m.MeshoptDecoder.ready; });
+  }
   function load(url) {
-    return fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + url); return r.arrayBuffer(); }).then(parse);
+    return Promise.all([ensureDec(), fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + url); return r.arrayBuffer(); })]).then(function (res) { return parse(res[1]); });
   }
   global.GLBLite = { parse: parse, load: load };
 })(window);

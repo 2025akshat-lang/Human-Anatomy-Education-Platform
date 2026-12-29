@@ -3,19 +3,114 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Heart 5D Sandbox (Study Only)</title>
+  <title>Heart 5D Live View (Study Only)</title>
   <style>
-    body { margin: 0; padding: 12px; background: #0c1118; color: #e6edf5; font-family: system-ui, sans-serif; }
-    .note { font-size: 11px; color: #9fb0c3; margin-bottom: 8px; }
+    body { margin: 0; padding: 10px; background: #0c1118; color: #e6edf5; font-family: system-ui, sans-serif; }
+    .note { font-size: 11px; color: #9fb0c3; margin-bottom: 6px; }
+    #stage { width: 100%; height: 270px; border-radius: 8px; overflow: hidden; border: 1px solid #2b3646; background: #131b27; touch-action: none; }
+    #status { font-size: 11px; color: #9fb0c3; margin: 4px 0 6px; }
   </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./organs/three.module.js"
+    }
+  }
+  </script>
 </head>
 <body>
   <div class="note">Educational simulation only — not for medical diagnosis.</div>
+  <div id="stage"></div>
+  <div id="status">Loading 3D heart model...</div>
   <div id="mount"></div>
+
   <script src="./js/heart/heart-5d-sim.js"></script>
   <script src="./js/heart/heart-5d-panel.js"></script>
-  <script>
-    window.Heart5DPanel.mount(document.getElementById('mount'));
+  <script type="module">
+    const stage = document.getElementById('stage');
+    const status = document.getElementById('status');
+    const modelUrl = './models/patch10/Anterior_Interventricular_Sulcus.glb';
+
+    let THREE;
+    try {
+      THREE = await import('./organs/three.module.js');
+    } catch {
+      const s = document.createElement('script');
+      s.src = './organs/three.min.js';
+      await new Promise((r, j) => { s.onload = r; s.onerror = j; document.head.appendChild(s); });
+      THREE = window.THREE;
+    }
+    window.THREE = THREE;
+
+    await new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = './organs/glb-lite.js';
+      s.onload = res;
+      s.onerror = rej;
+      document.head.appendChild(s);
+    });
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x131b27);
+    const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / 270, 0.001, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(stage.clientWidth, 270);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    stage.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 1.5));
+    const key = new THREE.DirectionalLight(0xffece6, 1.4);
+    key.position.set(2, 3, 3);
+    scene.add(key);
+
+    const pivot = new THREE.Group();
+    scene.add(pivot);
+    let baseScale = 1;
+
+    try {
+      const gltf = await window.GLBLite.load(modelUrl);
+      const root = gltf.scene || gltf;
+      const box = new THREE.Box3().setFromObject(root);
+      const center = box.getCenter(new THREE.Vector3());
+      const radius = Math.max(box.getSize(new THREE.Vector3()).length() * 0.5, 0.001);
+      root.position.sub(center);
+      root.traverse(o => {
+        if (o.isMesh && o.material) o.material.side = THREE.DoubleSide;
+      });
+      pivot.add(root);
+      camera.near = radius / 100;
+      camera.far = radius * 100;
+      camera.updateProjectionMatrix();
+      camera.position.set(0, 0, radius * 2.5);
+      status.textContent = '3D model loaded: ' + modelUrl + ' (drag to rotate)';
+    } catch (e) {
+      status.textContent = 'Model load error: ' + e.message;
+    }
+
+    let dragging = false, lx = 0, ly = 0;
+    stage.onpointerdown = e => { dragging = true; lx = e.clientX; ly = e.clientY; };
+    window.onpointerup = () => { dragging = false; };
+    window.onpointermove = e => {
+      if (!dragging) return;
+      pivot.rotation.y += (e.clientX - lx) * 0.01;
+      pivot.rotation.x += (e.clientY - ly) * 0.01;
+      lx = e.clientX;
+      ly = e.clientY;
+    };
+
+    const panel = window.Heart5DPanel.mount(document.getElementById('mount'));
+    const t0 = performance.now();
+    (function loop() {
+      requestAnimationFrame(loop);
+      const cEl = document.querySelector('[data-k="contractility"]');
+      const cVal = cEl ? Number(cEl.value) : 1.0;
+      const period = (60 / 72) * 1000;
+      const ph = ((performance.now() - t0) % period) / period;
+      const squeeze = (ph > 0.22 && ph < 0.45) ? Math.sin(((ph - 0.22) / 0.23) * Math.PI) : 0;
+      const s = baseScale * (1 - 0.055 * cVal * squeeze);
+      pivot.scale.set(s, s * (1 - 0.02 * squeeze), s);
+      renderer.render(scene, camera);
+    })();
   </script>
 </body>
 </html>

@@ -19,18 +19,25 @@
     var ctx = ensureAudio();
     if (!ctx) return;
     var now = ctx.currentTime;
-    var osc = ctx.createOscillator();
-    var gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(28, freq * 0.45), now + dur);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + dur + 0.02);
+    var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) {
+      var t = i / ctx.sampleRate;
+      var env = Math.sin(Math.min(1, t / 0.018) * Math.PI * 0.5) * Math.exp(-t * (freq < 60 ? 22 : 28));
+      d[i] = (Math.sin(2 * Math.PI * freq * t) * 0.8 + (Math.random() * 2 - 1) * 0.25) * env;
+    }
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    var lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = freq < 60 ? 120 : 155;
+    var g = ctx.createGain();
+    g.gain.value = gainPeak;
+    src.connect(lp);
+    lp.connect(g);
+    g.connect(ctx.destination);
+    src.start(now);
   }
 
   function playMurmur(dur, gainPeak) {
@@ -151,12 +158,12 @@
       var s1Now = res.sounds.s1 > 0.45;
       var s2Now = res.sounds.s2 > 0.45;
       if (state.sound && s1Now && !lastS1) {
-        playThump(68, 0.11, 0.24);
-        if (state.murmur === 'systolic') playMurmur(0.18, 0.08);
+        playThump(52, 0.14, 0.85);
+        if (state.murmur === 'systolic') playMurmur(0.16, 0.035);
       }
       if (state.sound && s2Now && !lastS2) {
-        playThump(96, 0.08, 0.18);
-        if (state.murmur === 'diastolic') playMurmur(0.20, 0.07);
+        playThump(66, 0.11, 0.65);
+        if (state.murmur === 'diastolic') playMurmur(0.18, 0.03);
       }
       lastS1 = s1Now;
       lastS2 = s2Now;

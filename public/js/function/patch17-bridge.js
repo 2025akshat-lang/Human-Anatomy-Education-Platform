@@ -1009,7 +1009,10 @@
       const key = f.split("/").pop().toLowerCase();
       if (!seen.has(key)) {
         seen.add(key);
-        target[organ].push(f.replace(/^public\//, "./"));
+        const rel = f.replace(/^public\//, "./");
+        const base = rel.split("/").pop();
+        const niceTitle = base.replace(/\.m?js$/i, "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+        target[organ].push({ id: base.replace(/\.m?js$/i, ""), title: niceTitle, label: niceTitle, file: rel, path: rel });
       }
     }
   }

@@ -1,4 +1,100 @@
 (function () {
+  if (window.renderMiniSimPreview) return;
+
+  function collectNumbers(val, out, depth, seen) {
+    if (out.length >= 64 || depth > 3 || val == null) return;
+    if (typeof val === "number") {
+      if (Number.isFinite(val)) out.push(val);
+      return;
+    }
+    if (ArrayBuffer.isView(val)) {
+      const step = Math.max(1, Math.floor(val.length / 48));
+      for (let i = 0; i < val.length && out.length < 64; i += step) {
+        if (Number.isFinite(val[i])) out.push(val[i]);
+      }
+      return;
+    }
+    if (Array.isArray(val)) {
+      const step = Math.max(1, Math.floor(val.length / 48));
+      for (let i = 0; i < val.length && out.length < 64; i += step) {
+        collectNumbers(val[i], out, depth + 1, seen);
+      }
+      return;
+    }
+    if (typeof val === "object") {
+      if (seen.has(val)) return;
+      seen.add(val);
+      for (const k of Object.keys(val).slice(0, 24)) {
+        collectNumbers(val[k], out, depth + 1, seen);
+      }
+    }
+  }
+
+  window.renderMiniSimPreview = function (wrap, label, mod) {
+    let box = wrap.querySelector(".sim-mini-preview");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "sim-mini-preview";
+      box.style.cssText = "margin-top:6px;padding:6px;border-radius:8px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.25);";
+      const meta = document.createElement("div");
+      meta.className = "sim-mini-meta";
+      meta.style.cssText = "font-size:11px;color:#cbd5e1;margin-bottom:4px;word-break:break-word;";
+      const cv = document.createElement("canvas");
+      cv.width = 240;
+      cv.height = 54;
+      cv.style.cssText = "width:100%;height:54px;display:block;border-radius:4px;background:#020617;";
+      box.appendChild(meta);
+      box.appendChild(cv);
+      wrap.appendChild(box);
+    }
+
+    const meta = box.querySelector(".sim-mini-meta");
+    const cv = box.querySelector("canvas");
+    const ctx = cv.getContext("2d");
+    const samples = [];
+    let summary = "";
+
+    try {
+      const fn = Object.keys(mod || {}).find(k => k.startsWith("create") && typeof mod[k] === "function");
+      if (fn && mod[fn].length === 0) {
+        const inst = mod[fn]();
+        if (inst && typeof inst.step === "function") {
+          for (let i = 0; i < 32; i++) {
+            const r = inst.step(0.005);
+            if (typeof r === "number" && Number.isFinite(r)) samples.push(r);
+            else if (r && typeof r === "object") collectNumbers(r, samples, 0, new WeakSet());
+          }
+        }
+        if (samples.length < 4) collectNumbers(inst, samples, 0, new WeakSet());
+      }
+    } catch (_) {}
+
+    if (samples.length < 4) collectNumbers(mod, samples, 0, new WeakSet());
+
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (samples.length >= 2) {
+      let min = Infinity, max = -Infinity;
+      for (const v of samples) { if (v < min) min = v; if (v > max) max = v; }
+      const span = Math.max(max - min, 1e-9);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      samples.forEach((v, idx) => {
+        const x = (idx / (samples.length - 1)) * (cv.width - 8) + 4;
+        const y = cv.height - 6 - ((v - min) / span) * (cv.height - 12);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      summary = label + " | min " + min.toPrecision(3) + " · max " + max.toPrecision(3);
+    } else {
+      summary = label + " | exports: " + (Object.keys(mod || {}).slice(0, 4).join(", ") || "ready");
+    }
+    meta.textContent = summary;
+  };
+})();
+
+(function () {
   const PATCH16_BY_ORGAN = {
   "heart": [
     "cardiac-valve-fsi-engine.js",
@@ -145,7 +241,7 @@
         try {
           const mod = await window.loadPatch16Engine(file);
           const keys = Object.keys(mod || {}).slice(0, 3).join(", ");
-          status.textContent = "Ready: " + b.textContent + (keys ? " (" + keys + ")" : "");
+          status.textContent = "Ready: " + b.textContent + (keys ? " (" + keys + ")" : ""); if (window.renderMiniSimPreview) window.renderMiniSimPreview(wrap, b.textContent, mod);
         } catch (err) {
           status.textContent = "Error loading " + file;
         }

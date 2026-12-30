@@ -1236,7 +1236,7 @@
           const base = cleanRel.split('/').pop();
           const url = file.startsWith('http')
             ? file
-            : '/' + (cleanRel.startsWith('js/') ? cleanRel : 'js/models/' + base);
+            : '/' + (cleanRel.startsWith('js/') ? cleanRel : (cleanRel.startsWith('patch15/') ? 'js/function/' + cleanRel : 'js/models/' + base));
           const mod = await import(url);
           const out = await window.__execModelSample(base, mod);
           const formatted = JSON.stringify(out, (_, v) => (typeof v === 'number' ? Number(v.toPrecision(6)) : v), 2).slice(0, 1400);

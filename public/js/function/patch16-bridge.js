@@ -676,7 +676,7 @@
     list.forEach((file) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = ENGINE_LABELS[file] || file;
+      b.textContent = (ENGINE_LABELS[file] || file).replace(/^patch15\//i, "");
       b.style.cssText = "text-align:left;background:rgba(30,41,59,0.9);color:#e2e8f0;border:1px solid rgba(56,189,248,0.28);border-radius:8px;padding:6px 9px;font-size:12px;cursor:pointer;";
       b.addEventListener("click", async () => {
         status.textContent = "Loading " + b.textContent + "...";
@@ -699,4 +699,18 @@
   }
 
   setInterval(renderSlotList, 500);
+})();
+
+/* __PATCH15_PATH_SHIM__ */
+(() => {
+  const prev = window.loadPatch16Engine;
+  if (typeof prev === 'function') {
+    window.loadPatch16Engine = async function loadPatch16EnginePatched(file) {
+      const s = String(file || '').replace(/^(\.\/|\/|public\/)+/, '');
+      if (s.startsWith('patch15/')) {
+        return import('/js/function/' + s);
+      }
+      return prev.call(this, file);
+    };
+  }
 })();

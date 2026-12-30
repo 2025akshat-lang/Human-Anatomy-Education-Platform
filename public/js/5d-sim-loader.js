@@ -720,3 +720,17 @@ export async function load5DSimulation(id, { is5DMode = false } = {}) {
   }
   return _cache.get(id);
 }
+
+/* __PATCH15_PATH_SHIM__ */
+(() => {
+  const prev = window.loadPatch16Engine;
+  if (typeof prev === 'function') {
+    window.loadPatch16Engine = async function loadPatch16EnginePatched(file) {
+      const s = String(file || '').replace(/^(\.\/|\/|public\/)+/, '');
+      if (s.startsWith('patch15/')) {
+        return import('/js/function/' + s);
+      }
+      return prev.call(this, file);
+    };
+  }
+})();

@@ -85,28 +85,8 @@ function drawCanvas(ctx, w, h, inst, history) {
 function mountPatch15UI() {
   if (document.getElementById('p15-drawer')) return;
   const _rawEngines = window.Patch15All ? window.Patch15All.listPatch15Engines() : [];
-  const _organTitle = ((document.querySelector(".is-visible .ofp-title, .ofp-title") || {}).textContent || "").toLowerCase();
-  const _allowByOrgan = {
-    spleen: /portal|capillary|blood|immune|platelet|enzyme|metabolic|grn/,
-    liver: /portal|hepatic|glucose|insulin|enzyme|metabolic|grn|bile/,
-    heart: /cardiac|heart|arrhythmia|spiral|reentry|vf-|defibrill|baroreceptor|blood-pressure|ca-/,
-    brain: /hh-|fhn-|morris|kuramoto|wilson|jansen|neural|connectome|eeg|circadian|hpa/,
-    lungs: /respir|pulmon|oxygen-hb|excitable/,
-    renal: /raas|blood-pressure|baroreceptor/,
-    skin: /bioheat|thermo|excitable|grn/,
-    vascular: /blood-pressure|baroreceptor|raas|cardiac|defibrill/,
-    endocrine: /hormon|hpa|circadian|glucose|insulin|raas/,
-    digestive: /glucose|insulin|enzyme|metabolic|grn/,
-    eye: /neural|hh-|fhn-|morris/,
-    ear: /neural|kuramoto|wilson|jansen/,
-    bone: /excitable|metabolic|grn/,
-    muscle: /excitable|ca-|metabolic/,
-    cellular: /enzyme|metabolic|grn|excitable|ca-/
-  };
-  const _matchedKey = Object.keys(_allowByOrgan).find(k => _organTitle.includes(k));
-  const engines = _matchedKey
-    ? _rawEngines.filter(e => _allowByOrgan[_matchedKey].test(String(typeof e === "string" ? e : (e.id || e.name || "")).toLowerCase()))
-    : [];
+  /* Full list; organ-fn-scope.js docks the button into the organ palette and filters by organ. */
+  const engines = _rawEngines;
 
   const fab = document.createElement('button');
   fab.id = 'p15-open-btn';
@@ -130,7 +110,7 @@ function mountPatch15UI() {
   drawer.style.cssText = 'display:none;position:fixed;right:12px;bottom:122px;width:min(340px,92vw);max-height:60vh;overflow:auto;z-index:99991;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:12px;padding:12px;font:12px sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.55);';
   drawer.innerHTML = [
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">',
-    '<strong>Function models (' + (engines.length || (sel && sel.options ? sel.options.length : 0)) + ')</strong>',
+    '<strong>Function models (' + engines.length + ')</strong>',
     '<button id="p15-close" style="background:#334155;color:#fff;border:0;border-radius:6px;padding:3px 8px;">X</button>',
     '</div>',
     '<select id="p15-grp" style="width:100%;padding:6px;border-radius:6px;background:#1e293b;color:#38bdf8;border:1px solid #334155;margin-bottom:6px;"><option value="all">All systems (29)</option><option value="cardiac">Cardiac</option><option value="vascular">Vascular &amp; BP</option><option value="respiratory">Respiratory</option><option value="endocrine">Endocrine &amp; Circadian</option><option value="neural">Neural &amp; EEG</option><option value="cellular">Cellular &amp; Metabolic</option></select>',

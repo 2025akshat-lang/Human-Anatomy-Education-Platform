@@ -814,7 +814,8 @@
   }
 
   window.loadPatch17Engine = function (file) {
-    return import("../models/" + file);
+    const f = String(file || "").replace(/^(\.\/|\/|public\/)+/, "").replace(/^js\/models\//, "");
+    return f.startsWith("patch15/") ? import("./" + f) : import("../models/" + f);
   };
 
   function inject() {
@@ -867,10 +868,12 @@
     status.textContent = "Patch 17 5D models (" + list.length + ")";
     wrap.appendChild(status);
 
-    list.forEach((file) => {
+    list.forEach((entry) => {
+      const __lab = (entry && typeof entry === 'object') ? (entry.label || entry.title || '') : ''; const file = (typeof entry === 'string' ? entry : String((entry && (entry.file || entry.path)) || '')).replace(/^(\.\/|\/|public\/)+/, '').replace(/^js\/models\//, '');
+      if (!file) return;
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = pretty(file);
+      b.textContent = __lab || pretty(file);
       b.style.cssText = "text-align:left;background:rgba(30,41,59,0.9);color:#e2e8f0;border:1px solid rgba(56,189,248,0.28);border-radius:8px;padding:6px 9px;font-size:12px;cursor:pointer;";
       b.addEventListener("click", async () => {
         status.textContent = "Loading " + b.textContent + "...";

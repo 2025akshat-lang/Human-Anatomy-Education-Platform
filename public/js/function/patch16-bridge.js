@@ -81,7 +81,18 @@
 
   function renderSlotList() {
     const root = document.getElementById("organ-fn-palette-root");
-    if (!root || !root.classList.contains("is-visible")) return;
+    if (!is5DActive() || !root || !root.classList.contains("is-visible")) {
+      document.querySelectorAll(".p16-engine-list").forEach(el => el.remove());
+      return;
+    }
+  function is5DActive() {
+    const body = (document.body.dataset.mode || document.body.className || "").toLowerCase();
+    const act = document.querySelector(".is-active[data-mode], [aria-pressed=\"true\"][data-mode]");
+    const mode = act ? (act.getAttribute("data-mode") || "").toLowerCase() : "";
+    return body.includes("5d") || mode.includes("5d");
+  }
+
+
     const slot = root.querySelector(".ofp-slot");
     if (!slot) return;
     const title = (root.querySelector(".ofp-title") || {}).textContent || "";

@@ -528,6 +528,7 @@
     "whole-body-multicompartment-engine.js"
   ]
 };
+  window.PATCH16_BY_ORGAN = Object.assign(window.PATCH16_BY_ORGAN || {}, PATCH16_BY_ORGAN);
 
   const ENGINE_LABELS = Object.fromEntries(
     Object.values(PATCH16_BY_ORGAN).flat().map((file) => [

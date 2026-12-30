@@ -731,6 +731,7 @@
     "probabilistic-cell-division-engine.js"
   ]
 };
+  window.PATCH17_BY_ORGAN = Object.assign(window.PATCH17_BY_ORGAN || {}, PATCH17_BY_ORGAN);
 
   function is5DActive() {
     try {
@@ -1121,8 +1122,26 @@
     const out = [];
     for (const st of stores) {
       const exact = Array.isArray(st[organ]) ? st[organ] : [];
+      const KEY_GROUPS = {
+        brain: ['brain', 'neural', 'neuro', 'cortex', 'cns'],
+        heart: ['heart', 'cardiac', 'vascular', 'cardiovascular', 'circulatory'],
+        lungs: ['lung', 'lungs', 'respiratory', 'pulmonary', 'airway'],
+        kidney: ['kidney', 'kidneys', 'renal', 'urinary', 'nephron'],
+        liver: ['liver', 'hepatic', 'endocrine', 'metabolic', 'spleen'],
+        digestive: ['digestive', 'gi', 'gut', 'stomach', 'intestine'],
+        muscle: ['muscle', 'muscular', 'motor'],
+        bone: ['bone', 'bones', 'skeletal', 'joint', 'knee', 'spine', 'cartilage'],
+        eye: ['eye', 'eyes', 'vision', 'optic'],
+        ear: ['ear', 'ears', 'auditory', 'cochlea'],
+        skin: ['skin', 'integument', 'dermal']
+      };
+      const wanted = KEY_GROUPS[organ] || [organ];
       const fuzzy = Object.entries(st)
-        .filter(([k, v]) => Array.isArray(v) && k.toLowerCase() !== organ && (k.toLowerCase().includes(organ) || organ.includes(k.toLowerCase())))
+        .filter(([k, v]) => {
+          if (!Array.isArray(v)) return false;
+          const kl = k.toLowerCase();
+          return kl !== organ && wanted.some((w) => kl.includes(w) || w.includes(kl));
+        })
         .flatMap(([, v]) => v);
       const fallback = exact.length || fuzzy.length ? [] : (Array.isArray(st.whole_body) ? st.whole_body : []);
       for (const entry of [...exact, ...fuzzy, ...fallback]) {
@@ -1198,6 +1217,7 @@
       sheet.appendChild(row);
     }
 
+    document.querySelectorAll('.sim-float-monitor, #p15-drawer').forEach((el) => { el.style.display = 'none'; });
     document.body.appendChild(sheet);
   }
 

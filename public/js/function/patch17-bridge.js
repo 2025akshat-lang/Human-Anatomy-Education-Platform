@@ -1140,7 +1140,7 @@
         .filter(([k, v]) => {
           if (!Array.isArray(v)) return false;
           const kl = k.toLowerCase();
-          return kl !== organ && wanted.some((w) => kl.includes(w) || w.includes(kl));
+          return kl !== organ && wanted.some((w) => kl === w);
         })
         .flatMap(([, v]) => v);
       const fallback = exact.length || fuzzy.length ? [] : (Array.isArray(st.whole_body) ? st.whole_body : []);
@@ -1199,7 +1199,35 @@
       runBtn.type = 'button';
       runBtn.textContent = 'Run sample step';
       runBtn.onclick = async () => {
-        status.textContent = 'Running ' + label + ' ...';
+        const showModal = (bodyText) => {
+          const prev = document.getElementById('uni-fn-output-modal');
+          if (prev) prev.remove();
+          const backdrop = document.createElement('div');
+          backdrop.id = 'uni-fn-output-modal';
+          backdrop.style.cssText = 'position:fixed;inset:0;z-index:2147483500;background:rgba(2,6,23,0.68);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+          const box = document.createElement('div');
+          box.style.cssText = 'width:100%;max-width:460px;max-height:72vh;overflow-y:auto;background:rgba(8,13,20,0.98);border:1px solid rgba(56,189,248,0.45);border-radius:14px;padding:14px 16px;color:#e2e8f0;box-shadow:0 20px 56px rgba(0,0,0,0.82);box-sizing:border-box;';
+          const hd = document.createElement('div');
+          hd.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid rgba(148,163,184,0.22);font:600 13.5px/1.25 system-ui,-apple-system,sans-serif;color:#f8fafc;';
+          const ttl = document.createElement('span');
+          ttl.textContent = label;
+          const xBtn = document.createElement('button');
+          xBtn.type = 'button';
+          xBtn.textContent = 'Close ×';
+          xBtn.style.cssText = 'background:rgba(15,23,42,0.95);color:#f8fafc;border:1px solid rgba(148,163,184,0.4);border-radius:8px;padding:6px 11px;font:600 12px/1 system-ui,sans-serif;cursor:pointer;flex-shrink:0;';
+          xBtn.onclick = () => backdrop.remove();
+          hd.append(ttl, xBtn);
+          const pre = document.createElement('pre');
+          pre.style.cssText = 'margin:0;white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,SFMono-Regular,monospace;color:#93c5fd;';
+          pre.textContent = bodyText;
+          box.append(hd, pre);
+          backdrop.appendChild(box);
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) backdrop.remove();
+          });
+          document.body.appendChild(backdrop);
+        };
+        showModal('Running ' + label + ' ...');
         try {
           const cleanRel = file.replace(/^(\.\/|\/|public\/)+/, '');
           const base = cleanRel.split('/').pop();
@@ -1208,9 +1236,11 @@
             : '/' + (cleanRel.startsWith('js/') ? cleanRel : 'js/models/' + base);
           const mod = await import(url);
           const out = await window.__execModelSample(base, mod);
-          status.textContent = label + ' => ' + JSON.stringify(out, (_, v) => (typeof v === 'number' ? Number(v.toPrecision(6)) : v), 2).slice(0, 900);
+          const formatted = JSON.stringify(out, (_, v) => (typeof v === 'number' ? Number(v.toPrecision(6)) : v), 2).slice(0, 1400);
+          status.textContent = label + ' => ready';
+          showModal(formatted);
         } catch (err) {
-          status.textContent = 'Error (' + label + '): ' + (err && err.message ? err.message : String(err));
+          showModal('Error (' + label + '): ' + (err && err.message ? err.message : String(err)));
         }
       };
       row.append(nm, runBtn);

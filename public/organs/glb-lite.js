@@ -49,6 +49,15 @@
       return out;
     }
 
+    /* KHR_mesh_quantization: r128 returns the raw integers from getX/applyMatrix4/bounding boxes, so turn normalized integer data into plain floats here. */
+    function floats(arr, acc) {
+      if (!acc.normalized || arr instanceof Float32Array) return arr;
+      var d = arr instanceof Int16Array ? 32767 : arr instanceof Int8Array ? 127 : arr instanceof Uint16Array ? 65535 : 255, lo = (arr instanceof Int16Array || arr instanceof Int8Array) ? -1 : 0;
+      var o = new Float32Array(arr.length);
+      for (var i = 0; i < arr.length; i++) o[i] = Math.max(lo, arr[i] / d);
+      return o;
+    }
+
     function material(i, hasColor) {
       var m = (i != null && json.materials && json.materials[i]) || {}, pbr = m.pbrMetallicRoughness || {}, bc = pbr.baseColorFactor || [1, 1, 1, 1];
       var o = { color: new T.Color(bc[0], bc[1], bc[2]), roughness: pbr.roughnessFactor == null ? 0.8 : pbr.roughnessFactor, metalness: pbr.metallicFactor || 0, side: m.doubleSided ? T.DoubleSide : T.FrontSide, vertexColors: hasColor ? T.VertexColors : T.NoColors };
@@ -65,8 +74,8 @@
       me.primitives.forEach(function (p) {
         if (p.mode != null && p.mode !== 4) return;
         var geo = new T.BufferGeometry(), at = p.attributes;
-        geo.setAttribute('position', new T.BufferAttribute(accessor(at.POSITION), 3, !!json.accessors[at.POSITION].normalized));
-        if (at.NORMAL != null) geo.setAttribute('normal', new T.BufferAttribute(accessor(at.NORMAL), 3, !!json.accessors[at.NORMAL].normalized));
+        geo.setAttribute('position', new T.BufferAttribute(floats(accessor(at.POSITION), json.accessors[at.POSITION]), 3));
+        if (at.NORMAL != null) geo.setAttribute('normal', new T.BufferAttribute(floats(accessor(at.NORMAL), json.accessors[at.NORMAL]), 3));
         var hasColor = at.COLOR_0 != null;
         if (hasColor) {
           var c = accessor(at.COLOR_0), n = json.accessors[at.COLOR_0].type === 'VEC4' ? 4 : 3, rgb = new Float32Array(c.length / n * 3);

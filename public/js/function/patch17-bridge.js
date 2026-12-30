@@ -747,24 +747,36 @@
     return /\b5D\b/i.test(document.body.innerText.slice(0, 800));
   }
 
+  function __readActiveOrganTitle() {
+    const els = document.querySelectorAll("div, span, h1, h2, h3, strong");
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      if (!el.offsetParent) continue;
+      const txt = (el.textContent || "").trim();
+      if (txt.length > 3 && txt.length < 90 && /^BODY\s*\//i.test(txt)) {
+        return txt;
+      }
+    }
+    const t = document.querySelector(".is-visible .ofp-title") || document.querySelector(".ofp-title");
+    return t ? (t.textContent || "").trim() : "";
+  }
+
   function detectOrganKey(title) {
-    if (/cell|tissue|mitos|apopto|tumor|tumour/.test(String(title || "").toLowerCase())) return "cellular";
-    const _tl = String(title || "").toLowerCase();
-    if (/spleen|splenic/.test(_tl)) return "spleen";
-    if (/liver|hepat/.test(_tl)) return "liver";
-    if (/skin|derm|epiderm/.test(_tl)) return "skin";
-    const t = String(title || "").toLowerCase();
+    const t = String(title || __readActiveOrganTitle() || "").toLowerCase();
+    if (/brain|cerebr|cortex|neuro|falx|hippocamp|cerebell|thalamic|skull|crani/.test(t)) return "brain";
+    if (/spleen|splenic/.test(t)) return "spleen";
+    if (/liver|hepat/.test(t)) return "liver";
     if (/heart|cardiac|ventric|atri|coronary|valve|myocard/.test(t)) return "heart";
-    if (/brain|cerebr|cortex|neuro|skull|crani/.test(t)) return "brain";
-    if (/aort|arter|vein|vascular|blood|lymph/.test(t)) return "vascular";
-    if (/lung|pulmon|trache|bronch|alveol|respir/.test(t)) return "lungs";
+    if (/lung|pulmon|trache|bronch|alveol|respir|costal/.test(t)) return "lungs";
     if (/kidney|renal|nephron|glomerul/.test(t)) return "renal";
-    if (/eye|retina|optic|pupil|lens/.test(t)) return "eye";
-    if (/ear|cochlea|vestib|auditory/.test(t)) return "ear";
-    if (/bone|femur|spine|vertebr|disc|joint|knee|hip|shoulder|jaw|tmj|skull|cartilage/.test(t)) return "bone";
-    if (/muscle|tendon|bicep|quad|gait/.test(t)) return "muscle";
-    if (/stomach|gastric|intestin|gut|liver|pancrea|metabol/.test(t)) return "digestive";
-    if (/thyroid|adrenal|pituitar|endocrine|hormon|skin/.test(t)) return "endocrine";
+    if (/eye|retina|optic|pupil|lens|cornea/.test(t)) return "eye";
+    if (/ear|cochlea|vestib|auditory|tympan/.test(t)) return "ear";
+    if (/skin|derm|epiderm/.test(t)) return "skin";
+    if (/aort|arter|vein|vascular|blood|lymph/.test(t)) return "vascular";
+    if (/stomach|gastric|intestin|gut|colon|pancrea|gall/.test(t)) return "digestive";
+    if (/thyroid|adrenal|pituitar|endocrine|hormon|ovary|testis/.test(t)) return "endocrine";
+    if (/muscle|tendon|bicep|tricep|quad|gait|deltoid/.test(t)) return "muscle";
+    if (/femur|tibia|fibula|humerus|spine|vertebr|disc|joint|knee|hip|shoulder|jaw|tmj|cartilage|bone|marrow/.test(t)) return "bone";
     return "general";
   }
 
@@ -781,7 +793,7 @@
     const slot = document.querySelector(".is-visible .ofp-slot") || document.querySelector(".ofp-slot");
     if (!slot) return;
     const titleEl = document.querySelector("h1, h2, .part-title, .is-visible .ofp-title, .ofp-title");
-    const organKey = detectOrganKey(titleEl ? titleEl.textContent : "");
+    const organKey = detectOrganKey(__readActiveOrganTitle());
     const list = PATCH17_BY_ORGAN[organKey] || [];
     if (!list.length) return;
 

@@ -1101,6 +1101,7 @@
     });
     const hay = parts.join(' | ').toLowerCase();
     const rules = [
+      ['spleen', /\bspleen\b|splen/],
       ['brain', /\bbrain\b|cerebr|cortex|hippocamp|thalam|cerebell|brainstem|synap/],
       ['heart', /\bheart\b|cardiac|vena cava|pulmonary artery|pv graph|12-lead ecg|sinus rhythm|atrial fibrillation|left atrium/],
       ['lungs', /\blungs?\b|pulmonary|alveol|bronch|trachea|respir/],
@@ -1113,6 +1114,30 @@
       ['ear', /\bears?\b|cochlea|vestibul|auditory/],
       ['skin', /\bskin\b|derm|epiderm/]
     ];
+    /* the breadcrumb ("BODY / KIDNEY / ...") names the open organ; read it first so words elsewhere on the page (menus, other panels) cannot win */
+    let crumb = '';
+    document.querySelectorAll('div,span,nav,header').forEach((el) => {
+      if (crumb || !el.offsetParent || el.children.length) return;
+      const t = (el.textContent || '').trim();
+      if (/^body\s*\//i.test(t) && t.length < 160) crumb = t.toLowerCase();
+    });
+    /* organ viewer iframes (kidney, brain, gallbladder, gut wall, femur) keep their breadcrumb in their own document */
+    if (!crumb) {
+      document.querySelectorAll('iframe').forEach((fr) => {
+        if (crumb || !fr.getClientRects().length) return;
+        try {
+          const m = /[?&]m=([a-z0-9_-]+)/i.exec(fr.getAttribute('src') || '');
+          const own = (fr.contentDocument && fr.contentDocument.body ? fr.contentDocument.body.innerText : '').match(/BODY\s*\/[^\n]{0,120}/i);
+          crumb = ((own && own[0]) || '') + ' ' + (m ? ({ kidney: 'kidney', brain: 'brain', gallbladder: 'liver gallbladder', gutwall: 'stomach intestin', femur: 'femur bone' }[m[1].toLowerCase()] || m[1]) : '');
+          crumb = crumb.trim().toLowerCase();
+        } catch (_) {}
+      });
+    }
+    if (crumb) {
+      for (const [k, re] of rules) {
+        if (re.test(crumb)) return k;
+      }
+    }
     for (const [k, re] of rules) {
       if (re.test(hay)) return k;
     }
@@ -1242,7 +1267,7 @@
             : '/' + (cleanRel.startsWith('js/') ? cleanRel : (cleanRel.startsWith('patch15/') ? 'js/function/' + cleanRel : 'js/models/' + base));
           const mod = await import(url);
           const out = await window.__execModelSample(base, mod);
-          const formatted = JSON.stringify(out, (_, v) => (typeof v === 'number' ? Number(v.toPrecision(6)) : v), 2).slice(0, 1400);
+          const formatted = (JSON.stringify(out, (_, v) => (typeof v === 'number' ? Number(v.toPrecision(6)) : (typeof v === 'function' ? undefined : v)), 2) || String(out)).slice(0, 1400);
           status.textContent = label + ' => ready';
           showModal(formatted);
         } catch (err) {
@@ -1330,6 +1355,7 @@ window.__execModelSample = async function __execModelSample(base, mod) {
     'wavelet-signal-engine.js': () => mod.haarLevel(sig),
     'newtonian-viscosity-engine.js': () => mod.carreauYasuda(100),
     'michaelis-menten-engine.js': () => mod.fitMichaelisMenten(mod.syntheticData()),
+    'morris-lecar-engine.js': () => mod.fICurve(Object.keys(mod.ML_PRESETS)[0], [60, 90, 120]),
     'numerical-pde-hub-engine.js': () => mod.summary(mod.runBenchmark())
   };
   if (SPECIAL[base]) return SPECIAL[base]();
@@ -1391,10 +1417,11 @@ window.__execModelSample = async function __execModelSample(base, mod) {
         }
         return last && last.S ? { P: last.P, S: last.S } : last;
       }
-      const modHelper = entries.find(([k, fn]) => k !== creator[0] && fn.length >= 1);
+      const modHelper = entries.find(([k, fn]) => k !== creator[0] && fn.length >= 1 && !/mulberry|rng|random|seed/i.test(k));
       if (modHelper) {
         try {
           const hOut = modHelper[1](inst);
+          if (typeof hOut === 'function' || hOut === undefined) throw new Error('helper returned no data');
           const hasBad = JSON.stringify(hOut, (_, v) => (typeof v === 'number' && !Number.isFinite(v) ? '__BAD__' : v))?.includes('__BAD__');
           if (!hasBad) return inst.S ? { P: inst.P, S: inst.S, eval: hOut } : hOut;
         } catch {}

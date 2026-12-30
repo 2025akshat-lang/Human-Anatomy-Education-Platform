@@ -7,7 +7,7 @@
     { key: "heart", title: "Heart simulations", match: /\b(sa node|av node|his-purkinje|atria|ventricles|normal sinus rhythm|sinus bradycardia|sinus tachycardia|atrial fibrillation|12-lead ecg|pv graph)\b/i, allow: ["Cardiac", "Vascular & BP"] },
     { key: "lungs", title: "Lungs simulations", match: /\b(lungs: live breathing|right lung|left lung|bronchial tree|diaphragm|trachea|alveoli|nasal|airway|respir)\b/i, allow: ["Respiratory"] },
     { key: "vascular", title: "Vascular simulations", match: /\b(pulmonary artery|pulmonary veins|vena cava|aorta|aortic arch|carotid|cerebral artery|coronary|lymphatic|thrombosis|vasc)\b/i, allow: ["Vascular & BP"] },
-    { key: "neural", title: "Neural simulations", match: /\b(cortex|cerebell|eeg|neural|brain: axial cross-section|ventricle body|choroid plexus)\b/i, allow: ["Neural & EEG", "Endocrine & Circadian"] },
+    { key: "neural", title: "Neural simulations", match: /\b(cortex|cerebell|eeg|neural|brain|brainstem|brain: axial cross-section|ventricle body|choroid plexus)\b/i, allow: ["Neural & EEG", "Endocrine & Circadian"] },
     { key: "endocrine", title: "Endocrine simulations", match: /\b(thyroid|adrenal|pituitary|endocrine|circadian)\b/i, allow: ["Endocrine & Circadian"] },
     { key: "cellular", title: "Cellular simulations", match: /\b(enzyme-network|metabolic-flux|intracellular-ca-wave|hepat|liver|cellular)\b/i, allow: ["Cellular & Metabolic"] }
   ];
@@ -169,6 +169,7 @@
   }
 
   function is5DActive() {
+    try { if (window.AtlasModes && typeof window.AtlasModes.get === "function") return window.AtlasModes.get() === "5D"; } catch (_) {}
     const controls = Array.from(document.querySelectorAll("button, [role='button'], [aria-pressed], .active, .selected"));
     const fiveD = controls.find((el) => /^5D$/i.test((el.textContent || "").trim()));
     if (!fiveD) return true;
@@ -188,6 +189,14 @@
 
   function collectScreenText() {
     const out = [decodeURIComponent(location.hash + " " + location.search)];
+    /* text of an open organ-viewer iframe (same origin) counts as on-screen text */
+    document.querySelectorAll("iframe").forEach((fr) => {
+      try {
+        if (!isOnScreen(fr)) return;
+        const own = (fr.contentDocument && fr.contentDocument.body ? fr.contentDocument.body.innerText : "").match(/BODY\s*\/[^\n]{0,120}/i);
+        if (own) out.push(own[0]);
+      } catch (_) {}
+    });
     document.querySelectorAll("button, [role='button'], select, label, span, div, h1, h2, h3").forEach((el) => {
       if (el.closest && el.closest("#" + PALETTE_ID)) return;
       if (el.children.length > 0) return;

@@ -169,10 +169,10 @@
 };
 
   function is5DActive() {
-    const s = (document.body.dataset.mode || document.body.className || "").toLowerCase();
+    const body = (document.body.dataset.mode || document.body.className || "").toLowerCase();
     const act = document.querySelector(".is-active[data-mode], [aria-pressed=\"true\"][data-mode]");
-    const m = act ? (act.getAttribute("data-mode") || "").toLowerCase() : "";
-    return s.includes("5d") || m.includes("5d") || !!document.querySelector(".ofp-root.is-visible, .is-visible .ofp-slot");
+    const mode = act ? (act.getAttribute("data-mode") || "").toLowerCase() : "";
+    return body.includes("5d") || mode.includes("5d");
   }
 
   function detectOrganKey(title) {
@@ -200,7 +200,7 @@
   };
 
   function inject() {
-    if (!is5DActive()) return;
+    if (!is5DActive()) { document.querySelectorAll(".p17-engine-list").forEach(el => el.remove()); return; }
     const slot = document.querySelector(".is-visible .ofp-slot") || document.querySelector(".ofp-slot");
     if (!slot) return;
     const titleEl = document.querySelector(".is-visible .ofp-title") || document.querySelector(".ofp-title");

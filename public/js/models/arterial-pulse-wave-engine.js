@@ -77,7 +77,7 @@ export function createPulseWave(opts = {}) {
     const Pout = Pwk + Zc * Q[Nx - 1];
     A[Nx - 1] = Math.pow((Pout - P.P_d) / beta + Math.sqrt(P.A_d), 2);
     t += dt;
-    if (record) record(Pn);
+    if (record) (typeof record === "function") && record(Pn);
     return t;
   }
 

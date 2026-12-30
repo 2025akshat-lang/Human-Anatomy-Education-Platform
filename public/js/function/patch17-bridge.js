@@ -115,10 +115,14 @@
     btn.onclick = () => {
       running = !running;
       btn.textContent = running ? "Pause" : "Play";
-      if (running) tick();
+      if (running) setTimeout(tick, 40);
     };
 
-    for (let i = 0; i < 24; i++) sampleOnce();
+    const _warmStart = performance.now();
+    for (let i = 0; i < 24; i++) {
+      sampleOnce();
+      if (performance.now() - _warmStart > 28) break;
+    }
     for (const [k, arr] of histories.entries()) {
       if (arr.length >= 2) {
         let mn = Infinity, mx = -Infinity;
@@ -130,9 +134,15 @@
 
     function tick() {
       if (!running || !box.isConnected) return;
+      const _t0 = performance.now();
       sampleOnce();
+      const _elapsed = performance.now() - _t0;
       draw();
-      box._rafId = requestAnimationFrame(tick);
+      if (_elapsed > 14) {
+        box._timerId = setTimeout(() => { box._rafId = requestAnimationFrame(tick); }, Math.min(250, Math.round(_elapsed * 1.5)));
+      } else {
+        box._rafId = requestAnimationFrame(tick);
+      }
     }
     box._rafId = requestAnimationFrame(tick);
   };

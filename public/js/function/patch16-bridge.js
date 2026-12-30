@@ -1,6 +1,6 @@
 (function () {
-  if (window.__simDrawerV4) return;
-  window.__simDrawerV4 = true;
+  if (window.__simDrawerV4_p16) return;
+  window.__simDrawerV4_p16 = true;
 
   const oldStyle = document.getElementById("sim-drawer-glass-style");
   if (oldStyle) oldStyle.remove();
@@ -542,6 +542,34 @@
   };
 
   function __readActiveOrganTitle() {
+  const __fb = (() => {
+    const parts = [];
+    try { parts.push(decodeURIComponent(location.pathname + " " + location.search + " " + location.hash)); } catch {}
+    document.querySelectorAll('[class*="bread"],[id*="bread"],h1,h2,h3,.ofp-slot,[class*="organ"],[class*="panel"],[class*="card"],[class*="label"],[class*="callout"]').forEach((el) => {
+      if (el && el.offsetParent !== null) {
+        const s = (el.textContent || "").trim();
+        if (s && s.length < 240) parts.push(s);
+      }
+    });
+    const hay = parts.join(" | ").toLowerCase();
+    const rules = [
+      ["brain", /brain|cerebr|cortex|neuro|hippocamp|thalam|cerebell|brainstem|synap/],
+      ["heart", /heart|cardiac|cardiovascular|vascular|coronary|aorta|vena cava|pulmonary artery|pv graph|12-lead ecg|sinus rhythm|ventricle|atrium/],
+      ["lungs", /lung|lungs|pulmonary|respir|alveol|bronch|trachea|diaphragm/],
+      ["kidney", /kidney|kidneys|renal|nephron|glomerul|ureter|bladder|urinary/],
+      ["liver", /liver|hepatic|gallbladder|bile|pancreas|metabolic|endocrine/],
+      ["digestive", /stomach|intestin|colon|gut|digest|esophag/],
+      ["muscle", /muscle|muscular|bicep|tricep|quad|sarcomer|fascicle/],
+      ["bone", /bone|bones|skelet|femur|tibia|spine|vertebra|joint|knee|cartilage|ligament|tendon/],
+      ["eye", /eye|eyes|retina|cornea|optic|lens|vision/],
+      ["ear", /ear|ears|cochlea|vestibul|auditory|tympan/],
+      ["skin", /skin|derm|epiderm|integument/]
+    ];
+    for (const [k, re] of rules) {
+      if (re.test(hay)) return k;
+    }
+    return "whole_body";
+  })();
     const els = document.querySelectorAll("div, span, h1, h2, h3, strong");
     for (let i = 0; i < els.length; i++) {
       const el = els[i];
@@ -599,8 +627,35 @@
     const slot = root.querySelector(".ofp-slot");
     if (!slot) return;
     const title = (root.querySelector(".ofp-title") || {}).textContent || "";
-    const organKey = detectOrganKey(__readActiveOrganTitle());
-    const list = PATCH16_BY_ORGAN[organKey] || [];
+    const organKey = detectOrganKey(__readActiveOrganTitle() || (() => {
+    const parts = [];
+    try { parts.push(decodeURIComponent(location.pathname + " " + location.search + " " + location.hash)); } catch {}
+    document.querySelectorAll('[class*="bread"],[id*="bread"],h1,h2,h3,.ofp-slot,[class*="organ"],[class*="panel"],[class*="card"],[class*="label"],[class*="callout"]').forEach((el) => {
+      if (el && el.offsetParent !== null) {
+        const s = (el.textContent || "").trim();
+        if (s && s.length < 240) parts.push(s);
+      }
+    });
+    const hay = parts.join(" | ").toLowerCase();
+    const rules = [
+      ["brain", /brain|cerebr|cortex|neuro|hippocamp|thalam|cerebell|brainstem|synap/],
+      ["heart", /heart|cardiac|cardiovascular|vascular|coronary|aorta|vena cava|pulmonary artery|pv graph|12-lead ecg|sinus rhythm|ventricle|atrium/],
+      ["lungs", /lung|lungs|pulmonary|respir|alveol|bronch|trachea|diaphragm/],
+      ["kidney", /kidney|kidneys|renal|nephron|glomerul|ureter|bladder|urinary/],
+      ["liver", /liver|hepatic|gallbladder|bile|pancreas|metabolic|endocrine/],
+      ["digestive", /stomach|intestin|colon|gut|digest|esophag/],
+      ["muscle", /muscle|muscular|bicep|tricep|quad|sarcomer|fascicle/],
+      ["bone", /bone|bones|skelet|femur|tibia|spine|vertebra|joint|knee|cartilage|ligament|tendon/],
+      ["eye", /eye|eyes|retina|cornea|optic|lens|vision/],
+      ["ear", /ear|ears|cochlea|vestibul|auditory|tympan/],
+      ["skin", /skin|derm|epiderm|integument/]
+    ];
+    for (const [k, re] of rules) {
+      if (re.test(hay)) return k;
+    }
+    return "whole_body";
+  })());
+    const __store = PATCH16_BY_ORGAN; const list = (__store[organKey] && __store[organKey].length) ? __store[organKey] : (Object.entries(__store).find(([k, v]) => Array.isArray(v) && v.length && (k.toLowerCase().includes(String(organKey).toLowerCase()) || String(organKey).toLowerCase().includes(k.toLowerCase())))?.[1] || __store.whole_body || []);
     if (!list.length) return;
 
     let wrap = slot.querySelector(".p16-engine-list");

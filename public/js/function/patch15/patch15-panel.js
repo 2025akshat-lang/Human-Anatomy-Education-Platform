@@ -93,7 +93,15 @@ function mountPatch15UI() {
     brain: /hh-|fhn-|morris|kuramoto|wilson|jansen|neural|connectome|eeg|circadian|hpa/,
     lungs: /respir|pulmon|oxygen-hb|excitable/,
     renal: /raas|blood-pressure|baroreceptor/,
-    skin: /bioheat|thermo|excitable|grn/
+    skin: /bioheat|thermo|excitable|grn/,
+    vascular: /blood-pressure|baroreceptor|raas|cardiac|defibrill/,
+    endocrine: /hormon|hpa|circadian|glucose|insulin|raas/,
+    digestive: /glucose|insulin|enzyme|metabolic|grn/,
+    eye: /neural|hh-|fhn-|morris/,
+    ear: /neural|kuramoto|wilson|jansen/,
+    bone: /excitable|metabolic|grn/,
+    muscle: /excitable|ca-|metabolic/,
+    cellular: /enzyme|metabolic|grn|excitable|ca-/
   };
   const _matchedKey = Object.keys(_allowByOrgan).find(k => _organTitle.includes(k));
   const engines = _matchedKey

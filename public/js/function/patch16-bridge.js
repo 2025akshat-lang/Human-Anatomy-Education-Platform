@@ -33,10 +33,8 @@
     "mc-blood-flow-engine.js"
   ],
   "liver": [
-    "portal-venous-engine.js",
-    "hepatic-sinusoid-engine.js",
-    "glucose-insulin-engine.js",
-    "metabolic-flux-engine.js"
+    "patch15/glucose-insulin-engine.js",
+    "patch15/metabolic-flux-engine.js"
   ],
   "skin": [
     "skin-heat-transfer-adapter.js",

@@ -183,6 +183,7 @@
   }
 
   function detectOrganKey(title) {
+    if (/cell|tissue|mitos|apopto|tumor|tumour/.test(String(title || "").toLowerCase())) return "cellular";
     const _tl = String(title || "").toLowerCase();
     if (/spleen|splenic/.test(_tl)) return "spleen";
     if (/liver|hepat/.test(_tl)) return "liver";

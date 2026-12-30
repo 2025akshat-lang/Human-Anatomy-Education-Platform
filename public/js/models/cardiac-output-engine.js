@@ -15,6 +15,7 @@ export function strokeVolumeAtHR(hr, p = CO) {
 }
 
 export function cardiacOutput(hr, p = CO) {
+  if (!Number.isFinite(arguments[0]) || arguments[0] <= 0) throw new RangeError("HR must be a positive finite number");
   return hr * strokeVolumeAtHR(hr, p) / 1000;      // L/min
 }
 

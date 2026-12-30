@@ -32,6 +32,7 @@ export function createHRV(opts = {}) {
   }
 
   function rrSeries(beats = 300) {
+  if (!Number.isFinite(arguments[0]) || arguments[0] <= 0) throw new RangeError("HR must be a positive finite number");
     const rr = new Float32Array(beats);
     let phase = 0, t = 0, k = 0;
     while (k < beats) {

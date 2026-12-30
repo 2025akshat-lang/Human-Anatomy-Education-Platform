@@ -15,6 +15,7 @@ export const VISC = {
 };
 
 export function hagenPoiseuille(p = VISC) {
+  if ([...arguments].slice(1, 4).some(v => v !== undefined && (!Number.isFinite(v) || v <= 0))) throw new RangeError("Radius, length, and viscosity must be positive finite numbers");
   const Q = Math.PI * p.dP * Math.pow(p.r, 4) / (8 * p.mu * p.L);
   const uMax = 2 * Q / (Math.PI * p.r * p.r);
   const Re = p.rho * (Q / (Math.PI * p.r * p.r)) * (2 * p.r) / p.mu;

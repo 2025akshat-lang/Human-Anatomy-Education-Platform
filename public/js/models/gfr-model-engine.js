@@ -16,6 +16,7 @@ export function createGFRModel(opts = {}) {
   const P = Object.assign({}, GFR, opts);
 
   function solve(p = P) {
+  if (arguments[0] && typeof arguments[0] === "object") { for (const k of ["P_gc", "Kf", "K_f"]) { if (k in arguments[0] && (!Number.isFinite(arguments[0][k]) || arguments[0][k] <= 0)) throw new RangeError(k + " must be positive"); } }
     const Rtot = p.R_aa + p.R_ea + p.R_v;
     const RBF = (p.MAP - p.P_v) / Rtot;
     const P_gc = p.MAP - p.R_aa * RBF;

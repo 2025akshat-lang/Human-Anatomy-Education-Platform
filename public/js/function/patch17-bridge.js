@@ -1180,22 +1180,18 @@
       runBtn.type = 'button';
       runBtn.textContent = 'Run sample step';
       runBtn.onclick = async () => {
-        status.textContent = 'Loading ' + file + ' ...';
+        status.textContent = 'Running ' + label + ' ...';
         try {
           const cleanRel = file.replace(/^(\.\/|\/|public\/)+/, '');
+          const base = cleanRel.split('/').pop();
           const url = file.startsWith('http')
             ? file
-            : '/' + (cleanRel.startsWith('js/') ? cleanRel : 'js/models/' + cleanRel.split('/').pop());
+            : '/' + (cleanRel.startsWith('js/') ? cleanRel : 'js/models/' + base);
           const mod = await import(url);
-          const fn = Object.values(mod).find((v) => typeof v === 'function');
-          if (fn) {
-            const res = fn.length === 0 ? fn() : { exported: fn.name || 'function', params: fn.length };
-            status.textContent = label + ' => ' + JSON.stringify(res, null, 2).slice(0, 700);
-          } else {
-            status.textContent = label + ' exports: ' + Object.keys(mod).join(', ');
-          }
+          const out = await window.__execModelSample(base, mod);
+          status.textContent = label + ' => ' + JSON.stringify(out, (_, v) => (typeof v === 'number' ? Number(v.toPrecision(6)) : v), 2).slice(0, 900);
         } catch (err) {
-          status.textContent = 'Load note (' + label + '): ' + (err && err.message ? err.message : String(err));
+          status.textContent = 'Error (' + label + '): ' + (err && err.message ? err.message : String(err));
         }
       };
       row.append(nm, runBtn);
@@ -1250,3 +1246,109 @@
     setTimeout(promoteSubPanels, 40);
   }, true);
 })();
+
+
+/* === __EXACT_360_MODEL_RUNNER__ === */
+window.__execModelSample = async function __execModelSample(base, mod) {
+  const sig = Array.from({ length: 64 }, (_, i) => Math.sin(2 * Math.PI * 3 * i / 64) + 0.35 * Math.cos(2 * Math.PI * 7 * i / 64));
+  const spd2 = [[4, 1], [1, 3]];
+  const rhs2 = [1, 2];
+  const quad = (x) => (x[0] - 0.5) * (x[0] - 0.5) + 2 * (x[1] + 0.25) * (x[1] + 0.25);
+  const rng = typeof mod.mulberry32 === 'function' ? mod.mulberry32(42) : (() => {
+    let s = 42;
+    return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  })();
+
+  const SPECIAL = {
+    'conjugate-gradient-engine.js': () => mod.createPCG(spd2, rhs2),
+    'bayesian-physio-estimation-engine.js': () => mod.lag1(sig),
+    'brainwave-fourier-engine.js': () => mod.bandPower(sig, 64, 1, 12),
+    'eigen-analysis-engine.js': () => mod.jacobiEigen(spd2),
+    'error-propagation-engine.js': () => mod.gauss(rng),
+    'levenberg-marquardt-engine.js': () => mod.lmFit((x, p) => p[0] * Math.exp(-p[1] * x), [0, 1, 2, 3], [2, 1.2, 0.7, 0.4], [1.8, 0.4]),
+    'nonlinear-param-opt-engine.js': () => mod.projectedGradient(quad, [1.2, -0.8], [-2, -2], [2, 2], 0.1, 25),
+    'sensitivity-analysis-engine.js': () => mod.localSensitivity((p) => p[0] * 2 + p[1] * p[1], [1, 2]),
+    'sparse-matrix-engine.js': () => mod.toCSR(spd2),
+    'svd-model-engine.js': () => mod.svd(spd2),
+    'uncertainty-quantification-engine.js': () => mod.lhs(8, [[0, 1], [10, 20]], rng),
+    'wavelet-signal-engine.js': () => mod.haarLevel(sig),
+    'newtonian-viscosity-engine.js': () => mod.carreauYasuda(100),
+    'michaelis-menten-engine.js': () => mod.fitMichaelisMenten(mod.syntheticData()),
+    'numerical-pde-hub-engine.js': () => mod.summary(mod.runBenchmark())
+  };
+  if (SPECIAL[base]) return SPECIAL[base]();
+
+  function argForName(name) {
+    const n = name.toLowerCase();
+    if (/rng|rand/.test(n)) return rng;
+    if (/fn|func|^f$/.test(n)) return quad;
+    if (/dims|bounds|ranges/.test(n)) return [[0, 1], [0, 1]];
+    if (/arr|vec|vals|data|sig|samples|^x$|^y$/.test(n)) return [1, 2, 3, 4];
+    if (/mat|^a$/.test(n)) return spd2;
+    if (/edv/.test(n)) return 120;
+    if (/esv/.test(n)) return 50;
+    if (/gamma|tension|sigma|surf/.test(n)) return 0.025;
+    if (/radius|^r$/.test(n)) return 0.0001;
+    if (/freq|^f0$/.test(n)) return 1000;
+    if (/dist|^d$|length|^l$|thick|^h$/.test(n)) return 0.01;
+    if (/diff|^D$/.test(name)) return 1e-9;
+    if (/conc|c1|dc/.test(n)) return 1;
+    if (/c2/.test(n)) return 0.2;
+    if (/alpha/.test(n)) return 0.7;
+    if (/visc|mu|eta/.test(n)) return 0.0035;
+    if (/shear|rate|vel|^v$|^u$/.test(n)) return 10;
+    if (/press|p1|pc|pi/.test(n)) return 25;
+    if (/p2|po|pif/.test(n)) return 15;
+    if (/kf|perm|lp/.test(n)) return 0.01;
+    if (/wall|mod|^e$/.test(n)) return 1e5;
+    if (/dt|step/.test(n)) return 0.01;
+    if (/^n$|steps|count/.test(n)) return 8;
+    return 1.5;
+  }
+
+  function callWithInferredArgs(fn) {
+    const m = Function.prototype.toString.call(fn).match(/\(([^)]*)\)/);
+    if (!m || !m[1].trim()) return fn();
+    const rawParams = m[1].split(',').map((p) => p.split('=')[0].trim().replace(/^\.\.\./, ''));
+    const args = rawParams.map(argForName);
+    return fn(...args);
+  }
+
+  const entries = Object.entries(mod).filter(([, v]) => typeof v === 'function');
+  const creator = entries.find(([k]) => /^create|^init|^make|^default/i.test(k))
+    || entries.find(([, fn]) => fn.length === 0);
+
+  if (creator) {
+    const inst = callWithInferredArgs(creator[1]);
+    if (inst && typeof inst === 'object') {
+      const stepper = typeof inst.step === 'function' ? (dt) => inst.step(dt)
+        : typeof inst.advance === 'function' ? (dt) => inst.advance(dt)
+        : typeof inst.update === 'function' ? (dt) => inst.update(dt)
+        : null;
+      if (stepper) {
+        const t0 = Date.now();
+        let last = inst;
+        for (let i = 0; i < 8; i++) {
+          const r = stepper(0.01);
+          if (r !== undefined) last = r;
+          if (Date.now() - t0 > 90) break;
+        }
+        return last && last.S ? { P: last.P, S: last.S } : last;
+      }
+      const modHelper = entries.find(([k, fn]) => k !== creator[0] && fn.length >= 1);
+      if (modHelper) {
+        try {
+          const hOut = modHelper[1](inst);
+          const hasBad = JSON.stringify(hOut, (_, v) => (typeof v === 'number' && !Number.isFinite(v) ? '__BAD__' : v))?.includes('__BAD__');
+          if (!hasBad) return inst.S ? { P: inst.P, S: inst.S, eval: hOut } : hOut;
+        } catch {}
+      }
+    }
+    const instBad = JSON.stringify(inst, (_, v) => (typeof v === 'number' && !Number.isFinite(v) ? '__BAD__' : v))?.includes('__BAD__');
+    if (!instBad) return inst;
+  }
+
+  const [, firstFn] = entries[0] || [];
+  if (!firstFn) return { exports: Object.keys(mod) };
+  return callWithInferredArgs(firstFn);
+};

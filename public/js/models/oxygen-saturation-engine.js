@@ -32,9 +32,13 @@ export function createOximeter(opts = {}) {
     const acRed = 0.01 * puls * (1 + 0.05 * motion);
     const acIr = 0.005 * puls * (1 - 0.05 * motion);
     const dcRed = 1.0 + 0.02 * motion, dcIr = 1.0;
-    const R = (acRed / dcRed) / (acIr / dcIr);
+    /* guard the ratio-of-ratios division: acIr crosses zero at the start of
+       each pulse, so a non-finite ratio falls back to the previous valid R */
+    const denom = acIr / dcIr;
+    const Rraw = Math.abs(denom) > 1e-12 ? (acRed / dcRed) / denom : 1.0;
+    const R = Number.isFinite(Rraw) ? Math.max(0.3, Math.min(2, Rraw)) : 1.0;
     t += dt;
-    return { R: Math.max(0.3, Math.min(2, R)), SpO2: spo2FromR(R) };
+    return { R, SpO2: spo2FromR(R) };
   }
 
   return { P, step, spo2: (R) => spo2FromR(R) };

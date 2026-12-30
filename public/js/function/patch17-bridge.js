@@ -169,10 +169,17 @@
 };
 
   function is5DActive() {
-    const body = (document.body.dataset.mode || document.body.className || "").toLowerCase();
+    try {
+      if (window.AtlasModes) {
+        if (typeof window.AtlasModes.getMode === "function") return window.AtlasModes.getMode() === "5D";
+        if (typeof window.AtlasModes.current === "function") return window.AtlasModes.current() === "5D";
+        if (typeof window.AtlasModes.mode === "string") return window.AtlasModes.mode === "5D";
+      }
+    } catch (_) {}
+    const body = (document.body.dataset.mode || document.body.className || "").toUpperCase();
     const act = document.querySelector(".is-active[data-mode], [aria-pressed=\"true\"][data-mode]");
-    const mode = act ? (act.getAttribute("data-mode") || "").toLowerCase() : "";
-    return body.includes("5d") || mode.includes("5d");
+    const mode = act ? (act.getAttribute("data-mode") || "").toUpperCase() : "";
+    return body.includes("5D") || mode === "5D";
   }
 
   function detectOrganKey(title) {

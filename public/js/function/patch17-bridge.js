@@ -1086,7 +1086,7 @@
   function detectOrgan() {
     const parts = [];
     try { parts.push(decodeURIComponent(location.pathname + ' ' + location.search + ' ' + location.hash)); } catch {}
-    document.querySelectorAll('h1,h2,h3,[class*="bread"],[id*="bread"],[class*="callout"],[class*="label"],button').forEach((el) => {
+    document.querySelectorAll('h1,h2,h3,span,div,[class*="bread"],[id*="bread"],[class*="callout"],[class*="label"],button').forEach((el) => {
       if (el && el.offsetParent !== null) {
         const t = (el.textContent || '').trim();
         if (t && t.length < 120) parts.push(t);
@@ -1182,9 +1182,10 @@
       runBtn.onclick = async () => {
         status.textContent = 'Loading ' + file + ' ...';
         try {
-          const url = file.startsWith('http') || file.startsWith('/') || file.startsWith('./')
+          const cleanRel = file.replace(/^(\.\/|\/|public\/)+/, '');
+          const url = file.startsWith('http')
             ? file
-            : './' + file.replace(/^public\//, '');
+            : '/' + (cleanRel.startsWith('js/') ? cleanRel : 'js/models/' + cleanRel.split('/').pop());
           const mod = await import(url);
           const fn = Object.values(mod).find((v) => typeof v === 'function');
           if (fn) {

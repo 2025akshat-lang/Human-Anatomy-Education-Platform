@@ -1,96 +1,132 @@
 (function () {
-  if (window.renderMiniSimPreview) return;
+  if (window.__simMiniPreviewV2) return;
+  window.__simMiniPreviewV2 = true;
 
-  function collectNumbers(val, out, depth, seen) {
-    if (out.length >= 64 || depth > 3 || val == null) return;
+  function flattenChannels(val, prefix, out, depth, seen) {
+    if (depth > 3 || val == null || Object.keys(out).length >= 24) return;
     if (typeof val === "number") {
-      if (Number.isFinite(val)) out.push(val);
+      if (Number.isFinite(val)) out[prefix || "value"] = val;
       return;
     }
-    if (ArrayBuffer.isView(val)) {
-      const step = Math.max(1, Math.floor(val.length / 48));
-      for (let i = 0; i < val.length && out.length < 64; i += step) {
-        if (Number.isFinite(val[i])) out.push(val[i]);
-      }
+    if (ArrayBuffer.isView(val) && val.length > 0) {
+      const v = val[0];
+      if (Number.isFinite(v)) out[(prefix || "buf") + "[0]"] = v;
       return;
     }
-    if (Array.isArray(val)) {
-      const step = Math.max(1, Math.floor(val.length / 48));
-      for (let i = 0; i < val.length && out.length < 64; i += step) {
-        collectNumbers(val[i], out, depth + 1, seen);
-      }
-      return;
-    }
-    if (typeof val === "object") {
+    if (typeof val === "object" && !Array.isArray(val)) {
       if (seen.has(val)) return;
       seen.add(val);
       for (const k of Object.keys(val).slice(0, 24)) {
-        collectNumbers(val[k], out, depth + 1, seen);
+        flattenChannels(val[k], prefix ? prefix + "." + k : k, out, depth + 1, seen);
       }
     }
   }
 
   window.renderMiniSimPreview = function (wrap, label, mod) {
     let box = wrap.querySelector(".sim-mini-preview");
+    if (box && box._rafId) cancelAnimationFrame(box._rafId);
     if (!box) {
       box = document.createElement("div");
       box.className = "sim-mini-preview";
       box.style.cssText = "margin-top:6px;padding:6px;border-radius:8px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.25);";
-      const meta = document.createElement("div");
-      meta.className = "sim-mini-meta";
-      meta.style.cssText = "font-size:11px;color:#cbd5e1;margin-bottom:4px;word-break:break-word;";
-      const cv = document.createElement("canvas");
-      cv.width = 240;
-      cv.height = 54;
-      cv.style.cssText = "width:100%;height:54px;display:block;border-radius:4px;background:#020617;";
-      box.appendChild(meta);
-      box.appendChild(cv);
+      box.innerHTML =
+        "<div class=\"sim-mini-controls\" style=\"display:flex;gap:6px;align-items:center;margin-bottom:4px;\">" +
+        "<button type=\"button\" class=\"sim-toggle-btn\" style=\"padding:3px 8px;border-radius:6px;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-size:11px;cursor:pointer;\">Pause</button>" +
+        "<select class=\"sim-ch-sel\" style=\"flex:1;min-width:0;padding:3px 6px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:11px;\"></select>" +
+        "</div>" +
+        "<div class=\"sim-mini-meta\" style=\"font-size:11px;color:#cbd5e1;margin-bottom:4px;word-break:break-word;\"></div>" +
+        "<canvas width=\"240\" height=\"56\" style=\"width:100%;height:56px;display:block;border-radius:4px;background:#020617;\"></canvas>";
       wrap.appendChild(box);
     }
 
+    const btn = box.querySelector(".sim-toggle-btn");
+    const sel = box.querySelector(".sim-ch-sel");
     const meta = box.querySelector(".sim-mini-meta");
     const cv = box.querySelector("canvas");
     const ctx = cv.getContext("2d");
-    const samples = [];
-    let summary = "";
 
+    let inst = null;
     try {
       const fn = Object.keys(mod || {}).find(k => k.startsWith("create") && typeof mod[k] === "function");
-      if (fn && mod[fn].length === 0) {
-        const inst = mod[fn]();
-        if (inst && typeof inst.step === "function") {
-          for (let i = 0; i < 32; i++) {
-            const r = inst.step(0.005);
-            if (typeof r === "number" && Number.isFinite(r)) samples.push(r);
-            else if (r && typeof r === "object") collectNumbers(r, samples, 0, new WeakSet());
-          }
-        }
-        if (samples.length < 4) collectNumbers(inst, samples, 0, new WeakSet());
-      }
+      if (fn && mod[fn].length === 0) inst = mod[fn]();
     } catch (_) {}
 
-    if (samples.length < 4) collectNumbers(mod, samples, 0, new WeakSet());
+    const histories = new Map();
+    let activeKey = "";
+    let running = true;
+    btn.textContent = "Pause";
 
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    if (samples.length >= 2) {
-      let min = Infinity, max = -Infinity;
-      for (const v of samples) { if (v < min) min = v; if (v > max) max = v; }
-      const span = Math.max(max - min, 1e-9);
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      samples.forEach((v, idx) => {
-        const x = (idx / (samples.length - 1)) * (cv.width - 8) + 4;
-        const y = cv.height - 6 - ((v - min) / span) * (cv.height - 12);
-        if (idx === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-      summary = label + " | min " + min.toPrecision(3) + " · max " + max.toPrecision(3);
-    } else {
-      summary = label + " | exports: " + (Object.keys(mod || {}).slice(0, 4).join(", ") || "ready");
+    function sampleOnce() {
+      let stepOut = null;
+      try {
+        if (inst && typeof inst.step === "function") stepOut = inst.step(0.005);
+      } catch (_) {}
+      const flat = {};
+      if (typeof stepOut === "number" && Number.isFinite(stepOut)) flat.output = stepOut;
+      else if (stepOut && typeof stepOut === "object") flattenChannels(stepOut, "", flat, 0, new WeakSet());
+      if (inst) flattenChannels(inst, "", flat, 0, new WeakSet());
+      if (!Object.keys(flat).length) flattenChannels(mod, "", flat, 0, new WeakSet());
+
+      const keys = Object.keys(flat);
+      if (!sel.options.length && keys.length) {
+        keys.forEach(k => {
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = k;
+          sel.appendChild(opt);
+        });
+        activeKey = keys[0];
+        sel.value = activeKey;
+      }
+      for (const k of keys) {
+        if (!histories.has(k)) histories.set(k, []);
+        const arr = histories.get(k);
+        arr.push(flat[k]);
+        if (arr.length > 96) arr.shift();
+      }
     }
-    meta.textContent = summary;
+
+    function draw() {
+      const arr = histories.get(activeKey) || [];
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      if (arr.length >= 2) {
+        let min = Infinity, max = -Infinity;
+        for (const v of arr) { if (v < min) min = v; if (v > max) max = v; }
+        const span = Math.max(max - min, 1e-9);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        arr.forEach((v, idx) => {
+          const x = (idx / (arr.length - 1)) * (cv.width - 8) + 4;
+          const y = cv.height - 6 - ((v - min) / span) * (cv.height - 12);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        meta.textContent = label + " | " + activeKey + " · min " + min.toPrecision(3) + " · max " + max.toPrecision(3);
+      } else {
+        meta.textContent = label + " | ready (" + (Object.keys(mod || {}).slice(0, 3).join(", ") || "module") + ")";
+      }
+    }
+
+    sel.innerHTML = "";
+    sel.onchange = () => { activeKey = sel.value; draw(); };
+    btn.onclick = () => {
+      running = !running;
+      btn.textContent = running ? "Pause" : "Play";
+      if (running) tick();
+    };
+
+    for (let i = 0; i < 16; i++) sampleOnce();
+    draw();
+
+    function tick() {
+      if (!running || !box.isConnected) return;
+      sampleOnce();
+      draw();
+      box._rafId = requestAnimationFrame(tick);
+    }
+    box._rafId = requestAnimationFrame(tick);
   };
 })();
 

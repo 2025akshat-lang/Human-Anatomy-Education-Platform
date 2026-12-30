@@ -1,8 +1,12 @@
 (function () {
   const ORGAN_RULES = [
+    { key: "renal", title: "Renal simulations", match: /\b(kidney|renal|nephron|glomerul|filtration)\b/i, allow: ["Vascular & BP", "Cellular & Metabolic"] },
+    { key: "ear", title: "Cochlear simulations", match: /\b(cochlea|cochlear|inner ear|tympan|auditory)\b/i, allow: ["Neural & EEG"] },
+    { key: "eye", title: "Retinal simulations", match: /\b(retina|retinal|optic|orbit|cornea|sclera)\b/i, allow: ["Neural & EEG", "Vascular & BP"] },
+    { key: "bone", title: "Bone & marrow simulations", match: /\b(frontal bone|maxilla|mandible|skull|cranial|osteoblast|bone)\b/i, allow: ["Cellular & Metabolic", "Vascular & BP"] },
     { key: "heart", title: "Heart simulations", match: /\b(sa node|av node|his-purkinje|atria|ventricles|normal sinus rhythm|sinus bradycardia|sinus tachycardia|atrial fibrillation|12-lead ecg|pv graph)\b/i, allow: ["Cardiac", "Vascular & BP"] },
-    { key: "lungs", title: "Lungs simulations", match: /\b(lungs: live breathing|right lung|left lung|bronchial tree|diaphragm|trachea|alveoli|respir)\b/i, allow: ["Respiratory"] },
-    { key: "vascular", title: "Vascular simulations", match: /\b(pulmonary artery|pulmonary veins|vena cava|aorta|vasc)\b/i, allow: ["Vascular & BP"] },
+    { key: "lungs", title: "Lungs simulations", match: /\b(lungs: live breathing|right lung|left lung|bronchial tree|diaphragm|trachea|alveoli|nasal|airway|respir)\b/i, allow: ["Respiratory"] },
+    { key: "vascular", title: "Vascular simulations", match: /\b(pulmonary artery|pulmonary veins|vena cava|aorta|aortic arch|carotid|cerebral artery|coronary|lymphatic|thrombosis|vasc)\b/i, allow: ["Vascular & BP"] },
     { key: "neural", title: "Neural simulations", match: /\b(cortex|cerebell|eeg|neural|brain: axial cross-section|ventricle body|choroid plexus)\b/i, allow: ["Neural & EEG", "Endocrine & Circadian"] },
     { key: "endocrine", title: "Endocrine simulations", match: /\b(thyroid|adrenal|pituitary|endocrine|circadian)\b/i, allow: ["Endocrine & Circadian"] },
     { key: "cellular", title: "Cellular simulations", match: /\b(enzyme-network|metabolic-flux|intracellular-ca-wave|hepat|liver|cellular)\b/i, allow: ["Cellular & Metabolic"] }

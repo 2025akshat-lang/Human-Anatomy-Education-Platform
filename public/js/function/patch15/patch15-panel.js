@@ -130,7 +130,7 @@ function mountPatch15UI() {
   drawer.style.cssText = 'display:none;position:fixed;right:12px;bottom:122px;width:min(340px,92vw);max-height:60vh;overflow:auto;z-index:99991;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:12px;padding:12px;font:12px sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.55);';
   drawer.innerHTML = [
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">',
-    '<strong>Function models (' + engines.length + ')</strong>',
+    '<strong>Function models (' + (engines.length || (sel && sel.options ? sel.options.length : 0)) + ')</strong>',
     '<button id="p15-close" style="background:#334155;color:#fff;border:0;border-radius:6px;padding:3px 8px;">X</button>',
     '</div>',
     '<select id="p15-grp" style="width:100%;padding:6px;border-radius:6px;background:#1e293b;color:#38bdf8;border:1px solid #334155;margin-bottom:6px;"><option value="all">All systems (29)</option><option value="cardiac">Cardiac</option><option value="vascular">Vascular &amp; BP</option><option value="respiratory">Respiratory</option><option value="endocrine">Endocrine &amp; Circadian</option><option value="neural">Neural &amp; EEG</option><option value="cellular">Cellular &amp; Metabolic</option></select>',

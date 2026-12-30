@@ -16,7 +16,8 @@
     if (typeof val === "object" && !Array.isArray(val)) {
       if (seen.has(val)) return;
       seen.add(val);
-      for (const k of Object.keys(val).slice(0, 24)) {
+      for (const k of Object.keys(val).slice(0, 36)) {
+        if (/^(dt|dx|dy|dz|nx|ny|nz|n|atol|rtol|tol|seed|maxIter|version)$/i.test(k)) continue;
         flattenChannels(val[k], prefix ? prefix + "." + k : k, out, depth + 1, seen);
       }
     }
@@ -117,7 +118,14 @@
       if (running) tick();
     };
 
-    for (let i = 0; i < 16; i++) sampleOnce();
+    for (let i = 0; i < 24; i++) sampleOnce();
+    for (const [k, arr] of histories.entries()) {
+      if (arr.length >= 2) {
+        let mn = Infinity, mx = -Infinity;
+        for (const v of arr) { if (v < mn) mn = v; if (v > mx) mx = v; }
+        if (mx - mn > 1e-9) { activeKey = k; sel.value = k; break; }
+      }
+    }
     draw();
 
     function tick() {

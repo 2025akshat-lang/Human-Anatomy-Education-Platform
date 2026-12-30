@@ -98,7 +98,7 @@ function mountPatch15UI() {
   const _matchedKey = Object.keys(_allowByOrgan).find(k => _organTitle.includes(k));
   const engines = _matchedKey
     ? _rawEngines.filter(e => _allowByOrgan[_matchedKey].test(String(typeof e === "string" ? e : (e.id || e.name || "")).toLowerCase()))
-    : _rawEngines;
+    : [];
 
   const fab = document.createElement('button');
   fab.id = 'p15-open-btn';

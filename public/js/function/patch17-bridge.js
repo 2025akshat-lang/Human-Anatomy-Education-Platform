@@ -43,11 +43,11 @@
     "blood-glucose-adapter.js",
     "bp-waveform-engine.js",
     "coronary-3d-hemodynamics-engine.js",
-    "mc-blood-flow-engine.js",
     "neurovascular-hemodynamic-engine.js",
     "pulse-transit-time-engine.js",
-    "random-blood-cell-deformation-engine.js",
     "random-vascular-network-engine.js",
+    "stochastic-angiogenesis-engine.js",
+    "stochastic-tumour-growth-engine.js",
     "vascular-remodelling-engine.js",
     "vascular-wall-biomechanics-engine.js"
   ],
@@ -65,21 +65,10 @@
     "tidal-volume-dynamics-engine.js"
   ],
   "spleen": [
-    "abm-immune-migration-engine.js",
-    "probabilistic-immune-response-engine.js",
-    "random-blood-cell-deformation-engine.js",
-    "mc-blood-flow-engine.js"
+    "stochastic-platelet-activation-engine.js"
   ],
-  "liver": [
-    "portal-venous-engine.js",
-    "hepatic-sinusoid-engine.js",
-    "glucose-insulin-engine.js",
-    "metabolic-flux-engine.js"
-  ],
-  "skin": [
-    "skin-heat-transfer-adapter.js",
-    "body-thermoregulation-engine.js"
-  ],
+  "liver": [],
+  "skin": [],
   "renal": [
     "gfr-model-engine.js",
     "renal-clearance-engine.js"
@@ -127,12 +116,9 @@
     "probabilistic-drug-dist-engine.js"
   ],
   "endocrine": [
-    "body-thermoregulation-engine.js",
-    "skin-heat-transfer-adapter.js",
     "stochastic-hormonal-secretion-engine.js"
   ],
   "general": [
-    "abm-immune-migration-engine.js",
     "adaptive-rk-engine.js",
     "amr-mesh-engine.js",
     "bayesian-physio-estimation-engine.js",
@@ -155,16 +141,12 @@
     "integral-equation-engine.js",
     "lbm-solver-engine.js",
     "levenberg-marquardt-engine.js",
-    "markov-cell-state-engine.js",
-    "mc-radiation-tissue-engine.js",
     "multigrid-solver-engine.js",
     "multiscale-cv-fsi-engine.js",
     "newton-raphson-engine.js",
     "newtonian-viscosity-engine.js",
     "numerical-pde-hub-engine.js",
-    "probabilistic-cell-division-engine.js",
     "probabilistic-disease-progression-engine.js",
-    "probabilistic-immune-response-engine.js",
     "random-gene-expression-adapter.js",
     "random-ion-channel-engine.js",
     "randomised-cellular-transport-engine.js",
@@ -173,14 +155,16 @@
     "sparse-matrix-engine.js",
     "spectral-method-engine.js",
     "stiff-ode-engine.js",
-    "stochastic-angiogenesis-engine.js",
     "stochastic-neural-firing-engine.js",
-    "stochastic-platelet-activation-engine.js",
     "stochastic-protein-folding-engine.js",
-    "stochastic-tumour-growth-engine.js",
     "svd-model-engine.js",
     "uncertainty-quantification-engine.js",
     "wavelet-signal-engine.js"
+  ],
+  "cellular": [
+    "markov-cell-state-engine.js",
+    "mc-radiation-tissue-engine.js",
+    "probabilistic-cell-division-engine.js"
   ]
 };
 

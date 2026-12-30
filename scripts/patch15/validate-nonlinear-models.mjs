@@ -1,10 +1,10 @@
 /* Headless validation for the three nonlinear excitable-media engines.
-   Run: node scripts/validate-nonlinear-models.mjs
+   Run: node scripts/patch15/validate-nonlinear-models.mjs
    Checks the three engines (Hodgkin–Huxley network, FitzHugh–Nagumo RD,
    Morris–Lecar) and prints the measured numbers for every assertion. */
-import { createHHNetwork, HH_CONST, alphaM, alphaN, gateInfTau, mulberry32 } from '../public/js/models/hh-network-engine.js';
-import { createFHN, restingEquilibrium, safeDt, FHN_DEFAULTS } from '../public/js/models/fhn-rd-engine.js';
-import { mlParams, findFixedPoints, jacobianAt, wNullcline, wInf, integrateML, fICurve } from '../public/js/models/morris-lecar-engine.js';
+import { createHHNetwork, HH_CONST, alphaM, alphaN, gateInfTau, mulberry32 } from '../../public/js/function/patch15/hh-network-engine.js';
+import { createFHN, restingEquilibrium, safeDt, FHN_DEFAULTS } from '../../public/js/function/patch15/fhn-rd-engine.js';
+import { mlParams, findFixedPoints, jacobianAt, wNullcline, wInf, integrateML, fICurve } from '../../public/js/function/patch15/morris-lecar-engine.js';
 
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok, detail }); };

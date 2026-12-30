@@ -1,10 +1,10 @@
 /* Headless validation for the five transport / kinetics / metabolic / multiscale engines.
-   Run: node scripts/validate-biochem-multiscale-5.mjs */
-import { createGasExchange } from '../public/js/models/pulmonary-gas-exchange-engine.js';
-import { allostericL, p50, peakHill, mwcY } from '../public/js/models/oxygen-hb-engine.js';
-import { mmStep, mmTotalE, gkHillCoefficient, selkovStep, selkovFixedPoint } from '../public/js/models/enzyme-network-engine.js';
-import { buildStoichiometry, fba, REACTIONS, METABOLITES } from '../public/js/models/metabolic-flux-engine.js';
-import { toggleRun, toggleStep, repressilatorRun, cfflPulse, createPromoterSSA, mulberry32 } from '../public/js/models/multiscale-grn-engine.js';
+   Run: node scripts/patch15/validate-biochem-multiscale-5.mjs */
+import { createGasExchange } from '../../public/js/function/patch15/pulmonary-gas-exchange-engine.js';
+import { allostericL, p50, peakHill, mwcY } from '../../public/js/function/patch15/oxygen-hb-engine.js';
+import { mmStep, mmTotalE, gkHillCoefficient, selkovStep, selkovFixedPoint } from '../../public/js/function/patch15/enzyme-network-engine.js';
+import { buildStoichiometry, fba, REACTIONS, METABOLITES } from '../../public/js/function/patch15/metabolic-flux-engine.js';
+import { toggleRun, toggleStep, repressilatorRun, cfflPulse, createPromoterSSA, mulberry32 } from '../../public/js/function/patch15/multiscale-grn-engine.js';
 
 const results = [];
 const check = (name, ok, detail) => results.push({ name, ok, detail });

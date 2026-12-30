@@ -1,13 +1,13 @@
 /* Headless validation for the eight cardiac / haemodynamic / endocrine engines.
-   Run: node scripts/validate-cardio-endocrine-8.mjs */
-import { createReentryRing } from '../public/js/models/cardiac-reentry-engine.js';
-import { createVF } from '../public/js/models/vf-wave-engine.js';
-import { createDefibrillation, defibrillationCurve } from '../public/js/models/defibrillation-engine.js';
-import { createBloodPressure } from '../public/js/models/blood-pressure-engine.js';
-import { createBaroreflex } from '../public/js/models/baroreceptor-engine.js';
-import { createRAAS } from '../public/js/models/raas-engine.js';
-import { createGlucoseInsulin, createUltradian } from '../public/js/models/glucose-insulin-engine.js';
-import { createCircadian } from '../public/js/models/hormonal-circadian-engine.js';
+   Run: node scripts/patch15/validate-cardio-endocrine-8.mjs */
+import { createReentryRing } from '../../public/js/function/patch15/cardiac-reentry-engine.js';
+import { createVF } from '../../public/js/function/patch15/vf-wave-engine.js';
+import { createDefibrillation, defibrillationCurve } from '../../public/js/function/patch15/defibrillation-engine.js';
+import { createBloodPressure } from '../../public/js/function/patch15/blood-pressure-engine.js';
+import { createBaroreflex } from '../../public/js/function/patch15/baroreceptor-engine.js';
+import { createRAAS } from '../../public/js/function/patch15/raas-engine.js';
+import { createGlucoseInsulin, createUltradian } from '../../public/js/function/patch15/glucose-insulin-engine.js';
+import { createCircadian } from '../../public/js/function/patch15/hormonal-circadian-engine.js';
 
 const results = [];
 const check = (name, ok, detail) => results.push({ name, ok, detail });

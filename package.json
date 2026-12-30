@@ -16,7 +16,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "format": "oxfmt",
-    "audit:body-descriptions": "node scripts/audit-body-descriptions.mjs"
+    "audit:body-descriptions": "node scripts/audit-body-descriptions.mjs",
+    "audit:patch15": "node scripts/patch15/validate-all-8-models.mjs && node scripts/patch15/validate-biochem-multiscale-5.mjs && node scripts/patch15/validate-cardiac-ep.mjs && node scripts/patch15/validate-cardio-endocrine-8.mjs && node scripts/patch15/validate-nonlinear-models.mjs && node scripts/patch15/validate-physio-5.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

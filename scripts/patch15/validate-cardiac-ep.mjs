@@ -1,9 +1,9 @@
 /* Headless validation for the cardiac electrophysiology engine.
-   Run: node scripts/validate-cardiac-ep.mjs
+   Run: node scripts/patch15/validate-cardiac-ep.mjs
    Checks the baseline human ventricular biomarkers at BCL = 1000 ms, 37 °C. */
 import {
   createVentricularCell, createSANodeCell, createAVNodeCell, PHYS, nernst, rushLarsen,
-} from '../public/js/heart/cardiac-ep-engine.js';
+} from '../../public/js/function/patch15/heart/cardiac-ep-engine.js';
 
 const DT = 0.01;
 const BCL = 1000;

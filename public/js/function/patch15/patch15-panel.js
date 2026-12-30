@@ -1,6 +1,6 @@
-import '../models/patch15-groups-bridge.js';
+import './patch15-groups-bridge.js';
 import './patch15-cardiac-bridge.js';
-import '../models/patch15-all-bridge.js';
+import './patch15-all-bridge.js';
 
 function pickNumericSeries(inst) {
   if (inst === null || typeof inst !== 'object') return [];
@@ -88,30 +88,31 @@ function mountPatch15UI() {
 
   const fab = document.createElement('button');
   fab.id = 'p15-open-btn';
-  fab.textContent = 'Patch15 5D';
-  fab.style.cssText = 'position:fixed;right:12px;bottom:14px;z-index:99990;background:#0ea5e9;color:#082f49;border:0;border-radius:999px;padding:9px 14px;font:700 13px sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer;';
+  fab.textContent = 'Function models';
+  fab.style.cssText = 'position:fixed;right:12px;bottom:76px;z-index:99990;display:none;background:#0ea5e9;color:#082f49;border:0;border-radius:999px;padding:9px 14px;font:700 13px sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer;';
   document.body.appendChild(fab);
 
   const hub = document.getElementById('hhub');
   if (hub) {
     const hb = document.createElement('button');
     hb.type = 'button';
-    hb.textContent = 'Patch15 Cardiac & 5D Lab';
+    hb.textContent = 'Function models';
     hb.style.cssText = 'margin:6px;padding:8px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#e0f2fe;font:600 12px sans-serif;cursor:pointer;';
     hb.onclick = () => { drawer.style.display = 'block'; };
     hub.appendChild(hb);
   }
 
-  const drawer = document.createElement('div');
+  let drawer;
+  drawer = document.createElement('div');
   drawer.id = 'p15-drawer';
-  drawer.style.cssText = 'display:none;position:fixed;right:12px;bottom:58px;width:min(340px,92vw);z-index:99991;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:12px;padding:12px;font:12px sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.55);';
+  drawer.style.cssText = 'display:none;position:fixed;right:12px;bottom:122px;width:min(340px,92vw);max-height:60vh;overflow:auto;z-index:99991;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:12px;padding:12px;font:12px sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.55);';
   drawer.innerHTML = [
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">',
-    '<strong>Patch15 5D Engine Lab (' + engines.length + ')</strong>',
+    '<strong>Function models (' + engines.length + ')</strong>',
     '<button id="p15-close" style="background:#334155;color:#fff;border:0;border-radius:6px;padding:3px 8px;">X</button>',
     '</div>',
-    '<select id="p15-grp" style="width:100%;padding:6px;border-radius:6px;background:#1e293b;color:#38bdf8;border:1px solid #334155;margin-bottom:6px;"><option value="all">All systems (29)</option><option value="cardiac">Cardiac</option><option value="vascular">Vascular &amp; BP</option><option value="respiratory">Respiratory</option><option value="endocrine">Endocrine &amp; Circadian</option><option value="neural">Neural &amp; EEG</option><option value="cellular">Cellular &amp; Metabolic</option></select>
-    <select id="p15-sel" style="width:100%;padding:6px;border-radius:6px;background:#1e293b;color:#f8fafc;border:1px solid #475569;margin-bottom:8px;"></select>',
+    '<select id="p15-grp" style="width:100%;padding:6px;border-radius:6px;background:#1e293b;color:#38bdf8;border:1px solid #334155;margin-bottom:6px;"><option value="all">All systems (29)</option><option value="cardiac">Cardiac</option><option value="vascular">Vascular &amp; BP</option><option value="respiratory">Respiratory</option><option value="endocrine">Endocrine &amp; Circadian</option><option value="neural">Neural &amp; EEG</option><option value="cellular">Cellular &amp; Metabolic</option></select>',
+    '<select id="p15-sel" style="width:100%;padding:6px;border-radius:6px;background:#1e293b;color:#f8fafc;border:1px solid #475569;margin-bottom:8px;"></select>',
     '<canvas id="p15-cv" width="310" height="150" style="width:100%;height:150px;border-radius:8px;border:1px solid #1e293b;display:block;"></canvas>',
     '<div style="display:flex;gap:6px;margin-top:8px;">',
     '<button id="p15-play" style="flex:1;padding:7px;border:0;border-radius:6px;background:#22c55e;color:#052e16;font-weight:700;">Play</button>',
@@ -143,7 +144,7 @@ function mountPatch15UI() {
     try {
       inst = window.Patch15All.createPatch15Engine(sel.value);
       const info = drawCanvas(ctx, cv.width, cv.height, inst, history);
-      stat.textContent = sel.value + ' | ' + info.kind;
+      stat.textContent = sel.value + ' | ' + info.kind + (inst && typeof inst.step === 'function' ? '' : ' | calculation only, no animation');
     } catch (err) {
       stat.textContent = 'Init error: ' + err.message;
     }
@@ -160,6 +161,14 @@ function mountPatch15UI() {
     }
     stat.textContent = sel.value + ' | ' + info.kind + ' | val: ' + (Number.isFinite(info.sample) ? info.sample.toFixed(4) : 'n/a');
   }
+
+  /* shown only in 5D (Function) mode */
+  const sync = (m) => {
+    const on = m === '5D';
+    fab.style.display = on ? 'block' : 'none';
+    if (!on) { drawer.style.display = 'none'; if (timer) { clearInterval(timer); timer = null; const pb = drawer.querySelector('#p15-play'); if (pb) pb.textContent = 'Play'; } }
+  };
+  if (window.AtlasModes) { sync(window.AtlasModes.get()); window.AtlasModes.onChange(sync); }
 
   fab.onclick = () => {
     drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';

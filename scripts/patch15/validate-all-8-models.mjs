@@ -1,13 +1,13 @@
 /* Headless validation for the eight nonlinear neural and cardiac engines.
-   Run: node scripts/validate-all-8-models.mjs */
-import { createKuramoto, criticalCoupling } from '../public/js/models/kuramoto-engine.js';
-import { createWilsonCowan } from '../public/js/models/wilson-cowan-engine.js';
-import { createJansenRit, dominantFrequency } from '../public/js/models/jansen-rit-engine.js';
-import { createNeuralField } from '../public/js/models/neural-field-engine.js';
-import { createConnectome } from '../public/js/models/connectome-engine.js';
-import { createEEG, bandPowers, sampleEntropy } from '../public/js/models/nonlinear-eeg-engine.js';
-import { createCardiacTissue } from '../public/js/models/cardiac-arrhythmia-engine.js';
-import { createSpiral } from '../public/js/models/cardiac-spiral-engine.js';
+   Run: node scripts/patch15/validate-all-8-models.mjs */
+import { createKuramoto, criticalCoupling } from '../../public/js/function/patch15/kuramoto-engine.js';
+import { createWilsonCowan } from '../../public/js/function/patch15/wilson-cowan-engine.js';
+import { createJansenRit, dominantFrequency } from '../../public/js/function/patch15/jansen-rit-engine.js';
+import { createNeuralField } from '../../public/js/function/patch15/neural-field-engine.js';
+import { createConnectome } from '../../public/js/function/patch15/connectome-engine.js';
+import { createEEG, bandPowers, sampleEntropy } from '../../public/js/function/patch15/nonlinear-eeg-engine.js';
+import { createCardiacTissue } from '../../public/js/function/patch15/cardiac-arrhythmia-engine.js';
+import { createSpiral } from '../../public/js/function/patch15/cardiac-spiral-engine.js';
 
 const results = [];
 const check = (name, ok, detail) => results.push({ name, ok, detail });

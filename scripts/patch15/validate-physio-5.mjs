@@ -1,10 +1,10 @@
 /* Headless validation for the five neuroendocrine / calcium / excitable / respiratory engines.
-   Run: node scripts/validate-physio-5.mjs */
-import { createHPA } from '../public/js/models/hpa-axis-engine.js';
-import { createCardiacCa } from '../public/js/models/cardiac-ca-oscillation-engine.js';
-import { createCaWave } from '../public/js/models/intracellular-ca-wave-engine.js';
-import { createExcitableTissue } from '../public/js/models/excitable-tissue-rd-engine.js';
-import { createRespiratory } from '../public/js/models/respiratory-rhythm-engine.js';
+   Run: node scripts/patch15/validate-physio-5.mjs */
+import { createHPA } from '../../public/js/function/patch15/hpa-axis-engine.js';
+import { createCardiacCa } from '../../public/js/function/patch15/cardiac-ca-oscillation-engine.js';
+import { createCaWave } from '../../public/js/function/patch15/intracellular-ca-wave-engine.js';
+import { createExcitableTissue } from '../../public/js/function/patch15/excitable-tissue-rd-engine.js';
+import { createRespiratory } from '../../public/js/function/patch15/respiratory-rhythm-engine.js';
 
 const results = [];
 const check = (name, ok, detail) => results.push({ name, ok, detail });

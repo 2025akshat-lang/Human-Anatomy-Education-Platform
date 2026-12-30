@@ -14,8 +14,8 @@
   if (window.__cardiacEpView) return;
   window.__cardiacEpView = true;
 
-  const WORKER_URL = './js/heart/cardiac-ep-worker.js';
-  const ENGINE_URL = './js/heart/cardiac-ep-engine.js';
+  const WORKER_URL = './js/function/patch15/heart/cardiac-ep-worker.js';
+  const ENGINE_URL = './js/function/patch15/heart/cardiac-ep-engine.js';
 
   const css = document.createElement('style');
   css.textContent = `

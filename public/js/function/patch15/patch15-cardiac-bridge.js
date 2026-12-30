@@ -1,9 +1,9 @@
-import arrhythmia, { AP_MODEL, apStep, createCardiacTissue } from '../../../staging/patch15/public/js/models/cardiac-arrhythmia-engine.js';
-import caOsc, { CA, createCardiacCa } from '../../../staging/patch15/public/js/models/cardiac-ca-oscillation-engine.js';
-import reentry, { REENTRY, createReentryRing, createDualPathway } from '../../../staging/patch15/public/js/models/cardiac-reentry-engine.js';
-import spiral, { createSpiral } from '../../../staging/patch15/public/js/models/cardiac-spiral-engine.js';
-import vfWave, { VF, createVF } from '../../../staging/patch15/public/js/models/vf-wave-engine.js';
-import defib, { DEFIB, createDefibrillation, defibrillationCurve } from '../../../staging/patch15/public/js/models/defibrillation-engine.js';
+import arrhythmia, { AP_MODEL, apStep, createCardiacTissue } from './cardiac-arrhythmia-engine.js';
+import caOsc, { CA, createCardiacCa } from './cardiac-ca-oscillation-engine.js';
+import reentry, { REENTRY, createReentryRing, createDualPathway } from './cardiac-reentry-engine.js';
+import spiral, { createSpiral } from './cardiac-spiral-engine.js';
+import vfWave, { VF, createVF } from './vf-wave-engine.js';
+import defib, { DEFIB, createDefibrillation, defibrillationCurve } from './defibrillation-engine.js';
 
 export const PATCH15_CONSTANTS = { AP_MODEL, CA, REENTRY, VF, DEFIB };
 

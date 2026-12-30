@@ -423,15 +423,16 @@
   function is5DActive() {
     try {
       if (window.AtlasModes) {
-        if (typeof window.AtlasModes.getMode === "function") return window.AtlasModes.getMode() === "5D";
-        if (typeof window.AtlasModes.current === "function") return window.AtlasModes.current() === "5D";
-        if (typeof window.AtlasModes.mode === "string") return window.AtlasModes.mode === "5D";
+        if (typeof window.AtlasModes.getMode === "function" && window.AtlasModes.getMode() === "5D") return true;
+        if (typeof window.AtlasModes.current === "function" && window.AtlasModes.current() === "5D") return true;
+        if (window.AtlasModes.mode === "5D") return true;
       }
     } catch (_) {}
-    const body = (document.body.dataset.mode || document.body.className || "").toUpperCase();
+    const body = ((document.body.dataset.mode || "") + " " + (document.body.className || "")).toUpperCase();
+    if (body.includes("5D")) return true;
     const act = document.querySelector(".is-active[data-mode], [aria-pressed=\"true\"][data-mode]");
-    const mode = act ? (act.getAttribute("data-mode") || "").toUpperCase() : "";
-    return body.includes("5D") || mode === "5D";
+    if (act && (act.getAttribute("data-mode") || "").toUpperCase().includes("5D")) return true;
+    return /\b5D\b/i.test(document.body.innerText.slice(0, 800));
   }
 
   function detectOrganKey(title) {

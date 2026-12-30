@@ -26,6 +26,22 @@
     "bronchial-resistance-engine.js",
     "nasal-airflow-cfd-engine.js"
   ],
+  "spleen": [
+    "abm-immune-migration-engine.js",
+    "probabilistic-immune-response-engine.js",
+    "random-blood-cell-deformation-engine.js",
+    "mc-blood-flow-engine.js"
+  ],
+  "liver": [
+    "portal-venous-engine.js",
+    "hepatic-sinusoid-engine.js",
+    "glucose-insulin-engine.js",
+    "metabolic-flux-engine.js"
+  ],
+  "skin": [
+    "skin-heat-transfer-adapter.js",
+    "body-thermoregulation-engine.js"
+  ],
   "renal": [
     "coupled-renal-filtration-engine.js"
   ],

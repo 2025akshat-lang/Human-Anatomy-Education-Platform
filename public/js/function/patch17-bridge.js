@@ -64,6 +64,22 @@
     "spirometry-curve-engine.js",
     "tidal-volume-dynamics-engine.js"
   ],
+  "spleen": [
+    "abm-immune-migration-engine.js",
+    "probabilistic-immune-response-engine.js",
+    "random-blood-cell-deformation-engine.js",
+    "mc-blood-flow-engine.js"
+  ],
+  "liver": [
+    "portal-venous-engine.js",
+    "hepatic-sinusoid-engine.js",
+    "glucose-insulin-engine.js",
+    "metabolic-flux-engine.js"
+  ],
+  "skin": [
+    "skin-heat-transfer-adapter.js",
+    "body-thermoregulation-engine.js"
+  ],
   "renal": [
     "gfr-model-engine.js",
     "renal-clearance-engine.js"
@@ -183,6 +199,10 @@
   }
 
   function detectOrganKey(title) {
+    const _tl = String(title || "").toLowerCase();
+    if (/spleen|splenic/.test(_tl)) return "spleen";
+    if (/liver|hepat/.test(_tl)) return "liver";
+    if (/skin|derm|epiderm/.test(_tl)) return "skin";
     const t = String(title || "").toLowerCase();
     if (/heart|cardiac|ventric|atri|coronary|valve|myocard/.test(t)) return "heart";
     if (/brain|cerebr|cortex|neuro|skull|crani/.test(t)) return "brain";

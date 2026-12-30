@@ -84,7 +84,21 @@ function drawCanvas(ctx, w, h, inst, history) {
 
 function mountPatch15UI() {
   if (document.getElementById('p15-drawer')) return;
-  const engines = window.Patch15All ? window.Patch15All.listPatch15Engines() : [];
+  const _rawEngines = window.Patch15All ? window.Patch15All.listPatch15Engines() : [];
+  const _organTitle = ((document.querySelector(".is-visible .ofp-title, .ofp-title") || {}).textContent || "").toLowerCase();
+  const _allowByOrgan = {
+    spleen: /portal|capillary|blood|immune|platelet|enzyme|metabolic|grn/,
+    liver: /portal|hepatic|glucose|insulin|enzyme|metabolic|grn|bile/,
+    heart: /cardiac|heart|arrhythmia|spiral|reentry|vf-|defibrill|baroreceptor|blood-pressure|ca-/,
+    brain: /hh-|fhn-|morris|kuramoto|wilson|jansen|neural|connectome|eeg|circadian|hpa/,
+    lungs: /respir|pulmon|oxygen-hb|excitable/,
+    renal: /raas|blood-pressure|baroreceptor/,
+    skin: /bioheat|thermo|excitable|grn/
+  };
+  const _matchedKey = Object.keys(_allowByOrgan).find(k => _organTitle.includes(k));
+  const engines = _matchedKey
+    ? _rawEngines.filter(e => _allowByOrgan[_matchedKey].test(String(typeof e === "string" ? e : (e.id || e.name || "")).toLowerCase()))
+    : _rawEngines;
 
   const fab = document.createElement('button');
   fab.id = 'p15-open-btn';

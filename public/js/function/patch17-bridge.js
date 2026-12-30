@@ -1013,3 +1013,239 @@
     }
   }
 })();
+
+/* === __UNIVERSAL_ECG_SHEET_AND_FN_FIX__ === */
+(() => {
+  const STYLE_ID = 'ecg-style-universal-sheet-css';
+  if (!document.getElementById(STYLE_ID)) {
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+      .uni-ecg-sheet {
+        position: fixed !important;
+        left: 12px !important;
+        right: 12px !important;
+        top: 64px !important;
+        max-height: calc(100vh - 88px) !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        z-index: 2147483000 !important;
+        background: rgba(8, 13, 20, 0.96) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid rgba(148, 163, 184, 0.28) !important;
+        border-radius: 14px !important;
+        padding: 12px 14px 16px !important;
+        color: #e2e8f0 !important;
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72) !important;
+        box-sizing: border-box !important;
+      }
+      .uni-ecg-head {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        padding-bottom: 10px !important;
+        margin-bottom: 10px !important;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2) !important;
+        font: 600 14px/1.2 system-ui, -apple-system, sans-serif !important;
+        color: #f8fafc !important;
+      }
+      .uni-ecg-close {
+        background: rgba(15, 23, 42, 0.9) !important;
+        color: #f8fafc !important;
+        border: 1px solid rgba(148, 163, 184, 0.38) !important;
+        border-radius: 8px !important;
+        padding: 6px 12px !important;
+        font: 600 12px/1 system-ui, -apple-system, sans-serif !important;
+        cursor: pointer !important;
+      }
+      .uni-fn-item {
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 10px;
+        padding: 8px 10px;
+        margin-bottom: 8px;
+        background: rgba(15, 23, 42, 0.65);
+        font: 500 12.5px/1.35 ui-monospace, SFMono-Regular, monospace;
+        word-break: break-word;
+      }
+      .uni-fn-item button {
+        margin-top: 6px;
+        background: #0ea5e9;
+        color: #082f49;
+        border: 0;
+        border-radius: 6px;
+        padding: 5px 10px;
+        font: 700 11.5px/1 system-ui, sans-serif;
+        cursor: pointer;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function detectOrgan() {
+    const parts = [];
+    try { parts.push(decodeURIComponent(location.pathname + ' ' + location.search + ' ' + location.hash)); } catch {}
+    document.querySelectorAll('h1,h2,h3,[class*="bread"],[id*="bread"],[class*="callout"],[class*="label"],button').forEach((el) => {
+      if (el && el.offsetParent !== null) {
+        const t = (el.textContent || '').trim();
+        if (t && t.length < 120) parts.push(t);
+      }
+    });
+    const hay = parts.join(' | ').toLowerCase();
+    const rules = [
+      ['brain', /\bbrain\b|cerebr|cortex|hippocamp|thalam|cerebell|brainstem|synap/],
+      ['heart', /\bheart\b|cardiac|vena cava|pulmonary artery|pv graph|12-lead ecg|sinus rhythm|atrial fibrillation|left atrium/],
+      ['lungs', /\blungs?\b|pulmonary|alveol|bronch|trachea|respir/],
+      ['kidney', /\bkidneys?\b|renal|nephron|glomerul|ureter|bladder/],
+      ['liver', /\bliver\b|hepatic|gallbladder|bile|pancreas/],
+      ['digestive', /stomach|intestin|colon|digest|esophag/],
+      ['muscle', /\bmuscles?\b|sarcomer|fascicle|bicep|tricep/],
+      ['bone', /\bbones?\b|skelet|femur|tibia|spine|vertebra|joint|knee|cartilage|ligament|tendon/],
+      ['eye', /\beyes?\b|retina|cornea|optic/],
+      ['ear', /\bears?\b|cochlea|vestibul|auditory/],
+      ['skin', /\bskin\b|derm|epiderm/]
+    ];
+    for (const [k, re] of rules) {
+      if (re.test(hay)) return k;
+    }
+    return 'whole_body';
+  }
+
+  function collectModelsForOrgan(organ) {
+    const stores = [
+      typeof PATCH16_BY_ORGAN !== 'undefined' ? PATCH16_BY_ORGAN : window.PATCH16_BY_ORGAN,
+      typeof PATCH17_BY_ORGAN !== 'undefined' ? PATCH17_BY_ORGAN : window.PATCH17_BY_ORGAN
+    ].filter(Boolean);
+    const seen = new Set();
+    const out = [];
+    for (const st of stores) {
+      const exact = Array.isArray(st[organ]) ? st[organ] : [];
+      const fuzzy = Object.entries(st)
+        .filter(([k, v]) => Array.isArray(v) && k.toLowerCase() !== organ && (k.toLowerCase().includes(organ) || organ.includes(k.toLowerCase())))
+        .flatMap(([, v]) => v);
+      const fallback = exact.length || fuzzy.length ? [] : (Array.isArray(st.whole_body) ? st.whole_body : []);
+      for (const entry of [...exact, ...fuzzy, ...fallback]) {
+        const raw = typeof entry === 'string' ? entry : (entry?.path || entry?.file || entry?.src || entry?.id || '');
+        const norm = String(raw).trim();
+        if (!norm) continue;
+        const key = norm.split('/').pop().toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(norm);
+      }
+    }
+    return out;
+  }
+
+  function closeSheet(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  }
+
+  function openUniversalFnSheet() {
+    const id = 'uni-fn-models-sheet';
+    closeSheet(id);
+    const organ = detectOrgan();
+    const models = collectModelsForOrgan(organ);
+
+    const sheet = document.createElement('div');
+    sheet.id = id;
+    sheet.className = 'uni-ecg-sheet';
+
+    const head = document.createElement('div');
+    head.className = 'uni-ecg-head';
+    const title = document.createElement('span');
+    title.textContent = 'Function models · ' + organ.replace(/_/g, ' ') + ' (' + models.length + ')';
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'uni-ecg-close';
+    closeBtn.textContent = 'Close';
+    closeBtn.onclick = () => closeSheet(id);
+    head.append(title, closeBtn);
+    sheet.appendChild(head);
+
+    const status = document.createElement('div');
+    status.style.cssText = 'font:12px/1.4 ui-monospace,monospace;color:#93c5fd;margin-bottom:10px;white-space:pre-wrap;';
+    status.textContent = 'Select a model to run a finite educational step.';
+    sheet.appendChild(status);
+
+    for (const file of models) {
+      const row = document.createElement('div');
+      row.className = 'uni-fn-item';
+      const label = file.split('/').pop().replace(/\.m?js$/i, '').replace(/[-_]+/g, ' ');
+      const nm = document.createElement('div');
+      nm.textContent = label;
+      const runBtn = document.createElement('button');
+      runBtn.type = 'button';
+      runBtn.textContent = 'Run sample step';
+      runBtn.onclick = async () => {
+        status.textContent = 'Loading ' + file + ' ...';
+        try {
+          const url = file.startsWith('http') || file.startsWith('/') || file.startsWith('./')
+            ? file
+            : './' + file.replace(/^public\//, '');
+          const mod = await import(url);
+          const fn = Object.values(mod).find((v) => typeof v === 'function');
+          if (fn) {
+            const res = fn.length === 0 ? fn() : { exported: fn.name || 'function', params: fn.length };
+            status.textContent = label + ' => ' + JSON.stringify(res, null, 2).slice(0, 700);
+          } else {
+            status.textContent = label + ' exports: ' + Object.keys(mod).join(', ');
+          }
+        } catch (err) {
+          status.textContent = 'Load note (' + label + '): ' + (err && err.message ? err.message : String(err));
+        }
+      };
+      row.append(nm, runBtn);
+      sheet.appendChild(row);
+    }
+
+    document.body.appendChild(sheet);
+  }
+
+  // Promote any opened secondary output/conditions panel (across ALL organs) above the main window like 12-lead ECG
+  function promoteSubPanels() {
+    document.querySelectorAll('div, section').forEach((el) => {
+      if (el.id === 'uni-fn-models-sheet' || el.classList.contains('uni-ecg-sheet')) return;
+      if (!el.offsetParent) return;
+      const txt = (el.textContent || '');
+      if (
+        (txt.includes('Torso model') && txt.includes('Left atrium pressure')) ||
+        (el.matches('[data-lab-open="true"], .lab-sheet, .conditions-sheet'))
+      ) {
+        if (el.parentElement !== document.body) {
+          document.body.appendChild(el);
+        }
+        el.classList.add('uni-ecg-sheet');
+        if (!el.querySelector('.uni-ecg-head')) {
+          const hd = document.createElement('div');
+          hd.className = 'uni-ecg-head';
+          const sp = document.createElement('span');
+          sp.textContent = 'Conditions & model output';
+          const cb = document.createElement('button');
+          cb.type = 'button';
+          cb.className = 'uni-ecg-close';
+          cb.textContent = 'Close';
+          cb.onclick = () => { el.style.display = 'none'; };
+          hd.append(sp, cb);
+          el.prepend(hd);
+        }
+      }
+    });
+  }
+
+  // Capture-phase click handler so "Function models" works in EVERY organ (not just brain)
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('button, [role="button"]') : null;
+    if (!btn) return;
+    const label = (btn.textContent || '').trim().toLowerCase();
+    if (label.startsWith('function models')) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openUniversalFnSheet();
+      return;
+    }
+    setTimeout(promoteSubPanels, 40);
+  }, true);
+})();

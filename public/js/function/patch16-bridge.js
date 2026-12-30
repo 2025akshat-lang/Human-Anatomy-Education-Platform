@@ -1,49 +1,235 @@
 (function () {
-  if (window.__simMiniPreviewV2) return;
-  window.__simMiniPreviewV2 = true;
+  if (window.__simDrawerV4) return;
+  window.__simDrawerV4 = true;
+
+  const oldStyle = document.getElementById("sim-drawer-glass-style");
+  if (oldStyle) oldStyle.remove();
+
+  const st = document.createElement("style");
+  st.id = "sim-drawer-glass-style";
+  st.textContent = `
+    .ofp-root.is-visible, .ofp-panel, .ofp-root > div {
+      width: min(92vw, 396px) !important;
+      max-width: 92vw !important;
+      max-height: 68vh !important;
+      overflow-y: auto !important;
+      box-sizing: border-box !important;
+      border-radius: 18px !important;
+      background: rgba(12, 18, 32, 0.78) !important;
+      backdrop-filter: blur(22px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+    .sim-acc-head {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      margin-top: 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(30, 41, 59, 0.62);
+      color: #f1f5f9;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-sizing: border-box;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .sim-acc-head:active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(125, 211, 252, 0.5);
+    }
+    .sim-acc-body {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 2px 4px;
+    }
+    .sim-acc-body.is-open {
+      display: flex;
+    }
+    .sim-acc-body button {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 14px !important;
+      border-radius: 11px !important;
+      border: 1px solid rgba(255, 255, 255, 0.11) !important;
+      background: rgba(15, 23, 42, 0.62) !important;
+      color: #e2e8f0 !important;
+      font-size: 12.5px !important;
+      text-align: left;
+      white-space: normal;
+      line-height: 1.3;
+      box-sizing: border-box;
+      transition: background 140ms ease, border-color 140ms ease, transform 100ms ease;
+    }
+    .sim-acc-body button:active {
+      transform: scale(0.985);
+      background: rgba(56, 189, 248, 0.2) !important;
+      border-color: rgba(125, 211, 252, 0.45) !important;
+    }
+    .sim-float-monitor {
+      position: fixed;
+      left: 50%;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 0);
+      width: min(94vw, 440px);
+      height: min(44vh, 320px);
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      z-index: 99999;
+      padding: 8px 14px 14px;
+      border-radius: 22px;
+      background: rgba(10, 15, 28, 0.74);
+      backdrop-filter: blur(26px) saturate(175%);
+      -webkit-backdrop-filter: blur(26px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", system-ui, sans-serif;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+      touch-action: none;
+    }
+    .sim-grab-zone {
+      width: 100%;
+      padding: 4px 0 8px;
+      display: flex;
+      justify-content: center;
+      cursor: grab;
+      flex-shrink: 0;
+    }
+    .sim-grab-pill {
+      width: 42px;
+      height: 4.5px;
+      border-radius: 999px;
+      background: rgba(226, 232, 240, 0.38);
+    }
+    .sim-mon-btn {
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      background: rgba(14, 116, 144, 0.42);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sim-ch-sel {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.72);
+      color: #f1f5f9;
+      font-size: 12px;
+    }
+    .sim-graph-wrap {
+      flex: 1;
+      min-height: 130px;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(2, 6, 23, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+  `;
+  document.head.appendChild(st);
+
+  window.__mountSimAccordion = function (wrap, titleText, buttons) {
+    wrap.innerHTML = "";
+    const head = document.createElement("button");
+    head.type = "button";
+    head.className = "sim-acc-head";
+    head.innerHTML = "<span>" + titleText + "</span><span class=\"sim-acc-arrow\">▸</span>";
+
+    const body = document.createElement("div");
+    body.className = "sim-acc-body";
+    buttons.forEach(b => body.appendChild(b));
+
+    head.addEventListener("click", () => {
+      const willOpen = !body.classList.contains("is-open");
+      document.querySelectorAll(".sim-acc-body.is-open").forEach(el => {
+        el.classList.remove("is-open");
+        const ar = el.previousElementSibling && el.previousElementSibling.querySelector(".sim-acc-arrow");
+        if (ar) ar.textContent = "▸";
+      });
+      if (willOpen) {
+        body.classList.add("is-open");
+        head.querySelector(".sim-acc-arrow").textContent = "▾";
+      }
+    });
+
+    wrap.appendChild(head);
+    wrap.appendChild(body);
+  };
 
   function flattenChannels(val, prefix, out, depth, seen) {
-    if (depth > 3 || val == null || Object.keys(out).length >= 24) return;
+    if (depth > 3 || val == null || Object.keys(out).length >= 28) return;
     if (typeof val === "number") {
       if (Number.isFinite(val)) out[prefix || "value"] = val;
       return;
     }
     if (ArrayBuffer.isView(val) && val.length > 0) {
-      const v = val[0];
-      if (Number.isFinite(v)) out[(prefix || "buf") + "[0]"] = v;
+      if (Number.isFinite(val[0])) out[(prefix || "buf") + "[0]"] = val[0];
       return;
     }
     if (typeof val === "object" && !Array.isArray(val)) {
       if (seen.has(val)) return;
       seen.add(val);
-      for (const k of Object.keys(val).slice(0, 36)) {
-        if (/^(dt|dx|dy|dz|nx|ny|nz|n|atol|rtol|tol|seed|maxIter|version)$/i.test(k)) continue;
+      for (const k of Object.keys(val).slice(0, 40)) {
+        if (/^(dt|dx|dy|dz|nx|ny|nz|n|nu|mu|rho|atol|rtol|tol|seed|maxIter|version)$/i.test(k)) continue;
         flattenChannels(val[k], prefix ? prefix + "." + k : k, out, depth + 1, seen);
       }
     }
   }
 
-  window.renderMiniSimPreview = function (wrap, label, mod) {
-    let box = wrap.querySelector(".sim-mini-preview");
-    if (box) { if (box._rafId) cancelAnimationFrame(box._rafId); if (box._timerId) clearTimeout(box._timerId); }
-    if (!box) {
+  function fmtNum(v) {
+    const a = Math.abs(v);
+    if (a === 0) return "0";
+    if (a >= 1000 || a < 0.01) return v.toExponential(2);
+    return v.toFixed(a >= 10 ? 1 : 3);
+  }
+
+  window.renderMiniSimPreview = function (_wrap, label, mod) {
+    let box = document.querySelector(".sim-float-monitor");
+    if (box) {
+      if (box._rafId) cancelAnimationFrame(box._rafId);
+      if (box._timerId) clearTimeout(box._timerId);
+      if (box._outsideHandler) document.removeEventListener("pointerdown", box._outsideHandler, true);
+    } else {
       box = document.createElement("div");
-      box.className = "sim-mini-preview";
-      box.style.cssText = "margin-top:6px;padding:6px;border-radius:8px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.25);";
+      box.className = "sim-float-monitor";
       box.innerHTML =
-        "<div class=\"sim-mini-controls\" style=\"display:flex;gap:6px;align-items:center;margin-bottom:4px;\">" +
-        "<button type=\"button\" class=\"sim-toggle-btn\" style=\"padding:3px 8px;border-radius:6px;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-size:11px;cursor:pointer;\">Pause</button>" +
-        "<select class=\"sim-ch-sel\" style=\"flex:1;min-width:0;padding:3px 6px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:11px;\"></select>" +
+        "<div class=\"sim-grab-zone\"><div class=\"sim-grab-pill\"></div></div>" +
+        "<div style=\"display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-shrink:0;\">" +
+        "<strong class=\"sim-mon-title\" style=\"font-size:13.5px;font-weight:600;color:#e0f2fe;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\"></strong>" +
+        "<button type=\"button\" class=\"sim-mon-close\" style=\"background:rgba(30,41,59,0.8);color:#e2e8f0;border:1px solid rgba(255,255,255,0.16);border-radius:999px;width:28px;height:28px;font-size:14px;cursor:pointer;flex-shrink:0;\">×</button>" +
         "</div>" +
-        "<div class=\"sim-mini-meta\" style=\"font-size:11px;color:#cbd5e1;margin-bottom:4px;word-break:break-word;\"></div>" +
-        "<canvas width=\"240\" height=\"56\" style=\"width:100%;height:56px;display:block;border-radius:4px;background:#020617;\"></canvas>";
-      wrap.appendChild(box);
+        "<div style=\"display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-shrink:0;\">" +
+        "<button type=\"button\" class=\"sim-toggle-btn sim-mon-btn\">Pause</button>" +
+        "<select class=\"sim-ch-sel\"></select>" +
+        "</div>" +
+        "<div class=\"sim-mini-meta\" style=\"font-size:11px;color:#94a3b8;margin-bottom:6px;flex-shrink:0;font-variant-numeric:tabular-nums;\"></div>" +
+        "<div class=\"sim-graph-wrap\"><canvas class=\"sim-graph-cv\" style=\"width:100%;height:100%;display:block;\"></canvas></div>";
+      document.body.appendChild(box);
     }
 
+    box.style.opacity = "1";
+    box.style.transform = "translate(-50%, 0)";
+    box.querySelector(".sim-mon-title").textContent = label;
+    const closeBtn = box.querySelector(".sim-mon-close");
     const btn = box.querySelector(".sim-toggle-btn");
     const sel = box.querySelector(".sim-ch-sel");
     const meta = box.querySelector(".sim-mini-meta");
-    const cv = box.querySelector("canvas");
+    const graphWrap = box.querySelector(".sim-graph-wrap");
+    const cv = box.querySelector(".sim-graph-cv");
     const ctx = cv.getContext("2d");
 
     let inst = null;
@@ -55,7 +241,53 @@
     const histories = new Map();
     let activeKey = "";
     let running = true;
+    let totalSamples = 0;
+    const openedAt = performance.now();
     btn.textContent = "Pause";
+
+    function dismiss() {
+      running = false;
+      if (box._rafId) cancelAnimationFrame(box._rafId);
+      if (box._timerId) clearTimeout(box._timerId);
+      if (box._outsideHandler) document.removeEventListener("pointerdown", box._outsideHandler, true);
+      box.style.opacity = "0";
+      box.style.transform = "translate(-50%, 110%)";
+      setTimeout(() => { if (box.parentNode) box.remove(); }, 180);
+    }
+
+    closeBtn.onclick = dismiss;
+
+    box._outsideHandler = (ev) => {
+      if (performance.now() - openedAt < 220) return;
+      if (!box.contains(ev.target)) dismiss();
+    };
+    document.addEventListener("pointerdown", box._outsideHandler, true);
+
+    let dragStartY = null;
+    let dragDelta = 0;
+    const grab = box.querySelector(".sim-grab-zone");
+    grab.onpointerdown = (e) => {
+      dragStartY = e.clientY;
+      dragDelta = 0;
+      box.style.transition = "none";
+      if (grab.setPointerCapture) grab.setPointerCapture(e.pointerId);
+    };
+    grab.onpointermove = (e) => {
+      if (dragStartY === null) return;
+      dragDelta = Math.max(0, e.clientY - dragStartY);
+      box.style.transform = "translate(-50%, " + dragDelta + "px)";
+      box.style.opacity = String(Math.max(0.25, 1 - dragDelta / 220));
+    };
+    grab.onpointerup = () => {
+      if (dragStartY === null) return;
+      dragStartY = null;
+      box.style.transition = "transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease";
+      if (dragDelta > 55) dismiss();
+      else {
+        box.style.transform = "translate(-50%, 0)";
+        box.style.opacity = "1";
+      }
+    };
 
     function sampleOnce() {
       let stepOut = null;
@@ -79,34 +311,113 @@
         activeKey = keys[0];
         sel.value = activeKey;
       }
+      totalSamples++;
       for (const k of keys) {
         if (!histories.has(k)) histories.set(k, []);
         const arr = histories.get(k);
         arr.push(flat[k]);
-        if (arr.length > 96) arr.shift();
+        if (arr.length > 140) arr.shift();
       }
     }
 
     function draw() {
+      const rect = graphWrap.getBoundingClientRect();
+      const w = Math.max(220, Math.round(rect.width || 360));
+      const h = Math.max(130, Math.round(rect.height || 160));
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (cv.width !== w * dpr || cv.height !== h * dpr) {
+        cv.width = w * dpr;
+        cv.height = h * dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 48, padR = 12, padT = 12, padB = 22;
+      const pw = Math.max(40, w - padL - padR);
+      const ph = Math.max(40, h - padT - padB);
+
       const arr = histories.get(activeKey) || [];
-      ctx.clearRect(0, 0, cv.width, cv.height);
+      let min = 0, max = 1;
       if (arr.length >= 2) {
-        let min = Infinity, max = -Infinity;
+        min = Infinity; max = -Infinity;
         for (const v of arr) { if (v < min) min = v; if (v > max) max = v; }
-        const span = Math.max(max - min, 1e-9);
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 1.6;
+        if (max - min < 1e-9) { min -= 0.5; max += 0.5; }
+      }
+      const span = Math.max(max - min, 1e-9);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      ctx.font = "10px -apple-system, system-ui, sans-serif";
+      ctx.fillStyle = "rgba(148, 163, 184, 0.85)";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + (g / 4) * ph;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + pw, y);
+        ctx.stroke();
+        if (g === 0 || g === 2 || g === 4) {
+          const val = max - (g / 4) * span;
+          ctx.fillText(fmtNum(val), padL - 6, y);
+        }
+      }
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (let gx = 0; gx <= 4; gx++) {
+        const x = padL + (gx / 4) * pw;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + ph);
+        ctx.stroke();
+        if (gx === 0 || gx === 2 || gx === 4) {
+          const sIdx = Math.max(0, totalSamples - arr.length + Math.round((gx / 4) * Math.max(0, arr.length - 1)));
+          ctx.fillText("n=" + sIdx, x, padT + ph + 5);
+        }
+      }
+
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.25)";
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + ph);
+      ctx.lineTo(padL + pw, padT + ph);
+      ctx.stroke();
+
+      if (arr.length >= 2) {
+        const grad = ctx.createLinearGradient(0, padT, 0, padT + ph);
+        grad.addColorStop(0, "rgba(56, 189, 248, 0.32)");
+        grad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+
         ctx.beginPath();
         arr.forEach((v, idx) => {
-          const x = (idx / (arr.length - 1)) * (cv.width - 8) + 4;
-          const y = cv.height - 6 - ((v - min) / span) * (cv.height - 12);
+          const x = padL + (idx / (arr.length - 1)) * pw;
+          const y = padT + ph - ((v - min) / span) * ph;
           if (idx === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         });
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.lineJoin = "round";
         ctx.stroke();
-        meta.textContent = label + " | " + activeKey + " · min " + min.toPrecision(3) + " · max " + max.toPrecision(3);
+
+        ctx.lineTo(padL + pw, padT + ph);
+        ctx.lineTo(padL, padT + ph);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        const lastV = arr[arr.length - 1];
+        const lx = padL + pw;
+        const ly = padT + ph - ((lastV - min) / span) * ph;
+        ctx.fillStyle = "#e0f2fe";
+        ctx.beginPath();
+        ctx.arc(lx, ly, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        meta.textContent = activeKey + "  |  now " + fmtNum(lastV) + "  ·  min " + fmtNum(min) + "  ·  max " + fmtNum(max);
       } else {
-        meta.textContent = label + " | ready (" + (Object.keys(mod || {}).slice(0, 3).join(", ") || "module") + ")";
+        meta.textContent = "Ready (" + (Object.keys(mod || {}).slice(0, 3).join(", ") || "module") + ")";
       }
     }
 
@@ -115,13 +426,14 @@
     btn.onclick = () => {
       running = !running;
       btn.textContent = running ? "Pause" : "Play";
-      if (running) box._timerId = setTimeout(tick, 40); else if (box._timerId) clearTimeout(box._timerId);
+      if (running) box._timerId = setTimeout(tick, 40);
+      else if (box._timerId) clearTimeout(box._timerId);
     };
 
-    const _warmStart = performance.now();
+    const tStart = performance.now();
     for (let i = 0; i < 24; i++) {
       sampleOnce();
-      if (performance.now() - _warmStart > 28) break;
+      if (performance.now() - tStart > 28) break;
     }
     for (const [k, arr] of histories.entries()) {
       if (arr.length >= 2) {
@@ -134,12 +446,12 @@
 
     function tick() {
       if (!running || !box.isConnected) return;
-      const _t0 = performance.now();
+      const t0 = performance.now();
       sampleOnce();
-      const _elapsed = performance.now() - _t0;
+      const dtMs = performance.now() - t0;
       draw();
-      if (_elapsed > 14) {
-        box._timerId = setTimeout(() => { box._rafId = requestAnimationFrame(tick); }, Math.min(250, Math.round(_elapsed * 1.5)));
+      if (dtMs > 14) {
+        box._timerId = setTimeout(() => { box._rafId = requestAnimationFrame(tick); }, Math.min(250, Math.round(dtMs * 1.5)));
       } else {
         box._rafId = requestAnimationFrame(tick);
       }
@@ -304,6 +616,10 @@
       wrap.appendChild(b);
     });
 
+    if (window.__mountSimAccordion) {
+      const btns = Array.from(wrap.querySelectorAll("button"));
+      window.__mountSimAccordion(wrap, "Patch 16 CFD & transport (" + btns.length + ")", btns);
+    }
     slot.appendChild(wrap);
   }
 

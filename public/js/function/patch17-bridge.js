@@ -840,3 +840,121 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", inject);
   else inject();
 })();
+
+/* === PATCH19 AUTO-APPEND (multiphysics + nonlinear-pde + bayesian-mech-sysbio) === */
+(() => {
+  const P19_ADD = {
+  "heart": [
+    "public/js/models/active-strain-cardiac-engine.js",
+    "public/js/models/active-stress-myocardial-engine.js",
+    "public/js/models/bayesian-cardiac-calibration-engine.js",
+    "public/js/models/bidomain-cardiac-pde-engine.js",
+    "public/js/models/bp-nonlinear-control-adapter.js",
+    "public/js/models/cardiac-bifurcation-engine.js",
+    "public/js/models/cardiac-coupled-oscillator-engine.js",
+    "public/js/models/cardiac-residual-stress-engine.js",
+    "public/js/models/coagulation-flow-coupled-engine.js",
+    "public/js/models/em-hemodynamic-heart-engine.js",
+    "public/js/models/free-surface-biofluid-engine.js",
+    "public/js/models/fsep-coupled-heart-engine.js",
+    "public/js/models/nonlinear-cardiac-dynamical-engine.js",
+    "public/js/models/nonlinear-ns-blood-engine.js",
+    "public/js/models/vascular-lymphatic-coupled-engine.js"
+  ],
+  "whole_body": [
+    "public/js/models/adaptive-spacetime-fe-engine.js",
+    "public/js/models/anisotropic-diffusion-tensor-engine.js",
+    "public/js/models/arterial-remodelling-adapter.js",
+    "public/js/models/bayesian-model-selection-engine.js",
+    "public/js/models/cell-signalling-reaction-engine.js",
+    "public/js/models/cell-tissue-organ-multiscale-engine.js",
+    "public/js/models/coupled-organ-uq-adapter.js",
+    "public/js/models/coupled-rd-3d-engine.js",
+    "public/js/models/delay-physio-instability-engine.js",
+    "public/js/models/fractional-diffusion-tissue-engine.js",
+    "public/js/models/global-sensitivity-adapter.js",
+    "public/js/models/gp-surrogate-model-engine.js",
+    "public/js/models/high-order-dg-physio-engine.js",
+    "public/js/models/hmc-parameter-estimation-engine.js",
+    "public/js/models/hyperbolic-conservation-adapter.js",
+    "public/js/models/intracellular-ca-adapter.js",
+    "public/js/models/maxwell-bioelectric-engine.js",
+    "public/js/models/mcmc-physio-inference-engine.js",
+    "public/js/models/molecular-cellular-organ-engine.js",
+    "public/js/models/moving-boundary-growth-engine.js",
+    "public/js/models/multi-compartment-pk-adapter.js",
+    "public/js/models/nonlinear-adr-engine.js",
+    "public/js/models/nonlinear-elasticity-pde-engine.js",
+    "public/js/models/nonlinear-grn-adapter.js",
+    "public/js/models/pce-surrogate-adapter.js",
+    "public/js/models/period-doubling-physio-engine.js",
+    "public/js/models/posterior-predictive-physio-engine.js",
+    "public/js/models/probabilistic-tissue-prop-engine.js",
+    "public/js/models/rare-event-probability-engine.js",
+    "public/js/models/rd-pattern-formation-engine.js",
+    "public/js/models/sde-physiology-engine.js",
+    "public/js/models/smc-physio-tracking-engine.js",
+    "public/js/models/sobol-index-adapter.js",
+    "public/js/models/spatiotemporal-chaos-engine.js",
+    "public/js/models/stochastic-ppi-network-engine.js",
+    "public/js/models/strange-attractor-recon-engine.js",
+    "public/js/models/turing-pattern-adapter.js",
+    "public/js/models/whole-body-multiphysics-adapter.js"
+  ],
+  "bone": [
+    "public/js/models/aniso-hyperelastic-tissue-engine.js",
+    "public/js/models/biphasic-cartilage-adapter.js",
+    "public/js/models/bone-gr-adapter.js",
+    "public/js/models/bone-muscle-joint-coupled-engine.js",
+    "public/js/models/computational-mechanobiology-engine.js",
+    "public/js/models/fluid-saturated-tissue-engine.js",
+    "public/js/models/ligament-damage-mechanics-engine.js",
+    "public/js/models/multi-joint-contact-engine.js",
+    "public/js/models/nonlinear-porous-tissue-engine.js",
+    "public/js/models/poroviscoelastic-cartilage-engine.js",
+    "public/js/models/tendon-damage-accumulation-engine.js",
+    "public/js/models/tissue-deform-oxygen-engine.js"
+  ],
+  "brain": [
+    "public/js/models/bayesian-brain-network-engine.js",
+    "public/js/models/brain-blood-csf-engine.js",
+    "public/js/models/brain-sync-adapter.js",
+    "public/js/models/chaotic-neural-network-engine.js",
+    "public/js/models/electrical-chemical-synaptic-engine.js",
+    "public/js/models/fractional-neural-engine.js",
+    "public/js/models/hopf-neural-oscillator-engine.js",
+    "public/js/models/lyapunov-neural-engine.js",
+    "public/js/models/neurovascular-metabolic-engine.js",
+    "public/js/models/spectral-element-ep-engine.js",
+    "public/js/models/visco-hyperelastic-brain-engine.js"
+  ],
+  "liver": [
+    "public/js/models/constraint-based-mfa-engine.js",
+    "public/js/models/dynamic-fba-engine.js",
+    "public/js/models/genome-scale-metabolic-engine.js",
+    "public/js/models/metabolic-endocrine-opt-adapter.js",
+    "public/js/models/whole-cell-metabolic-engine.js"
+  ],
+  "muscle": [
+    "public/js/models/muscle-fascicle-multiscale-engine.js"
+  ],
+  "lungs": [
+    "public/js/models/pulmonary-fluid-gas-tissue-engine.js"
+  ],
+  "kidney": [
+    "public/js/models/renal-filtration-electrochem-engine.js"
+  ]
+};
+  const target = (typeof PATCH17_BY_ORGAN !== "undefined" && PATCH17_BY_ORGAN) || (window.PATCH17_BY_ORGAN = window.PATCH17_BY_ORGAN || {});
+  const seen = new Set(Object.values(target).flat().map((x) => String(typeof x === "string" ? x : (x?.path || x?.file || x?.src || "")).split("/").pop().toLowerCase()));
+  for (const [organ, files] of Object.entries(P19_ADD)) {
+    if (!Array.isArray(target[organ])) target[organ] = [];
+    for (const f of files) {
+      const key = f.split("/").pop().toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        target[organ].push(f.replace(/^public\//, "./"));
+      }
+    }
+  }
+})();

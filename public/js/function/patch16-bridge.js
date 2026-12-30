@@ -25,7 +25,7 @@
 
   window.renderMiniSimPreview = function (wrap, label, mod) {
     let box = wrap.querySelector(".sim-mini-preview");
-    if (box && box._rafId) cancelAnimationFrame(box._rafId);
+    if (box) { if (box._rafId) cancelAnimationFrame(box._rafId); if (box._timerId) clearTimeout(box._timerId); }
     if (!box) {
       box = document.createElement("div");
       box.className = "sim-mini-preview";
@@ -115,7 +115,7 @@
     btn.onclick = () => {
       running = !running;
       btn.textContent = running ? "Pause" : "Play";
-      if (running) setTimeout(tick, 40);
+      if (running) box._timerId = setTimeout(tick, 40); else if (box._timerId) clearTimeout(box._timerId);
     };
 
     const _warmStart = performance.now();

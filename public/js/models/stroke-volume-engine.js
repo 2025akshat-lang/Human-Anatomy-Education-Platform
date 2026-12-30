@@ -8,6 +8,7 @@
 export const SV = { EDV: 120, V0: 20, Ea: 2.0, Ees: 2.5 };
 
 export function strokeVolume(p = SV) {
+  if (arguments[0] !== undefined && typeof arguments[0] === "number" && (!Number.isFinite(arguments[0]) || arguments[0] <= 0)) throw new RangeError("EDV must be a positive finite number");
   const num = p.EDV - p.V0;
   const den = 1 + p.Ea / Math.max(p.Ees, 1e-9);
   return Math.max(0, num / den);

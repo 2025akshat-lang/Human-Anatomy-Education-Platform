@@ -1609,7 +1609,7 @@ window.__execModelSample = async function __execModelSample(base, mod) {
     sorted.forEach(([cat, items], idx) => {
       const det = document.createElement('details');
       det.className = 'uni-dev-group';
-      if (idx === 0) det.open = true;
+      det.open = false;
       const sum = document.createElement('summary');
       const left = document.createElement('span');
       left.textContent = cat;
@@ -1634,18 +1634,20 @@ window.__execModelSample = async function __execModelSample(base, mod) {
   }
 
   function enhanceOutputModal(modal) {
-    if (!modal || modal.dataset.graphDone === '1') return;
+    if (!modal) return;
     const pre = modal.querySelector('pre');
     if (!pre) return;
     const raw = (pre.textContent || '').trim();
     if (!raw.startsWith('{') && !raw.startsWith('[')) return;
+    if (modal.dataset.graphSig === String(raw.length) + ':' + raw.slice(0, 32)) return;
     let parsed;
     try {
       parsed = JSON.parse(raw);
     } catch {
       return;
     }
-    modal.dataset.graphDone = '1';
+    modal.dataset.graphSig = String(raw.length) + ':' + raw.slice(0, 32);
+    modal.querySelectorAll('.uni-popup-canvas, .uni-popup-badge').forEach((n) => n.remove());
 
     const numPairs = [];
     const badges = [];
@@ -1676,7 +1678,7 @@ window.__execModelSample = async function __execModelSample(base, mod) {
       frag.appendChild(sp);
     });
 
-    if (series || numPairs.length >= 2) {
+    if (series || numPairs.length >= 1) {
       const cv = document.createElement('canvas');
       cv.className = 'uni-popup-canvas';
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1731,6 +1733,10 @@ window.__execModelSample = async function __execModelSample(base, mod) {
     if (sheet) groupSheetIntoDeviceTree(sheet);
     const modal = document.getElementById('uni-fn-output-modal');
     if (modal) enhanceOutputModal(modal);
+    document.querySelectorAll('.uni-dev-group[data-init-closed!="1"]').forEach((d) => {
+      d.dataset.initClosed = '1';
+      d.open = false;
+    });
   });
   mo.observe(document.body, { childList: true, subtree: true });
 })();

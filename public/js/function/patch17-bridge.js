@@ -1475,3 +1475,27 @@ window.__execModelSample = async function __execModelSample(base, mod) {
     }
   }
 })();
+
+/* === __STICKY_SHEET_CLOSE_HEADER__ === */
+(() => {
+  const id = 'uni-ecg-sticky-head-css';
+  if (document.getElementById(id)) return;
+  const st = document.createElement('style');
+  st.id = id;
+  st.textContent = `
+    .uni-ecg-sheet {
+      padding-top: 0 !important;
+    }
+    .uni-ecg-head {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 25 !important;
+      background: rgba(8, 13, 20, 0.99) !important;
+      margin: 0 -14px 10px !important;
+      padding: 12px 14px 10px !important;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.28) !important;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45) !important;
+    }
+  `;
+  document.head.appendChild(st);
+})();

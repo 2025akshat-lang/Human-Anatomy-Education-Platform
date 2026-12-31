@@ -1499,3 +1499,238 @@ window.__execModelSample = async function __execModelSample(base, mod) {
   `;
   document.head.appendChild(st);
 })();
+
+/* === __DEVICE_MGR_TREE_AND_POPUP_GRAPH__ === */
+(() => {
+  const CSS_ID = 'uni-devmgr-tree-css';
+  if (!document.getElementById(CSS_ID)) {
+    const st = document.createElement('style');
+    st.id = CSS_ID;
+    st.textContent = `
+      .uni-dev-group {
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        border-radius: 10px;
+        margin-bottom: 8px;
+        background: rgba(15, 23, 42, 0.55);
+        overflow: hidden;
+      }
+      .uni-dev-group > summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font: 600 13px/1.25 system-ui, -apple-system, sans-serif;
+        color: #f8fafc;
+        user-select: none;
+      }
+      .uni-dev-group > summary::-webkit-details-marker { display: none; }
+      .uni-dev-group > summary::before {
+        content: '▸ ';
+        color: #38bdf8;
+        margin-right: 6px;
+      }
+      .uni-dev-group[open] > summary::before {
+        content: '▾ ';
+      }
+      .uni-dev-group[open] > summary {
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+        background: rgba(14, 165, 233, 0.12);
+      }
+      .uni-dev-body {
+        padding: 8px;
+      }
+      .uni-dev-count {
+        font: 600 11px/1 ui-monospace, monospace;
+        color: #7dd3fc;
+        background: rgba(14, 165, 233, 0.18);
+        padding: 3px 7px;
+        border-radius: 999px;
+      }
+      .uni-popup-canvas {
+        width: 100%;
+        height: 112px;
+        display: block;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        background: rgba(2, 6, 23, 0.85);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+      }
+      .uni-popup-badge {
+        display: inline-block;
+        margin: 0 6px 8px 0;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font: 600 11px/1.2 ui-monospace, monospace;
+        background: rgba(56, 189, 248, 0.16);
+        color: #bae6fd;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function classifyModel(label) {
+    const s = label.toLowerCase();
+    if (/bayes|mcmc|hmc|smc|sobol|pce|gp surrogate|posterior|uncertainty|identifiab|sensitivity|opt|control|adjoint|autodiff|pinn|operator/.test(s)) {
+      return 'Bayesian, UQ & Optimization';
+    }
+    if (/tda|discretiz|richardson|structural|schwarz|multigrid|fourier|wavelet|svd|eigen|sparse|conjugate/.test(s)) {
+      return 'Numerical & Diagnostics';
+    }
+    if (/ecg|eeg|rem|nrem|synap|neural|ganglia|cpg|spike|hodgkin|electrodynamic|oscillat|rhythm|sleep/.test(s)) {
+      return 'Rhythm & Electrophysiology';
+    }
+    if (/blood|csf|flow|fluid|ns |fvm|bem|cfd|vascular|valve|pressure|gas|alveol|lung|renal|gfr|lymph/.test(s)) {
+      return 'Flow, Pressure & Transport';
+    }
+    if (/skull|bone|cartilage|ligament|tendon|muscle|fascicle|visco|hyperelastic|stress|strain|pendulum|postural|biomech|damage|contact/.test(s)) {
+      return 'Biomechanics & Tissue';
+    }
+    return 'Metabolic & Signaling';
+  }
+
+  function groupSheetIntoDeviceTree(sheet) {
+    if (!sheet || sheet.dataset.devTreeApplied === '1') return;
+    const rows = Array.from(sheet.querySelectorAll(':scope > .uni-fn-item'));
+    if (rows.length < 4) return;
+    sheet.dataset.devTreeApplied = '1';
+
+    const buckets = new Map();
+    for (const row of rows) {
+      const label = (row.firstChild && row.firstChild.textContent || row.textContent || '').trim();
+      const cat = classifyModel(label);
+      if (!buckets.has(cat)) buckets.set(cat, []);
+      buckets.get(cat).push(row);
+    }
+
+    const sorted = Array.from(buckets.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+    sorted.forEach(([cat, items], idx) => {
+      const det = document.createElement('details');
+      det.className = 'uni-dev-group';
+      if (idx === 0) det.open = true;
+      const sum = document.createElement('summary');
+      const left = document.createElement('span');
+      left.textContent = cat;
+      const badge = document.createElement('span');
+      badge.className = 'uni-dev-count';
+      badge.textContent = String(items.length);
+      sum.append(left, badge);
+
+      det.addEventListener('toggle', () => {
+        if (!det.open) return;
+        sheet.querySelectorAll('.uni-dev-group').forEach((other) => {
+          if (other !== det) other.open = false;
+        });
+      });
+
+      const body = document.createElement('div');
+      body.className = 'uni-dev-body';
+      items.forEach((it) => body.appendChild(it));
+      det.append(sum, body);
+      sheet.appendChild(det);
+    });
+  }
+
+  function enhanceOutputModal(modal) {
+    if (!modal || modal.dataset.graphDone === '1') return;
+    const pre = modal.querySelector('pre');
+    if (!pre) return;
+    const raw = (pre.textContent || '').trim();
+    if (!raw.startsWith('{') && !raw.startsWith('[')) return;
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    modal.dataset.graphDone = '1';
+
+    const numPairs = [];
+    const badges = [];
+    let series = null;
+
+    const scan = (obj, prefix = '') => {
+      if (!obj || typeof obj !== 'object') return;
+      for (const [k, v] of Object.entries(obj)) {
+        const key = prefix ? prefix + '.' + k : k;
+        if (typeof v === 'number' && Number.isFinite(v)) {
+          if (numPairs.length < 8) numPairs.push([k, v]);
+        } else if (typeof v === 'string' && v.length <= 24) {
+          badges.push(k + ': ' + v);
+        } else if (Array.isArray(v) && v.length >= 4 && v.every((x) => typeof x === 'number' && Number.isFinite(x)) && !series) {
+          series = { name: key, data: v.slice(0, 64) };
+        } else if (v && typeof v === 'object' && !Array.isArray(v)) {
+          scan(v, key);
+        }
+      }
+    };
+    scan(parsed);
+
+    const frag = document.createDocumentFragment();
+    badges.slice(0, 4).forEach((b) => {
+      const sp = document.createElement('span');
+      sp.className = 'uni-popup-badge';
+      sp.textContent = b;
+      frag.appendChild(sp);
+    });
+
+    if (series || numPairs.length >= 2) {
+      const cv = document.createElement('canvas');
+      cv.className = 'uni-popup-canvas';
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = 380;
+      const H = 112;
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+      const ctx = cv.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      if (series) {
+        const mn = Math.min(...series.data);
+        const mx = Math.max(...series.data);
+        const span = Math.max(mx - mn, 1e-9);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        series.data.forEach((v, i) => {
+          const x = 12 + (i / (series.data.length - 1)) * (W - 24);
+          const y = H - 20 - ((v - mn) / span) * (H - 36);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px ui-monospace, monospace';
+        ctx.fillText(series.name + ' [' + mn.toPrecision(3) + ' .. ' + mx.toPrecision(3) + ']', 12, 13);
+      } else {
+        const vals = numPairs.map(([, v]) => Math.abs(v));
+        const maxV = Math.max(...vals, 1e-9);
+        const rowH = Math.floor((H - 16) / numPairs.length);
+        numPairs.forEach(([k, v], i) => {
+          const y = 10 + i * rowH;
+          const bw = Math.max(4, (Math.abs(v) / maxV) * (W - 156));
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '10px ui-monospace, monospace';
+          ctx.fillText(k.slice(0, 14), 8, y + Math.min(11, rowH - 3));
+          ctx.fillStyle = v >= 0 ? '#38bdf8' : '#f97316';
+          ctx.fillRect(108, y + 2, bw, Math.max(6, rowH - 6));
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(v.toPrecision(3), 114 + bw, y + Math.min(11, rowH - 3));
+        });
+      }
+      frag.appendChild(cv);
+    }
+
+    pre.parentNode.insertBefore(frag, pre);
+  }
+
+  const mo = new MutationObserver(() => {
+    const sheet = document.getElementById('uni-fn-models-sheet');
+    if (sheet) groupSheetIntoDeviceTree(sheet);
+    const modal = document.getElementById('uni-fn-output-modal');
+    if (modal) enhanceOutputModal(modal);
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+})();

@@ -728,7 +728,7 @@ export async function load5DSimulation(id, { is5DMode = false } = {}) {
     window.loadPatch16Engine = async function loadPatch16EnginePatched(file) {
       const s = String(file || '').replace(/^(\.\/|\/|public\/)+/, '');
       if (s.startsWith('patch15/')) {
-        return import('/js/function/' + s);
+        return import('./function/' + s);
       }
       return prev.call(this, file);
     };

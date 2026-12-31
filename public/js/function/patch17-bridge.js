@@ -1114,15 +1114,9 @@
       ['ear', /\bears?\b|cochlea|vestibul|auditory/],
       ['skin', /\bskin\b|derm|epiderm/]
     ];
-    /* the breadcrumb ("BODY / KIDNEY / ...") names the open organ; read it first so words elsewhere on the page (menus, other panels) cannot win */
     let crumb = '';
-    document.querySelectorAll('div,span,nav,header').forEach((el) => {
-      if (crumb || !el.offsetParent || el.children.length) return;
-      const t = (el.textContent || '').trim();
-      if (/^body\s*\//i.test(t) && t.length < 160) crumb = t.toLowerCase();
-    });
     /* organ viewer iframes (kidney, brain, gallbladder, gut wall, femur) keep their breadcrumb in their own document */
-    if (!crumb) {
+    {
       document.querySelectorAll('iframe').forEach((fr) => {
         if (crumb || !fr.getClientRects().length) return;
         try {
@@ -1133,6 +1127,13 @@
         } catch (_) {}
       });
     }
+    /* the breadcrumb ("BODY / KIDNEY / ...") names the open organ; read it first so words elsewhere on the page (menus, other panels) cannot win */
+    
+    if (!crumb) document.querySelectorAll('div,span,nav,header').forEach((el) => {
+      if (crumb || !el.offsetParent || el.children.length) return;
+      const t = (el.textContent || '').trim();
+      if (/^body\s*\//i.test(t) && t.length < 160) crumb = t.toLowerCase();
+    });
     if (crumb) {
       for (const [k, re] of rules) {
         if (re.test(crumb)) return k;
@@ -1264,7 +1265,8 @@
           const base = cleanRel.split('/').pop();
           const url = file.startsWith('http')
             ? file
-            : '/' + (cleanRel.startsWith('js/') ? cleanRel : (cleanRel.startsWith('patch15/') ? 'js/function/' + cleanRel : 'js/models/' + base));
+            /* relative to this script (js/function/), so it also works under the GitHub Pages sub-path */
+            : (cleanRel.startsWith('js/') ? '../' + cleanRel.slice(3) : (cleanRel.startsWith('patch15/') ? './' + cleanRel : '../models/' + base));
           const mod = await import(url);
           const out = await window.__execModelSample(base, mod);
           const formatted = (JSON.stringify(out, (_, v) => (typeof v === 'number' ? Number(v.toPrecision(6)) : (typeof v === 'function' ? undefined : v)), 2) || String(out)).slice(0, 1400);

@@ -1437,3 +1437,41 @@ window.__execModelSample = async function __execModelSample(base, mod) {
   if (!firstFn) return { exports: Object.keys(mod) };
   return callWithInferredArgs(firstFn);
 };
+
+/* === PATCH20 AUTO-APPEND (adjoint + pde-opt + control + schwarz + pinn + operator + tda + autodiff + ca2 + diagnostics) === */
+(() => {
+  const P20_ADD = {
+  "whole_body": [
+    "public/js/models/adjoint-sensitivity-engine.js",
+    "public/js/models/differentiable-sim-autodiff-engine.js",
+    "public/js/models/discretization-richardson-engine.js",
+    "public/js/models/domain-decomposition-schwarz-engine.js",
+    "public/js/models/model-structural-discrepancy-engine.js",
+    "public/js/models/neural-operator-1d-engine.js",
+    "public/js/models/optimal-control-lqr-engine.js",
+    "public/js/models/parameter-identifiability-fim-engine.js",
+    "public/js/models/pde-constrained-opt-engine.js",
+    "public/js/models/pinn-1d-ode-engine.js"
+  ],
+  "liver": [
+    "public/js/models/intracellular-calcium-engine.js"
+  ],
+  "brain": [
+    "public/js/models/tda-persistent-homology-engine.js"
+  ]
+};
+  const target = (window.PATCH17_BY_ORGAN = window.PATCH17_BY_ORGAN || {});
+  const seen = new Set(Object.values(target).flat().map((x) => String(typeof x === "string" ? x : (x?.path || x?.file || x?.src || "")).split("/").pop().toLowerCase()));
+  for (const [organ, files] of Object.entries(P20_ADD)) {
+    if (!Array.isArray(target[organ])) target[organ] = [];
+    for (const f of files) {
+      const rel = f.replace(/^public\//, "./");
+      const base = rel.split("/").pop();
+      const key = base.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const niceTitle = base.replace(/\.m?js$/i, "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+      target[organ].push({ id: base.replace(/\.m?js$/i, ""), title: niceTitle, label: niceTitle, file: rel, path: rel });
+    }
+  }
+})();
